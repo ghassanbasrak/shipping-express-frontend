@@ -28,6 +28,8 @@ import {
   toPaymentTypeColor,
   toPaymentMethodTypeTitle,
   toPaymentMethodTypeColor,
+  verifyHostedPayment,
+  paymentReturnCode,
 } from "../payments-app/Utils";
 import StorageGate from "../storage-app/shared/StorageGate";
 export default function StoragePaymentResult({
@@ -38,6 +40,7 @@ export default function StoragePaymentResult({
     user = useAppSelector(selectUser),
     [params] = useSearchParams();
   const paymentId = recordId || params.get("paymentId");
+  const cancelled = params.get("responseCode") === paymentReturnCode.cancelled;
   const [verify] = useVerifyStoragePaymentMutation(),
     subscription = useGetStorageSubscriptionQuery(user.id, {
       skip: user.role !== "user",
@@ -54,25 +57,28 @@ export default function StoragePaymentResult({
   const requests = useRef(new Map<string, Promise<StoragePaymentResponse>>());
   useEffect(() => {
     let active = true;
-    const key = [user.id, paymentId, attempt].join("/");
+    const key = [user.id, paymentId, cancelled, attempt].join("/");
     setState({ busy: true, verified: false, failed: false, error: "" });
+    setVerifiedPayment(undefined);
     if (!requests.current.has(key))
       requests.current.set(
         key,
         (async () => {
           if (user.role !== "user" || !paymentId)
             throw new Error(t("PAYMENT_INVALID"));
-          const payment = await verify({
-            paymentId,
-            userId: user.id,
-          }).unwrap();
-          if (
-            payment.id !== paymentId ||
-            !ownsPayment(user, payment) ||
-            payment.type !== paymentType.storageSubscription
-          )
-            throw new Error(t("PAYMENT_INVALID"));
-          return payment;
+          return verifyHostedPayment(async () => {
+            const payment = await verify({
+              paymentId,
+              userId: user.id,
+            }).unwrap();
+            if (
+              payment.id !== paymentId ||
+              !ownsPayment(user, payment) ||
+              payment.type !== paymentType.storageSubscription
+            )
+              throw new Error(t("PAYMENT_INVALID"));
+            return payment;
+          }, cancelled);
         })(),
       );
     requests.current
@@ -90,7 +96,9 @@ export default function StoragePaymentResult({
             : t(
                 payment.status === paymentStatus.refused
                   ? "PAYMENT_FAILED"
-                  : "PAYMENT_PENDING",
+                  : cancelled
+                    ? "PAYMENT_CANCELLED"
+                    : "PAYMENT_PENDING",
               ),
         });
         if (verified) void subscription.refetch();
@@ -101,13 +109,16 @@ export default function StoragePaymentResult({
             busy: false,
             verified: false,
             failed: error.paymentFailed === true,
-            error: storageError(error, t("SAVE_ERROR")),
+            error:
+              error?.status === 400
+                ? t("PAYMENT_VERIFY_ERROR")
+                : storageError(error, t("PAYMENT_VERIFY_ERROR")),
           });
       });
     return () => {
       active = false;
     };
-  }, [user.id, user.role, paymentId, attempt]);
+  }, [user.id, user.role, paymentId, cancelled, attempt]);
   // Observe the fulfilled entitlement query. A lazy-query promise can still carry
   // the pre-payment cache value while a navigation read is being invalidated.
   const success =
@@ -126,6 +137,11 @@ export default function StoragePaymentResult({
           <Typography className="text-24 font-bold">
             {t("STORAGE_PAYMENT")}
           </Typography>
+          {paymentId && (
+            <Typography color="text.secondary">
+              {paymentTitle("PAYMENT_REFERENCE")}: {paymentId}
+            </Typography>
+          )}
           {verifiedPayment && (
             <div className="flex flex-wrap gap-8">
               <Chip
@@ -173,6 +189,21 @@ export default function StoragePaymentResult({
                 {t("RETRY_VERIFICATION")}
               </Button>
             )}
+            {!busy &&
+              !state.verified &&
+              verifiedPayment &&
+              (verifiedPayment.status === paymentStatus.refused ||
+                (cancelled &&
+                  verifiedPayment.status === paymentStatus.pending)) && (
+                <Button
+                  component={Link}
+                  to="/storage/subscriptions"
+                  variant="outlined"
+                  color="primary"
+                >
+                  {t("CHOOSE_NEW_PAYMENT")}
+                </Button>
+              )}
             <Button
               component={Link}
               to="/storage"

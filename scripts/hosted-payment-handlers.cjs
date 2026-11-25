@@ -16,6 +16,9 @@ function load(file, imports, globals = {}) {
     {
       exports,
       URL,
+      setTimeout: (callback) => {
+        callback();
+      },
       ...globals,
       require: (name) => {
         if (name === "react/jsx-runtime") return jsx;
@@ -85,7 +88,12 @@ function harness(file, imports = {}, globals = {}) {
       ]),
     ),
     "@mui/lab": { LoadingButton: "Submit" },
-    "react-i18next": { useTranslation: () => ({ t: (key) => key }) },
+    "react-i18next": {
+      useTranslation: () => ({
+        t: (key) => key,
+        i18n: { resolvedLanguage: "en" },
+      }),
+    },
     "app/store/hooks": { useAppSelector: () => actor },
     "src/app/auth/user/store/userSlice": { selectUser() {} },
     "src/app/demo/demoMode": { isDemoMode: false },
@@ -119,7 +127,7 @@ function harness(file, imports = {}, globals = {}) {
     render,
     all,
     async settle(props) {
-      for (let n = 0; n < 10; n++) await Promise.resolve();
+      await new Promise((resolve) => setImmediate(resolve));
       render(props);
     },
     unmount() {
@@ -384,6 +392,35 @@ async function check(title, test) {
     },
   );
   await check(
+    "Cancelled wallet return verifies once and offers a fresh checkout",
+    async () => {
+      const h = result({ verified: record });
+      const props = { id: record.id, cancelled: true };
+      h.render(props);
+      await h.settle(props);
+      assert.equal(h.checks.length, 1);
+      assert.equal(h.refreshes, 0);
+      assert(
+        h.all().some((node) => node.props?.children === "PAYMENT_CANCELLED"),
+      );
+      assert(h.all().some((node) => node.props?.to === "/payments/all/new"));
+    },
+  );
+  await check(
+    "Cancellation hint cannot hide a verified successful payment",
+    async () => {
+      const h = result();
+      const props = { id: record.id, cancelled: true };
+      h.render(props);
+      await h.settle(props);
+      assert(h.all().some((node) => node.props?.children === "PAYMENT_DONE"));
+      assert(
+        !h.all().some((node) => node.props?.children === "PAYMENT_CANCELLED"),
+      );
+      assert.equal(h.refreshes, 1);
+    },
+  );
+  await check(
     "Foreign records and unknown purposes cannot reach payment verification",
     async () => {
       for (const stored of [
@@ -440,7 +477,7 @@ async function check(title, test) {
         .props.onClick();
       h.render({ id: record.id });
       await h.settle({ id: record.id });
-      assert.equal(h.checks.length, 2);
+      assert.equal(h.checks.length, 6);
       assert.equal(h.refreshes, 1);
     },
   );
@@ -516,7 +553,9 @@ async function check(title, test) {
         ),
         "react-router-dom": {
           Link: "Link",
-          useSearchParams: () => [new URLSearchParams()],
+          useSearchParams: () => [
+            new URLSearchParams(settings.cancelled ? "responseCode=073" : ""),
+          ],
         },
         "./StorageSubscriptionsApi": {
           useVerifyStoragePaymentMutation: () => [
@@ -579,6 +618,44 @@ async function check(title, test) {
       );
       assert(
         h.all().some((node) => node.props?.children === "SUBSCRIPTION_REFRESH"),
+      );
+    },
+  );
+  await check(
+    "Cancelled storage checkout keeps its backend status and offers a new checkout",
+    async () => {
+      const h = storageResult({
+        cancelled: true,
+        payment: { ...record, type: utils.paymentType.storageSubscription },
+      });
+      h.render({ paymentId: record.id });
+      await h.settle({ paymentId: record.id });
+      assert.equal(h.checks.length, 1);
+      assert(
+        h.all().some((node) => node.props?.children === "PAYMENT_CANCELLED"),
+      );
+      assert(
+        h.all().some((node) => node.props?.children === "CHOOSE_NEW_PAYMENT"),
+      );
+      assert(
+        !h
+          .all()
+          .some((node) => node.props?.children === "SUBSCRIPTION_SUCCESS"),
+      );
+    },
+  );
+  await check(
+    "Storage success and its matching entitlement override cancellation URL hints",
+    async () => {
+      const h = storageResult({ cancelled: true });
+      h.render({ paymentId: record.id });
+      await h.settle({ paymentId: record.id });
+      assert.equal(h.checks.length, 1);
+      assert(
+        h.all().some((node) => node.props?.children === "SUBSCRIPTION_SUCCESS"),
+      );
+      assert(
+        !h.all().some((node) => node.props?.children === "PAYMENT_CANCELLED"),
       );
     },
   );

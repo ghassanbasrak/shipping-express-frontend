@@ -1,6 +1,7 @@
 import { apiService as api } from "app/store/apiService";
 import type { User } from "src/app/auth/user";
 import IPayment from "./models/IPayment";
+import type { PaymentLanguage } from "./Utils";
 export const addTagTypes = [
   "Payments",
   "Payment",
@@ -51,9 +52,9 @@ const PaymentsApi = api.enhanceEndpoints({ addTagTypes }).injectEndpoints({
     }),
     createPayment: build.mutation<CheckoutApiResponse, CreatePaymentApiArg>({
       query: (value) => ({
-        url: "v1/payments/moyasar",
+        url: "v1/payments/checkout",
         method: "POST",
-        data: { amount: value.amount },
+        data: { amount: value.amount, language: value.language },
       }),
       invalidatesTags: ["Payments"],
     }),
@@ -98,7 +99,11 @@ export type CheckoutApiResponse = {
   payment: IPayment;
   checkoutUrl: string;
 };
-export type CreatePaymentApiArg = { amount: number };
+export type { PaymentLanguage } from "./Utils";
+export type CreatePaymentApiArg = {
+  amount: number;
+  language?: PaymentLanguage;
+};
 export type CheckPaymentStatusApiArg = { id: string; userId: string };
 export const {
   useGetPaymentsQuery,

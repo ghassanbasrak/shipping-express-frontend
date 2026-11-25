@@ -24,7 +24,13 @@ import {
 } from "../../Utils";
 import StoragePaymentResult from "../../../storage-subscriptions-app/StoragePaymentResult";
 import Currency from "../../../utils/currencyFormatter";
-export default function PaymentResultTab({ id }: { id: string }) {
+export default function PaymentResultTab({
+  id,
+  cancelled = false,
+}: {
+  id: string;
+  cancelled?: boolean;
+}) {
   const { t } = useTranslation("paymentsApp"),
     user = useAppSelector(selectUser),
     auth = useJwtAuth(),
@@ -38,7 +44,7 @@ export default function PaymentResultTab({ id }: { id: string }) {
     work = useRef(new Map<string, ReturnType<typeof loadPaymentResult>>());
   useEffect(() => {
     let active = true;
-    const key = [user.id, id, attempt].join("/");
+    const key = [user.id, id, cancelled, attempt].join("/");
     setBusy(true);
     setError("");
     setVerificationFailed(false);
@@ -51,6 +57,7 @@ export default function PaymentResultTab({ id }: { id: string }) {
           id,
           () => getPayment(id, false).unwrap(),
           () => check({ id, userId: user.id }).unwrap(),
+          cancelled,
         ),
       );
     work.current
@@ -75,24 +82,33 @@ export default function PaymentResultTab({ id }: { id: string }) {
     return () => {
       active = false;
     };
-  }, [id, user.id, user.role, attempt]);
+  }, [id, user.id, user.role, cancelled, attempt]);
   if (busy) return <FuseLoading />;
   if (error || !payment)
     return (
-      <Alert
-        severity="error"
-        action={
-          <Button onClick={() => setAttempt((value) => value + 1)}>
-            {t("RETRY")}
-          </Button>
-        }
-      >
-        {t(error || "LOAD_PAYMENT_ERROR")}
-      </Alert>
+      <div className="space-y-16">
+        <Alert
+          severity="error"
+          action={
+            <Button onClick={() => setAttempt((value) => value + 1)}>
+              {t("RETRY")}
+            </Button>
+          }
+        >
+          {t(error || "LOAD_PAYMENT_ERROR")}
+        </Alert>
+        <Button component={Link} to="/payments/all">
+          {t("GO_TO_PAYMENTS")}
+        </Button>
+      </div>
     );
   if (payment.type === paymentType.storageSubscription)
     return <StoragePaymentResult paymentId={id} />;
   const success = payment.status === paymentStatus.confirmed;
+  const showCancelled =
+    cancelled &&
+    payment.status === paymentStatus.pending &&
+    !verificationFailed;
   return (
     <Paper
       variant="outlined"
@@ -105,9 +121,11 @@ export default function PaymentResultTab({ id }: { id: string }) {
             ? "PAYMENT_STATUS_UNVERIFIED"
             : success
               ? "PAYMENT_DONE"
-              : payment.status === paymentStatus.pending
-                ? "PAYMENT_PENDING"
-                : "THE_CHECKOUT_PROCESS_HAS_FAILED",
+              : showCancelled
+                ? "PAYMENT_CANCELLED"
+                : payment.status === paymentStatus.pending
+                  ? "PAYMENT_PENDING"
+                  : "THE_CHECKOUT_PROCESS_HAS_FAILED",
         )}
       </Typography>
       <Chip
@@ -126,6 +144,9 @@ export default function PaymentResultTab({ id }: { id: string }) {
           }
         />
       </div>
+      <Typography>
+        {t("PAYMENT_REFERENCE")}: {payment.id}
+      </Typography>
       <Typography>
         {t("TRANSACTION_ID")}: {payment.transactionId || "—"}
       </Typography>
@@ -158,7 +179,9 @@ export default function PaymentResultTab({ id }: { id: string }) {
         <Alert
           severity={payment.status === paymentStatus.refused ? "error" : "info"}
         >
-          {payment.responseMessage || t("PAYMENT_CHECK_HINT")}
+          {showCancelled
+            ? t("PAYMENT_CANCELLED_HINT")
+            : payment.responseMessage || t("PAYMENT_CHECK_HINT")}
         </Alert>
       )}
       {(!success || verificationFailed) && (
@@ -169,6 +192,18 @@ export default function PaymentResultTab({ id }: { id: string }) {
           {t("RETRY_PAYMENT_CHECK")}
         </Button>
       )}
+      {!success &&
+        !verificationFailed &&
+        (showCancelled || payment.status === paymentStatus.refused) && (
+          <Button
+            component={Link}
+            to="/payments/all/new"
+            variant="contained"
+            color="primary"
+          >
+            {t("START_NEW_PAYMENT")}
+          </Button>
+        )}
       <Button component={Link} to="/payments/all">
         {t("GO_TO_PAYMENTS")}
       </Button>

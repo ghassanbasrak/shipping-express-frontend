@@ -49,12 +49,13 @@ import {
   paymentMethodType,
   paymentStatus,
   onlinePaymentError,
+  toPaymentLanguage,
 } from "../payments-app/Utils";
 import { isDemoMode } from "src/app/demo/demoMode";
 type Pending = StorageCheckoutResponse;
 function StorageWorkspace() {
   const user = useAppSelector(selectUser),
-    { t } = useTranslation("storageApp"),
+    { t, i18n } = useTranslation("storageApp"),
     admin = canManageStorage(user),
     [params] = useSearchParams(),
     navigate = useNavigate();
@@ -69,8 +70,7 @@ function StorageWorkspace() {
     [error, setError] = useState(""),
     [pending, setPending] = useState<Pending>(),
     [dialog, setDialog] = useState(false),
-    [accepted, setAccepted] = useState(false),
-    [success, setSuccess] = useState(false);
+    [accepted, setAccepted] = useState(false);
   const busy = useRef(false),
     mounted = useRef(true);
   useEffect(() => {
@@ -112,7 +112,6 @@ function StorageWorkspace() {
       !available ||
       (active && operation === storageSubscriptionOperation.subscribe) ||
       pending ||
-      success ||
       accepted
     )
       return;
@@ -166,6 +165,7 @@ function StorageWorkspace() {
       const result = await subscribe({
         planId: current.id,
         operation,
+        language: toPaymentLanguage(i18n.resolvedLanguage || i18n.language),
       }).unwrap();
       if (!mounted.current) return;
       setAccepted(true);
@@ -186,19 +186,19 @@ function StorageWorkspace() {
           result.payment.status !== paymentStatus.confirmed
         )
           throw new Error(t("PAYMENT_INVALID"));
-        const fresh = await subscription.refetch().unwrap();
-        if (
-          !hasActiveStorageSubscription(fresh, user.id) ||
-          fresh.paymentId !== result.payment.id
-        )
-          throw new Error(t("SUBSCRIPTION_REFRESH"));
-        setSuccess(true);
-        navigate("/storage/subscriptions", { replace: true });
+        // Let the result page observe the fresh entitlement query, rather than
+        // reading a mutation-invalidated cache promise during renewal.
+        navigate(
+          "/storage/payment-result?paymentId=" +
+            encodeURIComponent(result.payment.id),
+          { replace: true },
+        );
         setDialog(false);
       } else {
         const url = getHostedCheckoutUrl(
           result.checkoutUrl,
           isDemoMode ? window.location.origin : undefined,
+          result.payment.geideaSessionExpiresAt,
         );
         if (!url) throw new Error(t("HOSTED_CHECKOUT_UNAVAILABLE"));
         window.location.assign(url);
@@ -248,9 +248,6 @@ function StorageWorkspace() {
         <div className="p-16 sm:p-24 space-y-20" data-testid="storage-home">
           <>
             {error && !dialog && <Alert severity="error">{error}</Alert>}
-            {success && (
-              <Alert severity="success">{t("SUBSCRIPTION_SUCCESS")}</Alert>
-            )}
             {subscription.isError && (
               <Alert
                 severity="error"
@@ -363,7 +360,6 @@ function StorageWorkspace() {
                       (active &&
                         operation === storageSubscriptionOperation.subscribe) ||
                       !!pending ||
-                      success ||
                       accepted ||
                       checking
                     }
@@ -413,18 +409,20 @@ function StorageWorkspace() {
                     {getHostedCheckoutUrl(
                       pending.checkoutUrl,
                       isDemoMode ? window.location.origin : undefined,
+                      pending.payment.geideaSessionExpiresAt,
                     ) && (
                       <Button
                         variant="contained"
                         color="primary"
-                        onClick={() =>
-                          window.location.assign(
-                            getHostedCheckoutUrl(
-                              pending.checkoutUrl,
-                              isDemoMode ? window.location.origin : undefined,
-                            ),
-                          )
-                        }
+                        onClick={() => {
+                          const url = getHostedCheckoutUrl(
+                            pending.checkoutUrl,
+                            isDemoMode ? window.location.origin : undefined,
+                            pending.payment.geideaSessionExpiresAt,
+                          );
+                          if (url) window.location.assign(url);
+                          else setError(t("HOSTED_CHECKOUT_UNAVAILABLE"));
+                        }}
                       >
                         {t("CONTINUE_PAYMENT")}
                       </Button>

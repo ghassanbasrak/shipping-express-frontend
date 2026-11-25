@@ -2,6 +2,14 @@ import type { User } from "src/app/auth/user";
 import { hasOperationPermission } from "src/app/auth/permissions";
 import { availableTransactionBalances } from "../transactions-app/Utils";
 import IPayment from "./models/IPayment";
+export const paymentLanguage = { ar: "ar", en: "en" } as const;
+export type PaymentLanguage =
+  (typeof paymentLanguage)[keyof typeof paymentLanguage];
+export const toPaymentLanguage = (language?: string): PaymentLanguage =>
+  language?.toLowerCase().split(/[-_]/)[0] === paymentLanguage.en
+    ? paymentLanguage.en
+    : paymentLanguage.ar;
+export const paymentReturnCode = { cancelled: "073" } as const;
 export const paymentFundingMethod = {
   online: "online",
   bankTransfer: "bankTransfer",
@@ -88,8 +96,15 @@ export const isPaymentType = (value: unknown): value is PaymentType =>
 export function getHostedCheckoutUrl(
   value: unknown,
   demoOrigin?: string,
+  expiresAt?: string,
 ): string | undefined {
   if (typeof value !== "string" || !value) return undefined;
+  if (
+    expiresAt &&
+    (!Number.isFinite(Date.parse(expiresAt)) ||
+      Date.parse(expiresAt) <= Date.now())
+  )
+    return undefined;
   try {
     const url = new URL(value);
     if (url.username || url.password) return undefined;
@@ -156,11 +171,40 @@ export function onlinePaymentError(
 ) {
   const failure = error as { data?: { message?: string }; message?: string };
   const message = failure?.data?.message || failure?.message || "";
-  return /secret key|api[_ -]?key|moyasar.*configur|payment gateway.*configur/i.test(
+  return /secret key|api[_ -]?key|credentials|(?:moyasar|geidea|payment gateway).*configur/i.test(
     message,
   )
     ? unavailable
     : fallback;
+}
+
+/** URL hints affect wording only. Every attempt reads the backend's verified result. */
+export async function verifyHostedPayment(
+  verify: () => Promise<IPayment>,
+  cancelled = false,
+  pause = (milliseconds: number) =>
+    new Promise<void>((resolve) => setTimeout(resolve, milliseconds)),
+) {
+  const delays = [0, 2000, 3000, 5000, 5000];
+  for (let attempt = 0; attempt < delays.length; attempt++) {
+    if (delays[attempt]) await pause(delays[attempt]);
+    try {
+      const payment = await verify();
+      if (
+        payment.status !== paymentStatus.pending ||
+        cancelled ||
+        attempt === delays.length - 1
+      )
+        return payment;
+    } catch (error) {
+      const status = (error as { status?: string | number })?.status;
+      if (
+        (status !== "NETWORK_ERROR" && !(Number(status) >= 500)) ||
+        attempt === delays.length - 1
+      )
+        throw error;
+    }
+  }
 }
 
 export async function loadPaymentResult(
@@ -168,6 +212,7 @@ export async function loadPaymentResult(
   id: string,
   read: () => Promise<IPayment>,
   verify: () => Promise<IPayment>,
+  cancelled = false,
 ) {
   if (!id) throw new Error("Missing payment ID");
   const valid = (value: IPayment) =>
@@ -179,9 +224,12 @@ export async function loadPaymentResult(
   if (stored.type === paymentType.storageSubscription)
     return { payment: stored, verificationFailed: false };
   try {
-    const verified = await verify();
-    if (!valid(verified) || verified.type !== paymentType.topup)
-      throw new Error("Invalid payment verification response");
+    const verified = await verifyHostedPayment(async () => {
+      const result = await verify();
+      if (!valid(result) || result.type !== paymentType.topup)
+        throw new Error("Invalid payment verification response");
+      return result;
+    }, cancelled);
     return { payment: verified, verificationFailed: false };
   } catch (error) {
     // A failed provider check is not evidence that the owned payment is missing.

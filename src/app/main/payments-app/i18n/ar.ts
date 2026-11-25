@@ -1,4 +1,9 @@
 const locale = {
+  PAYMENT_CANCELLED: "تم إلغاء الدفع",
+  PAYMENT_CANCELLED_HINT:
+    "تم إلغاء صفحة الدفع، ولا تزال العملية قيد الانتظار لدى النظام. ابدأ عملية دفع جديدة للمحاولة مجدداً.",
+  START_NEW_PAYMENT: "بدء عملية دفع جديدة",
+  PAYMENT_REFERENCE: "مرجع الدفع",
   LOAD_PAYMENT_ERROR: "تعذر تحميل الدفعة. يرجى المحاولة مجدداً.",
   PAYMENT_STATUS_UNVERIFIED: "تعذر تحديث حالة الدفعة",
   PAYMENT_VERIFICATION_UNAVAILABLE:
@@ -50,10 +55,8 @@ const locale = {
   BANK_CREDIT_HINT:
     "تراجع الإدارة التحويل. تضاف القيمة دون الضريبة عند الموافقة، ولا يتغير رصيدك عند الرفض.",
   SUBMIT_BANK_TRANSFER: "إرسال التحويل للمراجعة",
-  CONTINUE_MOYASAR: "الدفع الإلكتروني",
   ONLINE_HISTORY: "سجل الدفع الإلكتروني",
   BANK_HISTORY: "سجل التحويلات البنكية",
-  MOYASAR_CHECKOUT: "الدفع الإلكتروني",
   SERVER_TOTAL_HINT: "راجع المبالغ النهائية المعادة من النظام قبل الدفع.",
   CHECKING_PAYMENT: "جارٍ التحقق من عملية الدفع المحفوظة…",
   PAYMENT_STATUS: "عرض حالة الدفع",

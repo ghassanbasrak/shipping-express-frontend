@@ -1,5 +1,35 @@
 {
   "project": "shipping-express-frontend",
+  "geideaGatewayUpdate": {
+    "date": "2026-11-24",
+    "scope": "Existing payments and storage subscriptions; feature inventory and exclusions unchanged. Backend sources were not modified.",
+    "status": "frontend complete; live paid acceptance blocked by deployment configuration",
+    "completed": [
+      "Gateway-neutral wallet checkout with ar/en language on wallet and storage requests",
+      "Provider-return cancellation wording, bounded verification retries and support references",
+      "Expired-session checks with no checkout storage or frontend financial fulfillment",
+      "Free-renewal cache race fixed by using the matching-entitlement result page"
+    ],
+    "validation": {
+      "activeApplicationTypecheck": "passed",
+      "productionBuild": "passed with existing warnings",
+      "localRegressionChecks": 91,
+      "browser": "Embedded browser only: wallet and storage hosted pages in English/Arabic, cancellation, abandoned checkout, free renewal, history and filters",
+      "report": "reports/payment-gateway-qa-20261124.txt"
+    },
+    "remaining": [
+      "Set deployed FRONTEND_URL to the actual frontend; existing sessions return to an unresolved placeholder domain",
+      "Resolve successful sandbox checkouts remaining pending; verify development test-order flag, reference lookup and callback reconciliation",
+      "Retest paid fulfillment, exactly-once behavior and saved actual methods after deployment fixes",
+      "Investigate Geidea sandbox 3DS upstream error and repeat clean decline recovery",
+      "Confirm terminal expiry against stored geideaSessionExpiresAt; cancelled record remained pending after the documented time window"
+    ],
+    "exclusions": [
+      "Backend edits",
+      "Real-money payments",
+      "Mobile SDK and untested payment brands"
+    ]
+  },
   "scope": "Feature areas registered by the legacy routesConfig; auth and common pages are tracked separately. Counts do not measure implementation effort.",
   "counts": {
     "featureAreas": 32,

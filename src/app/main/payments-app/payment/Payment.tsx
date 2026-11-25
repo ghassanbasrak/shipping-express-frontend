@@ -26,6 +26,7 @@ import {
   getHostedCheckoutUrl,
   paymentFundingMethod,
   onlinePaymentError,
+  toPaymentLanguage,
 } from "../Utils";
 import { isDemoMode } from "src/app/demo/demoMode";
 import PaymentHeader from "./PaymentHeader";
@@ -35,7 +36,7 @@ import Currency from "../../utils/currencyFormatter";
 export default function Payment() {
   const { paymentId: routePaymentId } = useParams(),
     user = useAppSelector(selectUser),
-    { t } = useTranslation("paymentsApp"),
+    { t, i18n } = useTranslation("paymentsApp"),
     [params] = useSearchParams(),
     navigate = useNavigate(),
     location = useLocation(),
@@ -108,6 +109,7 @@ export default function Payment() {
       } else {
         const result = await create({
           amount: paymentTotals(values.amount).amount,
+          language: toPaymentLanguage(i18n.resolvedLanguage || i18n.language),
         }).unwrap();
         if (currentLocation.current !== submittedLocation) return;
         setAccepted(true);
@@ -128,6 +130,7 @@ export default function Payment() {
         const url = getHostedCheckoutUrl(
           result.checkoutUrl,
           isDemoMode ? window.location.origin : undefined,
+          result.payment.geideaSessionExpiresAt,
         );
         if (!url) {
           setError(t("HOSTED_CHECKOUT_UNAVAILABLE"));
@@ -140,6 +143,14 @@ export default function Payment() {
         const status = (failure as { status?: string | number })?.status;
         const uncertain = status === "NETWORK_ERROR" || Number(status) >= 500;
         if (uncertain) setAccepted(true);
+        if (status === 422 && values.method === paymentFundingMethod.online) {
+          const message = (failure as { data?: { message?: string } }).data
+            ?.message;
+          methods.setError("amount", {
+            type: "server",
+            message: message || t("CREATE_ERROR"),
+          });
+        }
         setError(
           values.method === paymentFundingMethod.online
             ? onlinePaymentError(
@@ -170,7 +181,7 @@ export default function Payment() {
                 className="p-24 rounded-16 max-w-2xl mx-auto space-y-20"
               >
                 <Typography className="text-24 font-semibold">
-                  {t("MOYASAR_CHECKOUT")}
+                  {t("ONLINE_PAYMENT")}
                 </Typography>
                 <Typography color="text.secondary">
                   {t("SERVER_TOTAL_HINT")}
@@ -197,19 +208,21 @@ export default function Payment() {
                 {getHostedCheckoutUrl(
                   checkout.checkoutUrl,
                   isDemoMode ? window.location.origin : undefined,
+                  checkout.payment.geideaSessionExpiresAt,
                 ) && (
                   <Button
                     variant="contained"
-                    onClick={() =>
-                      window.location.assign(
-                        getHostedCheckoutUrl(
-                          checkout.checkoutUrl,
-                          isDemoMode ? window.location.origin : undefined,
-                        ),
-                      )
-                    }
+                    onClick={() => {
+                      const url = getHostedCheckoutUrl(
+                        checkout.checkoutUrl,
+                        isDemoMode ? window.location.origin : undefined,
+                        checkout.payment.geideaSessionExpiresAt,
+                      );
+                      if (url) window.location.assign(url);
+                      else setError(t("HOSTED_CHECKOUT_UNAVAILABLE"));
+                    }}
                   >
-                    {t("CONTINUE_MOYASAR")}
+                    {t("ONLINE_PAYMENT")}
                   </Button>
                 )}
                 <Button
@@ -262,7 +275,7 @@ export default function Payment() {
                         methods.watch("method") ===
                           paymentFundingMethod.bankTransfer
                           ? "SUBMIT_BANK_TRANSFER"
-                          : "CONTINUE_MOYASAR",
+                          : "ONLINE_PAYMENT",
                       )}
                     </LoadingButton>
                   }

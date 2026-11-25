@@ -19,6 +19,9 @@ function load(file, imports = {}) {
     {
       exports,
       URL,
+      setTimeout: (callback) => {
+        callback();
+      },
       require: (name) => {
         if (name in imports) return imports[name];
         throw Error(name);
@@ -77,6 +80,145 @@ async function check(name, run) {
   console.log("PASS " + name);
 }
 (async () => {
+  await check("expired hosted sessions cannot be reopened", () => {
+    const url = "https://www.ksamerchant.geidea.net/hpp/checkout/?session";
+    assert.equal(
+      payments.getHostedCheckoutUrl(url, undefined, "2000-01-01T00:00:00Z"),
+      undefined,
+    );
+    assert.equal(
+      payments.getHostedCheckoutUrl(url, undefined, "invalid"),
+      undefined,
+    );
+    assert.equal(
+      payments.getHostedCheckoutUrl(
+        url,
+        undefined,
+        new Date(Date.now() + 60000).toISOString(),
+      ),
+      url,
+    );
+  });
+  await check(
+    "checkout languages normalize locales to the backend enum",
+    () => {
+      assert.equal(payments.toPaymentLanguage("en-US"), "en");
+      assert.equal(payments.toPaymentLanguage("ar-SA"), "ar");
+      assert.equal(payments.toPaymentLanguage("tr"), "ar");
+    },
+  );
+  await check(
+    "Geidea hosted URLs work without provider domain assumptions",
+    () => {
+      assert.equal(
+        payments.getHostedCheckoutUrl(
+          "https://www.ksamerchant.geidea.net/hpp/checkout/?session",
+        ),
+        "https://www.ksamerchant.geidea.net/hpp/checkout/?session",
+      );
+      assert.equal(
+        payments.getHostedCheckoutUrl("javascript:alert(1)"),
+        undefined,
+      );
+      assert.equal(
+        payments.getHostedCheckoutUrl("http://untrusted.example/checkout"),
+        undefined,
+      );
+    },
+  );
+  await check(
+    "pending gateway results retry with bounded backoff and stop at server success",
+    async () => {
+      let calls = 0;
+      const waits = [];
+      const result = await payments.verifyHostedPayment(
+        async () => ({
+          ...record,
+          status: ++calls === 3 ? "success" : "pending",
+          paymentMethodType: null,
+        }),
+        false,
+        async (ms) => {
+          waits.push(ms);
+        },
+      );
+      assert.equal(result.status, "success");
+      assert.equal(result.paymentMethodType, null);
+      assert.equal(calls, 3);
+      assert.deepEqual(waits, [2000, 3000]);
+    },
+  );
+  await check(
+    "cancellation hints never override the server result or change pending to failed",
+    async () => {
+      for (const status of ["pending", "success", "failed"]) {
+        let calls = 0;
+        const result = await payments.verifyHostedPayment(
+          async () => {
+            calls++;
+            return { ...record, status };
+          },
+          true,
+          async () => {
+            throw Error("must not poll a cancelled checkout");
+          },
+        );
+        assert.equal(result.status, status);
+        assert.equal(calls, 1);
+      }
+    },
+  );
+  await check(
+    "transient verification errors retry, authorization errors do not",
+    async () => {
+      let calls = 0;
+      const waits = [];
+      const result = await payments.verifyHostedPayment(
+        async () => {
+          if (++calls === 1) throw { status: 500 };
+          return { ...record, status: "success" };
+        },
+        false,
+        async (ms) => {
+          waits.push(ms);
+        },
+      );
+      assert.equal(result.status, "success");
+      assert.deepEqual(waits, [2000]);
+      await assert.rejects(
+        payments.verifyHostedPayment(
+          async () => {
+            throw { status: 403 };
+          },
+          false,
+          async () => {
+            throw Error("must not retry");
+          },
+        ),
+        (error) => error.status === 403,
+      );
+    },
+  );
+  await check(
+    "long-pending payments stop after five verifications",
+    async () => {
+      let calls = 0;
+      const waits = [];
+      const result = await payments.verifyHostedPayment(
+        async () => {
+          calls++;
+          return record;
+        },
+        false,
+        async (ms) => {
+          waits.push(ms);
+        },
+      );
+      assert.equal(result.status, "pending");
+      assert.equal(calls, 5);
+      assert.deepEqual(waits, [2000, 3000, 5000, 5000]);
+    },
+  );
   await check(
     "failed verification retains the owned payment with an explicit warning",
     async () => {

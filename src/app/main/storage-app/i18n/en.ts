@@ -1,4 +1,9 @@
 const locale = {
+  PAYMENT_VERIFY_ERROR:
+    "Payment could not be verified. Retry shortly or contact support with the payment reference below.",
+  PAYMENT_CANCELLED:
+    "Checkout was cancelled. This payment is still pending and has not activated a subscription. Start a new checkout from storage subscriptions to try again.",
+  CHOOSE_NEW_PAYMENT: "Start a new checkout",
   PLAN_NOT_CONFIGURED:
     "This plan is temporarily unavailable. Please contact support.",
   ONLINE_PAYMENT_UNAVAILABLE:

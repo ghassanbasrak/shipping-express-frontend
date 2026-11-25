@@ -94,7 +94,10 @@ async function main() {
   pass(
     "Storage administration follows the native administrator role; no employee grant is invented",
   );
-  const endpoints = {...api.NativeApi.endpointDefinitions,...api.SubscriptionApi.endpointDefinitions};
+  const endpoints = {
+    ...api.NativeApi.endpointDefinitions,
+    ...api.SubscriptionApi.endpointDefinitions,
+  };
   assert.deepEqual(
     endpoints.verifyStoragePayment.query({
       paymentId: "internal-id",
@@ -109,6 +112,23 @@ async function main() {
   );
   pass(
     "Storage verification sends only the internal payment ID with no provider credentials or ID",
+  );
+  assert.deepEqual(
+    endpoints.subscribeStorage.query({
+      planId: "plan",
+      operation: "renew",
+      language: "ar",
+      userId: "foreign",
+      amount: 0,
+    }),
+    {
+      url: "v1/storage/subscriptions/checkout",
+      method: "POST",
+      data: { planId: "plan", operation: "renew", language: "ar" },
+    },
+  );
+  pass(
+    "Storage checkout sends language and operation without client price or ownership overrides",
   );
   assert.equal(
     endpoints.getWarehouses.query({ admin: true }).url,
@@ -221,7 +241,7 @@ async function main() {
     (row) => row.id === "demo-merchant",
   ).balance;
   const walletCheckout = await call(
-    "v1/payments/moyasar",
+    "v1/payments/checkout",
     "post",
     { amount: 100 },
     undefined,
@@ -613,8 +633,15 @@ async function main() {
     );
   let backendSchemas = 0;
   if (
-    fs.existsSync(path.join(backend, "src/api/validations/schema/v1/storagePlans.ts")) &&
-    /storageTypes/.test(fs.readFileSync(path.join(backend, "src/api/validations/schema/v1/storagePlans.ts"), "utf8"))
+    fs.existsSync(
+      path.join(backend, "src/api/validations/schema/v1/storagePlans.ts"),
+    ) &&
+    /storageTypes/.test(
+      fs.readFileSync(
+        path.join(backend, "src/api/validations/schema/v1/storagePlans.ts"),
+        "utf8",
+      ),
+    )
   ) {
     const common = path.join(output, "backend-common-stub.ts");
     fs.writeFileSync(

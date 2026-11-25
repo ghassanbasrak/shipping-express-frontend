@@ -794,7 +794,7 @@ export async function handleDemoOperations(
       : [200, paginate(rows, p)];
   }
   if (resource === "payments") {
-    if (id === "moyasar" && method === "post") {
+    if (id === "checkout" && method === "post") {
       const userId = getDemoUser().id;
       if (staff() || !account(db, userId) || !(Number(data.amount) > 0))
         return error("Invalid top-up");

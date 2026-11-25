@@ -23,6 +23,11 @@ export default interface IPayment {
   paymentMethodType?: PaymentMethodType | null;
   isPlan?: boolean;
   storagePlanId?: string;
+  checkoutUrl?: string | null;
+  geideaSessionId?: string;
+  geideaSessionExpiresAt?: string;
+  geideaMerchantReferenceId?: string;
+  fulfilledAt?: string;
   metadata?: IPaymentMetadata;
   zohoCreditId?: string;
   createdAt?: string;
@@ -31,6 +36,7 @@ export default interface IPayment {
 
 export interface IPaymentMetadata {
   gateway?: string;
+  gatewayPaymentBrand?: string;
   balanceUpdateFailed?: boolean;
   [key: string]: unknown;
 }

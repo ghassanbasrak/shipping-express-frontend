@@ -105,7 +105,7 @@ export default function PaymentsTable() {
       flex: 0.9,
       minWidth: 90,
       valueGetter: (row) =>
-        `${row.code || row.responseStatus ? `${row.responseStatus || ""} - ${row.code || ""}` : row.reference || t("NOT_EXIST")}${user.role !== "user" && row.platform ? ` / ${row.platform}` : ""}`,
+        `${row.code || row.responseStatus ? `${row.responseStatus || ""} - ${row.code || ""}` : row.reference || row.transactionId || t("NOT_EXIST")}${user.role !== "user" && row.platform ? ` / ${row.platform}` : ""}`,
     },
     ...(user.role !== "user"
       ? [

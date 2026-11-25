@@ -435,10 +435,11 @@ async function main() {
       },
     );
     await check(
-      "Renamed create endpoint still sends only the native net amount",
+      "Gateway-neutral checkout sends only the net amount and checkout language",
       async () => {
         await request("createPayment", {
           amount: 100,
+          language: "ar",
           total: 115,
           userId: "fake",
           status: "success",
@@ -447,8 +448,11 @@ async function main() {
         const wireRequest = captured
           .filter((row) => row.method === "POST")
           .at(-1);
-        assert.equal(wireRequest.url, "v1/payments/moyasar");
-        assert.deepEqual(plain(wireRequest.data), { amount: 100 });
+        assert.equal(wireRequest.url, "v1/payments/checkout");
+        assert.deepEqual(plain(wireRequest.data), {
+          amount: 100,
+          language: "ar",
+        });
       },
     );
     await check(

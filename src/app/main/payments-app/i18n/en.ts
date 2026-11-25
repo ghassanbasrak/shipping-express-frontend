@@ -1,4 +1,9 @@
 const locale = {
+  PAYMENT_CANCELLED: "Payment cancelled",
+  PAYMENT_CANCELLED_HINT:
+    "Checkout was cancelled. The server still reports this payment as pending. Start a new payment to try again.",
+  START_NEW_PAYMENT: "Start a new payment",
+  PAYMENT_REFERENCE: "Payment reference",
   LOAD_PAYMENT_ERROR: "Could not load this payment. Please retry.",
   PAYMENT_STATUS_UNVERIFIED: "Payment status could not be refreshed",
   PAYMENT_VERIFICATION_UNAVAILABLE:
@@ -51,10 +56,8 @@ const locale = {
   BANK_CREDIT_HINT:
     "The administrator checks your transfer. Approval credits the amount excluding VAT; rejection does not change your wallet.",
   SUBMIT_BANK_TRANSFER: "Submit for bank-transfer review",
-  CONTINUE_MOYASAR: "Pay Online",
   ONLINE_HISTORY: "Online payment history",
   BANK_HISTORY: "Bank transfer history",
-  MOYASAR_CHECKOUT: "Pay Online",
   SERVER_TOTAL_HINT:
     "Review these final amounts returned by the system before paying.",
   CHECKING_PAYMENT: "Checking your payment…",
