@@ -467,6 +467,7 @@ async function exportAll(kind, scope) {
   const book = XLSX.readFile(downloaded),
     rows = XLSX.utils.sheet_to_json(book.Sheets[book.SheetNames[0]]);
   assert.ok(rows.length > 0);
+  assert(!/zoho|odoo|qoyod|credit-/i.test(JSON.stringify(rows)));
   if (scope.userId)
     assert.ok(
       rows.every(
@@ -708,7 +709,23 @@ async function main() {
     await evaluate("document.querySelectorAll('[role=row][data-id]').length"),
     10,
   );
-  assert((await evaluate("document.body.innerText")).includes("credit-1"));
+  assert.equal(await evaluate("Boolean(document.querySelector('[data-field=zohoCreditId]'))"),false);
+  assert.equal((await evaluate("document.body.innerText")).includes("credit-1"),false);
+  pass("Staff payment history excludes retired accounting IDs even when returned by the server");
+  if (process.argv.includes('--accounting-retirement-only')) {
+    await screenshot('retirement-payments-en');await exportAll(null,{});
+    pass('Payment Excel export omits retired accounting columns and values');
+    await send('Page.removeScriptToEvaluateOnNewDocument',{identifier:languageScript.identifier});
+    await evaluate("localStorage.setItem('my-language','ar')");
+    await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
+    await navigate('/payments/all');await until(exists('[role=row][data-id]'),'Arabic payments');
+    assert.equal(await evaluate("Boolean(document.querySelector('[data-field=zohoCreditId]'))"),false);
+    assert.equal(await evaluate("/zoho|odoo|زوهو|[اأ]ودو|credit-/.test(document.body.innerText)"),false);
+    await screenshot('retirement-payments-ar-mobile');pass('Arabic payment history omits retired accounting fields');
+    assert.deepEqual(exceptions,[]);
+    fs.writeFileSync(path.join(output,'retirement-summary.json'),JSON.stringify({checks:passed,exceptions,calls},null,2));
+    console.log(`${passed}/${passed} payment retirement browser checks passed.`);return;
+  }
   assert(
     !(await evaluate("document.body.innerText")).includes(
       "Convert To Confirmed",

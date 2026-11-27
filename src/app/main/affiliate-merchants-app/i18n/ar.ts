@@ -158,9 +158,6 @@ const locale = {
     "حدث خطأ عند تفعيل باقة مخصصة للتاجر!",
   PAYMENT_PLAN_ADDED_SUCCESSFULLY: "تم تفعيل الباقة المخصصة للتاجر",
   CANCEL: "إلغاء",
-  CREATE_ZOHO_ACCOUNT: "إنشاء حساب زوهو",
-  SOMETHING_WENT_WRONG_WHEN_CREATE_ZOHO_ACCOUNT: "حدث خطأ عند إنشاء حساب زوهو!",
-  ZOHO_ACCOUNT_CREATED_SUCCESSFULLY: "تم إنشاء حساب زوهو بنجاح",
   SOMETHING_WENT_WRONG_WHEN_GET_SHIPMENT_USERS:
     "حدث خطأ عند جلب مستخدمي الشحنات!",
   VERIFICATION_STATUS: "التحقق من الهوية",
@@ -226,7 +223,6 @@ const locale = {
   MY_ACCOUNT: "حسابي",
   YES: "نعم",
   NO: "لا",
-  ZOHO_ID: "حساب زوهو",
   EMAIL_VERIFIED: "البريد موثق",
   PHONE_VERIFIED: "الهاتف موثق",
   IS_AFFILIATE: "مسوّق",

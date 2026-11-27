@@ -104,8 +104,20 @@ export default function PaymentsTable() {
       type: TableDataTypes.normal,
       flex: 0.9,
       minWidth: 90,
-      valueGetter: (row) =>
-        `${row.code || row.responseStatus ? `${row.responseStatus || ""} - ${row.code || ""}` : row.reference || row.transactionId || t("NOT_EXIST")}${user.role !== "user" && row.platform ? ` / ${row.platform}` : ""}`,
+      valueGetter: (row) => {
+        const isStaff = user.role !== "user";
+        const failureDetails =
+          row.status === paymentStatus.refused
+            ? [row.code, isStaff && row.responseStatus].filter(Boolean).join(" - ")
+            : "";
+        return [
+          row.reference || row.transactionId || t("NOT_EXIST"),
+          failureDetails,
+          isStaff && row.platform,
+        ]
+          .filter(Boolean)
+          .join(" / ");
+      },
     },
     ...(user.role !== "user"
       ? [
@@ -122,13 +134,6 @@ export default function PaymentsTable() {
             minWidth: 110,
             valueGetter: (row: IPayment) =>
               `${row.user?.firstName || ""} ${row.user?.lastName || ""}`,
-          },
-          {
-            id: "zohoCreditId" as const,
-            label: t("QOYOD_ID"),
-            type: TableDataTypes.normal,
-            flex: 0.6,
-            minWidth: 60,
           },
         ]
       : []),

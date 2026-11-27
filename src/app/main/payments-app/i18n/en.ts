@@ -215,7 +215,6 @@ const locale = {
   HPAYMENT_ERROR_11: "3Dsecure and Intercard risk checks",
   HPAYMENT_ERROR_12: "3Dsecure and Intercard risk checks",
   STATUS_CODE: "Status Code",
-  QOYOD_ID: "Qoyod ID",
   TOPUP_BALANCE_PLAN: "Payment Plan",
   SELECT_PLAN: "Select Plan",
   CUSTOM_PLAN: "Custom Plan",

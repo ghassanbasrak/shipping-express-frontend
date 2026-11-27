@@ -184,10 +184,6 @@ const locale = {
     "Something went wrong while adding the subscription plan!",
   PAYMENT_PLAN_ADDED_SUCCESSFULLY: "Subscription plan added successfully",
   CANCEL: "Cancel",
-  CREATE_ZOHO_ACCOUNT: "Create Zoho account",
-  SOMETHING_WENT_WRONG_WHEN_CREATE_ZOHO_ACCOUNT:
-    "Something went wrong while creating the Zoho account!",
-  ZOHO_ACCOUNT_CREATED_SUCCESSFULLY: "Zoho account created successfully",
   SOMETHING_WENT_WRONG_WHEN_GET_SHIPMENT_USERS:
     "Something went wrong while fetching the shipment users!",
   VERIFICATION_STATUS: "Identity Verification",
@@ -254,7 +250,6 @@ const locale = {
   MY_ACCOUNT: "My account",
   YES: "Yes",
   NO: "No",
-  ZOHO_ID: "Zoho account",
   EMAIL_VERIFIED: "Email verified",
   PHONE_VERIFIED: "Phone verified",
   IS_AFFILIATE: "Affiliate",

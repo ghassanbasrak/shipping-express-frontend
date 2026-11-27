@@ -208,7 +208,6 @@ const locale = {
   HPAYMENT_ERROR_11: "3Dsecure and Intercard risk checks",
   HPAYMENT_ERROR_12: "3Dsecure and Intercard risk checks",
   STATUS_CODE: "رمز الحالة",
-  QOYOD_ID: "رقم القيد",
   TOPUP_BALANCE_PLAN: "اختر خطة لشحن رصيدك",
   SELECT_PLAN: "اختر الخطة",
   CUSTOM_PLAN: "خطة مخصصة",

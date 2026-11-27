@@ -23,6 +23,7 @@ export default function ShipmentField({
   helper,
   className,
   children,
+  onCheckedChange,
 }: {
   name: string;
   label: string;
@@ -35,6 +36,7 @@ export default function ShipmentField({
   helper?: string;
   className?: string;
   children?: React.ReactNode;
+  onCheckedChange?: (checked: boolean) => void;
 }) {
   const { control } = useFormContext();
   unit =
@@ -69,7 +71,10 @@ export default function ShipmentField({
                     name={name}
                     checked={!!field.value}
                     disabled={disabled}
-                    onChange={(_, checked) => field.onChange(checked)}
+                    onChange={(_, checked) => {
+                      field.onChange(checked);
+                      onCheckedChange?.(checked);
+                    }}
                   />
                 }
               />

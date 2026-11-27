@@ -806,8 +806,11 @@ async function main() {
       for (const who of [admin, merchant])
         for (const context of ["ledger", "report", "shipment"])
           for (const balance of ["wallet", "cod"])
-            for (const field of fields((key) => key, who, balance, context))
+            for (const field of fields((key) => key, who, balance, context)) {
               assert.ok(Math.abs(field.minWidth - field.flex * 100) < 1e-8);
+              assert(!/zoho|odoo/i.test(field.id));
+              assert.notEqual(field.label, "QOYOD_ID");
+            }
       assert.ok(
         fields((key) => key, admin, "wallet").some(
           (field) => field.id === "taxable",

@@ -1,22 +1,25 @@
 const locale = {
   ACCOUNT_STATUS: "حالة الحساب",
-  PROFILE_HEADER_DESCRIPTION: "أرصدتك وبيانات أعمالك وأدوات الشحن في مكان واحد.",
+  PROFILE_HEADER_DESCRIPTION:
+    "أرصدتك وبيانات أعمالك وأدوات الشحن في مكان واحد.",
   YOUR_BUSINESS_SPACE: "مساحة أعمالك في أشامكو",
   MERCHANT_PROFILE: "ملف التاجر",
   MEMBER_SINCE: "عضو منذ {{date}}",
   PROFILE_ACTIVE: "حساب نشط",
   PROFILE_BLOCKED: "حساب محظور",
   WALLET_DESCRIPTION: "رصيد جاهز لاستخدامه في الشحن والخدمات.",
-  COD_DESCRIPTION: "المبالغ المحصلة من التسليم. يتم التحقق من الرصيد القابل للسحب بشكل مستقل.",
+  COD_DESCRIPTION:
+    "المبالغ المحصلة من التسليم. يتم التحقق من الرصيد القابل للسحب بشكل مستقل.",
   ACCOUNT_DETAILS: "تفاصيل الحساب",
-  BUSINESS_CONTACT: "بيانات المنشأة والتواصل",
+  BUSINESS_CONTACT: "بيانات التاجر والتواصل",
   CONTACT_DESCRIPTION: "كل تفاصيل أعمالك في مكان واحد.",
   QUICK_ACTIONS: "إجراءات سريعة",
   ACCOUNT_CONTROLS: "إدارة الحساب",
   STAFF_CONTROLS_HINT: "إجراءات إدارية خاصة بحساب هذا التاجر.",
   SHIPPING_PRICES: "أسعار الشحن",
   YOUR_CARRIER_RATES: "أسعار شركات الشحن للحساب",
-  CARRIER_RATES_HINT: "هذه أسعار الحساب. يتحدد إجمالي الشحن حسب بيانات الشحنة ورسوم الشركة.",
+  CARRIER_RATES_HINT:
+    "هذه أسعار الحساب. يتحدد إجمالي الشحن حسب بيانات الشحنة ورسوم الشركة.",
   PROFILE_OVERVIEW: "نظرة عامة",
 
   AFFILIATE_PROFILE: "حساب التسويق بالعمولة",
@@ -176,9 +179,6 @@ const locale = {
     "حدث خطأ عند تفعيل باقة مخصصة للتاجر!",
   PAYMENT_PLAN_ADDED_SUCCESSFULLY: "تم تفعيل الباقة المخصصة للتاجر",
   CANCEL: "الغاء",
-  CREATE_ZOHO_ACCOUNT: "إنشاء حساب زوهو",
-  SOMETHING_WENT_WRONG_WHEN_CREATE_ZOHO_ACCOUNT: "حدث خطأ عند إنشاء حساب زوهو!",
-  ZOHO_ACCOUNT_CREATED_SUCCESSFULLY: "تم إنشاء حساب زوهو بنجاح",
   SOMETHING_WENT_WRONG_WHEN_GET_SHIPMENT_USERS:
     "حدث خطأ عند جلب مستخدمي الشحنات!",
   VERIFICATION_STATUS: "التحقق من الهوية",
@@ -244,7 +244,6 @@ const locale = {
   MY_ACCOUNT: "حسابي",
   YES: "نعم",
   NO: "لا",
-  ZOHO_ID: "حساب زوهو",
   EMAIL_VERIFIED: "البريد موثق",
   PHONE_VERIFIED: "الهاتف موثق",
   IS_AFFILIATE: "مسوّق",

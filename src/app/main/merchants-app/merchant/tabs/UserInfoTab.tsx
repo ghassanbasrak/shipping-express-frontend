@@ -303,12 +303,6 @@ export default function UserInfoTab({ merchant }: { merchant: IMerchant }) {
                     <strong>{t(value ? "YES" : "NO")}</strong>
                   </div>
                 ))}
-                <div className="pt-12 border-t border-divider">
-                  <p className="mp-label">{t("ZOHO_ID")}</p>
-                  <p className="mt-6 break-all">
-                    {merchant.zohoContactId || merchant.zohoId || "—"}
-                  </p>
-                </div>
               </div>
             )}
           </Paper>

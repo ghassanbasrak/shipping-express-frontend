@@ -1,5 +1,45 @@
 {
   "project": "shipping-express-frontend",
+  "accountingIntegrationRetirement": {
+    "date": "2026-11-27",
+    "status": "frontend complete",
+    "scope": "Existing merchant profiles, affiliate translations, payments, transactions and transaction reports. Feature inventory and exclusions are unchanged.",
+    "completed": [
+      "Removed the merchant profile accounting-account display and unused merchant accounting identifiers.",
+      "Removed retired accounting columns from payment history and shared ledger/report field definitions, including client-generated Excel exports.",
+      "Removed unused transaction/payment accounting identifiers and English, Arabic and Turkish integration translations, including misleading orphan accounting-column labels.",
+      "Audited all runtime sources, public assets and package dependencies: no Zoho or Odoo integration references remain.",
+      "Kept ordinary invoice links, historical tax calculations, financial records, payment behavior and existing permissions."
+    ],
+    "validation": {
+      "activeApplicationTypecheck": "passed: npm run typecheck",
+      "productionBuild": "passed: npm run build; existing Browserslist, CSS, mixed-import and chunk-size warnings remain",
+      "retirementRegressionChecks": 11,
+      "paymentsRegressionChecks": 22,
+      "focusedBrowserChecks": {
+        "merchantProfiles": 3,
+        "paymentsAndClientExports": 4,
+        "ledgerAndClientExports": 7,
+        "total": 14
+      },
+      "browserScope": "Read-only local API fixtures containing retired identifiers, English desktop and Arabic mobile; no live backend writes.",
+      "reports": [
+        "test-results/merchants-browser/retirement-summary.json",
+        "test-results/payments-browser/retirement-summary.json",
+        "test-results/transactions-browser/retirement-summary.json"
+      ],
+      "broaderLegacySuiteLimitations": [
+        "transactions-regression.cjs stops at an unrelated stale assertion expecting 13 transaction title enums; current Utils exports 12.",
+        "merchants-regression.cjs stops at an unrelated expectation for the retired merchantVerificationStatus enum.",
+        "affiliates-regression.cjs reaches a stale verificationStatus query expectation; the current API correctly omits the retired filter."
+      ]
+    },
+    "remainingInScope": [],
+    "exclusions": [
+      "Backend sources and persisted historical backend records were not changed.",
+      "Policy/history references and regression fixtures retain retired names to document and prevent reintroduction."
+    ]
+  },
   "geideaGatewayUpdate": {
     "date": "2026-11-24",
     "scope": "Existing payments and storage subscriptions; feature inventory and exclusions unchanged. Backend sources were not modified.",
@@ -1054,7 +1094,7 @@
       "historicalIncludes": [
         "Original /topup-requests/:userId history and merchant-only /topup-requests/:userId/:topupRequestId/* creation/results, simple RTK Query API, topupRequestsSlice.js, root ITopupRequest and canonical header/tabs/BasicInfoTab structure",
         "Existing payments view permission identifier, ten-row server pagination, account/status/date/encoded-search filters, original page-zero/500000 filtered Excel export, stable totals and read-error retries",
-        "Source gateway response/reference/platform, accounting zohoCreditId, transaction/error/notes, method icons, net/gross amount, stored plan name, status and timestamp fields preserved",
+        "Source gateway response/reference/platform, transaction/error/notes, method icons, net/gross amount, stored plan name, status and timestamp fields preserved; retired accounting IDs removed in the 2026-11-27 cleanup",
         "Active PayTabs hosted checkout POST v1/payments/paytabs with fixed current owner, isPlan=false, zero fees, inclusive 15-percent tax and net wallet credit; standard gross minimum 100 and both original account exceptions",
         "Draft-preserving creation failure, retained backend id/_id, duplicate-create guard, validated web redirect link, missing-link recovery and recreation at the original payment ID without creating another payment",
         "Owning-merchant pending/failed recreation checks fresh stored status; successful/foreign payments cannot be recreated; status verification uses original check-status endpoint and optional legacy resourcePath without undefined checkout paths",

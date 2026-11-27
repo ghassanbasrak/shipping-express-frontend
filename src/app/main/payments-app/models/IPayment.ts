@@ -29,7 +29,6 @@ export default interface IPayment {
   geideaMerchantReferenceId?: string;
   fulfilledAt?: string;
   metadata?: IPaymentMetadata;
-  zohoCreditId?: string;
   createdAt?: string;
   updatedAt?: string;
 }

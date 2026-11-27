@@ -18,8 +18,6 @@ export default interface IMerchant extends User {
   referredById?: string;
   referredBy?: User;
   affiliateCode?: string;
-  zohoContactId?: string;
-  zohoId?: string;
   walletBalanceStatus?: boolean;
   codBalanceStatus?: boolean;
 }

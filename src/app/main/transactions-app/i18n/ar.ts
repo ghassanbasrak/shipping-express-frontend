@@ -108,7 +108,6 @@ const locale = {
   STATEMENT: "البيان",
   AVERAGE_BALANCE: "متوسط الرصيد",
   TRANSACTION: "العملية",
-  QOYOD_ID: "رقم القيد",
   CREATE_INVOICE: "إنشاء فاتورة",
   CREATE_RECEIPT: "إنشاء إيصال",
   ACTIONS: "العمليات",

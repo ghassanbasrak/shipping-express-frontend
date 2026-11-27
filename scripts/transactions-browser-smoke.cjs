@@ -823,6 +823,7 @@ async function main() {
   await until("location.pathname==='/home'", "admin");
   await ledger();
   await until(exists("[role=row][data-id=tx-3]"), "taxed transaction");
+  assert.equal(await evaluate("Boolean(document.querySelector('[data-field=zohoCreditId],[data-field=zohoJournalId]'))"),false);
   assert.ok(
     await evaluate(
       "document.querySelector('[role=row][data-id=tx-3] [data-field=taxable]').innerText.includes('115.00')",
@@ -834,8 +835,29 @@ async function main() {
     ),
   );
   pass(
-    "Wallet ledger retains historical tax display, accounting IDs and existing invoice links",
+    "Wallet ledger retains historical tax display and invoice links without retired accounting IDs",
   );
+  if (process.argv.includes('--accounting-retirement-only')) {
+    assert.equal(await evaluate("/zoho|odoo|CREDIT-/i.test(document.body.innerText)"),false);
+    await screenshot('retirement-ledger-en');
+    const retirementStart=Date.now();await clickText('Export All Pages');
+    const retirementFile=await downloadedSince(retirementStart,'xlsx');
+    const retirementXlsx=require(path.join(target,'node_modules/xlsx'));
+    const retirementBook=retirementXlsx.readFile(retirementFile);
+    const retirementRows=retirementXlsx.utils.sheet_to_json(retirementBook.Sheets[retirementBook.SheetNames[0]]);
+    assert(retirementRows.length>0);assert(!/zoho|odoo|qoyod|CREDIT-/i.test(JSON.stringify(retirementRows)));
+    pass('Staff ledger screen and client Excel export omit retired accounting fields');
+    await send('Page.removeScriptToEvaluateOnNewDocument',{identifier:languageScript.identifier});
+    await evaluate("localStorage.setItem('my-language','ar')");
+    await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
+    await ledger();await until(exists('[role=row][data-id]'),'Arabic ledger');
+    assert.equal(await evaluate("Boolean(document.querySelector('[data-field=zohoCreditId],[data-field=zohoJournalId]'))"),false);
+    assert.equal(await evaluate("/zoho|odoo|زوهو|[اأ]ودو|CREDIT-/i.test(document.body.innerText)"),false);
+    await screenshot('retirement-ledger-ar-mobile');pass('Arabic ledger omits retired accounting fields while keeping transaction data');
+    assert.deepEqual(exceptions,[]);
+    fs.writeFileSync(path.join(output,'retirement-summary.json'),JSON.stringify({checks:passed,exceptions,calls},null,2));
+    console.log(`${passed}/${passed} ledger retirement browser checks passed.`);return;
+  }
   delayList = true;
   await click('button[aria-label="Go to next page"]');
   await until(

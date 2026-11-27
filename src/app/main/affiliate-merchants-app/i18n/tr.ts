@@ -24,8 +24,6 @@ const locale = {
   MY_ACCOUNT: "Hesabım",
   YES: "Evet",
   NO: "Hayır",
-  CREATE_ZOHO_ACCOUNT: "Zoho hesabı oluştur",
-  ZOHO_ID: "Zoho hesabı",
   EMAIL_VERIFIED: "E-posta doğrulandı",
   PHONE_VERIFIED: "Telefon doğrulandı",
   IS_AFFILIATE: "İş ortağı",

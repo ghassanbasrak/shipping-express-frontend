@@ -443,6 +443,29 @@ export function compressShipment(
   return payload;
 }
 
+/** Product value for one shipment, independent of shipping fees or receiver count. */
+export function shipmentWarehouseProductsTotal(
+  items: ShipmentFormValues["warehouseItems"] = [],
+): number | undefined {
+  const selected = items.filter((item) => item.productId);
+  if (!selected.length) return undefined;
+  let total = 0;
+  for (const item of selected) {
+    const price = item.product?.unitPrice;
+    if (
+      item.product?.id !== item.productId ||
+      !Number.isSafeInteger(item.quantity) ||
+      item.quantity <= 0 ||
+      typeof price !== "number" ||
+      !Number.isFinite(price) ||
+      price < 0
+    )
+      return undefined;
+    total += price * item.quantity;
+  }
+  return Number.isFinite(total) ? Number(total.toFixed(2)) : undefined;
+}
+
 /** The comparison request is carrier-neutral. Creation reuses this exact body. */
 export function shipmentCompaniesReviewValues(
   value: ShipmentFormValues,

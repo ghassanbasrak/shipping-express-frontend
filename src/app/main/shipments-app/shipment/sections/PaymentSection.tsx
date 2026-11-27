@@ -7,6 +7,7 @@ import FuseSvgIcon from "@fuse/core/FuseSvgIcon";
 import { useLazyGetShipmentCouponsQuery } from "../../ShipmentsApi";
 import type { ShipmentFormValues } from "../../models/ShipmentSchema";
 import ShipmentField from "../components/ShipmentField";
+import { shipmentWarehouseProductsTotal } from "../../Utils";
 
 export default function PaymentSection({
   disabled = false,
@@ -16,7 +17,7 @@ export default function PaymentSection({
   returned?: boolean;
 }) {
   const { t } = useTranslation("shipmentsApp"),
-    { watch, setValue } = useFormContext<ShipmentFormValues>(),
+    { watch, setValue, getValues } = useFormContext<ShipmentFormValues>(),
     form = watch(),
     [getCoupon, { isFetching }] = useLazyGetShipmentCouponsQuery(),
     [error, setError] = useState<string>();
@@ -52,11 +53,27 @@ export default function PaymentSection({
                 name="isCod"
                 type="checkbox"
                 label={t("CASH_ON_DELIVERY")}
-                helper={t("CASH_ON_DELIVERY_HINT")}
+                // helper={t("CASH_ON_DELIVERY_HINT")}
                 disabled={disabled}
+                onCheckedChange={(checked) => {
+                  if (
+                    !checked ||
+                    getValues("fulfillmentSource") !== "warehouse"
+                  )
+                    return;
+                  const total = shipmentWarehouseProductsTotal(
+                    getValues("warehouseItems"),
+                  );
+                  if (total !== undefined)
+                    setValue("codPrice", total, {
+                      shouldDirty: true,
+                      shouldValidate: true,
+                    });
+                }}
               />
               {form.isCod && (
                 <ShipmentField
+                  className="!mt-16"
                   name="codPrice"
                   type="number"
                   icon="heroicons-outline:cash"

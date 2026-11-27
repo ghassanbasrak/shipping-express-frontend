@@ -28,6 +28,7 @@ const normal = {
   emailVerified: true,
   phoneVerified: true,
 };
+account = { ...normal };
 function send(method, params = {}) {
   const id = ++seq;
   return new Promise((resolve, reject) => {
@@ -169,6 +170,8 @@ const records = Array.from({ length: 15 }, (_, i) => ({
   phone: "+966-555123456",
   phone1: "other phone",
   companyName: i === 14 ? "Company & # special" : "Company " + (i + 1),
+  zohoContactId: "retired-contact-" + (i + 1),
+  zohoId: "retired-account-" + (i + 1),
   taxNumber: "",
   loyaltyType: "custom",
   balance: 100 + i,
@@ -842,6 +845,22 @@ async function main() {
   pass("Guests cannot read merchant accounts");
   await login("admin@example.test");
   await until("location.pathname==='/home'", "admin");
+  if (process.argv.includes('--accounting-retirement-only')) {
+    await navigate('/merchants/merchant-1/view');await until(exists('[data-testid=merchant-info]'),'merchant profile');
+    assert.equal(await evaluate("/zoho|odoo|retired-contact-|retired-account-/i.test(document.body.innerText)"),false);
+    await screenshot('retirement-profile-en');
+    pass('Staff merchant profile omits retired accounting data returned by the server');
+    await send('Page.removeScriptToEvaluateOnNewDocument',{identifier:languageScript.identifier});
+    await evaluate("localStorage.setItem('my-language','ar')");
+    await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
+    await navigate('/merchants/merchant-1/view');await until(exists('[data-testid=merchant-info]'),'Arabic profile');
+    assert.equal(await evaluate("/zoho|odoo|زوهو|[اأ]ودو|retired-contact-|retired-account-/i.test(document.body.innerText)"),false);
+    assert.equal(await evaluate("document.documentElement.scrollWidth>innerWidth"),false);
+    await screenshot('retirement-profile-ar-mobile');pass('Arabic mobile profile remains responsive without retired account fields');
+    assert.deepEqual(exceptions,[]);
+    fs.writeFileSync(path.join(output,'retirement-summary.json'),JSON.stringify({checks:passed,exceptions,calls},null,2));
+    console.log(`${passed}/${passed} merchant retirement browser checks passed.`);return;
+  }
   for (const route of [
     "/merchant-statistics-new",
     "/auth-requests/all",

@@ -109,7 +109,6 @@ const locale = {
   STATEMENT: "Statement",
   AVERAGE_BALANCE: "Average Balance",
   TRANSACTION: "Transaction",
-  QOYOD_ID: "Qoyod ID",
   CREATE_INVOICE: "Create Invoice",
   CREATE_RECEIPT: "Create Receipt",
   ACTIONS: "Actions",

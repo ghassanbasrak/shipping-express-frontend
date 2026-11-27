@@ -58,6 +58,14 @@ const carrier={id:'carrier',name:'Carrier',isActive:true,hasState:true,isEnglish
 function valid(mode='create'){const value=model.default({shippingCompanyId:'carrier',shippingCompany:carrier,description:'Boxes'});for(const prefix of ['sender','receiver'])Object.assign(value,{[prefix+'Id']:'new',[prefix+'Name']:'Valid Person',[prefix+'Phone']:'555123456',[prefix+'StateId']:'s',[prefix+'StateName']:'Carrier State',[prefix+'CityId']:'c',[prefix+'CityName']:'Carrier City',[prefix+'Street']:'Street',[prefix+'NationalAddress']:'ABC123',[prefix+'ZipCode']:'12345'});value.receivers=[{...model.newShipmentReceiver(),...Object.fromEntries(Object.entries(value).filter(([key])=>key.startsWith('receiver')))}];return value;}
 let passed=0;async function check(name,run){await run();passed++;console.log('PASS '+name);}
 async function main(){
+ await check('warehouse COD totals use selected quantities and prices without receiver or shipping-fee multipliers',()=>{
+  const items=[{productId:'one',quantity:3,product:{id:'one',unitPrice:12.5}},{productId:'two',quantity:2,product:{id:'two',unitPrice:4.75}},{productId:'',quantity:1}];
+  assert.equal(utils.shipmentWarehouseProductsTotal(items),47);
+  assert.equal(utils.shipmentWarehouseProductsTotal([{productId:'one',quantity:3,product:{id:'one',unitPrice:0.1}}]),0.3);
+  assert.equal(utils.shipmentWarehouseProductsTotal([{productId:'one',quantity:2,product:{id:'one',unitPrice:0}}]),0);
+  assert.equal(utils.shipmentWarehouseProductsTotal(),undefined);
+  for(const item of [{productId:'one',quantity:2},{productId:'one',quantity:0,product:{id:'one',unitPrice:2}},{productId:'one',quantity:2,product:{id:'other',unitPrice:2}},{productId:'one',quantity:2,product:{id:'one',unitPrice:NaN}},{productId:'one',quantity:2,product:{id:'one',unitPrice:-1}}])assert.equal(utils.shipmentWarehouseProductsTotal([items[0],item]),undefined);
+ });
  await check('company review payload is independent of carrier selection and retains canonical state and city',()=>{
   const value=valid();Object.assign(value,{senderState:{name:{en:'Canonical Region'}},senderCity:{name:{en:'Canonical City'}},userId:'owner'});
   const one=utils.shipmentCompaniesReviewValues(value),two=utils.shipmentCompaniesReviewValues({...value,shippingCompanyId:'other',shippingCompany:{id:'other',hasState:false}});

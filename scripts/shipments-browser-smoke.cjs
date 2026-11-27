@@ -179,7 +179,7 @@ async function intercept(event){const req=event.request,url=new URL(req.url),met
  else if(url.pathname.startsWith('/v1/users/'))result=users.find(x=>x.id===url.pathname.split('/').at(-1))||account;
  else if(url.pathname==='/v1/storage/subscriptions/current')result=warehouseTestEnabled?{id:'sub-fixture',userId:account.id,status:'active',startsAt:'2020-01-01',endsAt:'2035-01-01',plan:{features:['Dry']}}:null;
  else if(url.pathname==='/v1/warehouses'&&method==='GET')result=warehouseRows;
- else if(url.pathname==='/v1/storage/products')result=[{id:'stock-fixture',userId:account.id,warehouseId:'warehouse-fixture-1',name:'Stored Product',quantity:5,unitPrice:2,storageType:'Dry'}];
+ else if(url.pathname==='/v1/storage/products')result=[{id:'stock-fixture',userId:account.id,warehouseId:'warehouse-fixture-1',name:'Stored Product',quantity:5,unitPrice:2,storageType:'Dry'},...(process.argv.includes('--stock-cod-only')?[{id:'stock-second',userId:account.id,warehouseId:'warehouse-fixture-1',name:'Second Product',quantity:20,unitPrice:4.75,storageType:'standard'}]:[])];
  else if(url.pathname==='/v1/warehouses/admin')result=warehouseRows;
  else if(url.pathname==='/v1/warehouses'&&method==='POST'){result={...body,id:'warehouse-fixture-'+(warehouseRows.length+1)};if(stripWarehousePickup)delete result.pickup;warehouseRows.push(result);status=201;}
  else if(url.pathname.startsWith('/v1/warehouses/')&&method==='PATCH'){const row=warehouseRows.find(x=>x.id===url.pathname.split('/').at(-1));Object.assign(row,body);result=row;}
@@ -307,6 +307,35 @@ async function downloadedSince(start, type) {
 async function shipmentList(){await navigate('/shipments/all/all');await until(exists('[data-testid=shipments-table]'),'shipments table');await until(exists('[role=row][data-id]'),'shipment rows');}
 async function openOperation(title){if(await evaluate(`[...document.querySelectorAll('[data-shipment-operation]')].some(button=>button.textContent.trim()===${JSON.stringify(title)})`)){await clickText(title,'[data-shipment-operation]');}else{await click('[aria-label="Shipment actions"]');await clickText(title,'[role=menuitem]');}await until(exists('[role=dialog]'),'operation dialog');}
 async function newContact(prefix,path=''){const rtl=await evaluate("getComputedStyle(document.body).direction==='rtl'");await fillField(path+prefix+'Name','New '+(prefix==='sender'?'Sender':'Receiver'));await fillField(path+prefix+'Phone','+966555123456');await selectUser(path+prefix+'StateId',rtl?states[0].name.ar:'Riyadh');await selectUser(path+prefix+'CityId',rtl?cities[0].name.ar:'Riyadh City');await fillField(path+prefix+'Street','New Street');await fillField(path+prefix+'NationalAddress','N123');}
+async function checkStockCod() {
+  warehouseTestEnabled=true;
+  warehouseRows.push({id:'warehouse-fixture-1',name:'COD Warehouse',storageTypes:['standard'],pickup:{phone:'+966-555123456',countryId,stateId:'state-1',cityId:'city-1',street:'Warehouse street',nationalAddress:'WH1234',zipCode:'12345'}});
+  await login('merchant@example.test');await until("location.pathname==='/home'",'merchant stock COD');
+  await navigate('/shipments/all/all/new');await clickReady('[data-testid=fulfillment-warehouse]');
+  await selectUser('shipmentWarehouseId','COD Warehouse');
+  await clickReady('[data-testid=add-warehouse-product]');await selectUser('warehouseItems.0.productId','Stored Product');await fillField('warehouseItems.0.quantity','3');
+  await clickReady('[data-testid=add-warehouse-product]');await selectUser('warehouseItems.1.productId','Second Product');await fillField('warehouseItems.1.quantity','2');
+  await click('[name=isCod]');await until("document.querySelector('[name=codPrice]')?.value==='15.5'",'automatic product total');
+  pass('Checking stock COD fills the sum of each selected unit price times quantity');
+  await fillField('codPrice','99');await fillField('warehouseItems.0.quantity','4');
+  const reads=calls.filter(x=>x.url==='/v1/storage/products').length;await clickText('Refresh stock');
+  for(let i=0;i<30&&calls.filter(x=>x.url==='/v1/storage/products').length===reads;i++)await sleep(50);
+  assert.ok(calls.filter(x=>x.url==='/v1/storage/products').length>reads);
+  await until("!document.querySelector('[name=\"warehouseItems.0.productId\"]').disabled",'refreshed stock');
+  assert.equal(await evaluate("document.querySelector('[name=codPrice]').value"),'99');
+  pass('Manual COD edits survive quantity changes and stock refreshes');
+  await click('[data-testid=add-receiver]');await click('[name=isCod]');await click('[name=isCod]');
+  await until("document.querySelector('[name=codPrice]').value==='17.5'",'rechecked stock total');
+  pass('Rechecking COD uses current quantities without multiplying by receiver count');
+  await clickReady('[data-testid=fulfillment-external]');await fillField('codPrice','33');
+  await click('[name=isCod]');await click('[name=isCod]');
+  assert.equal(await evaluate("document.querySelector('[name=codPrice]').value"),'33');
+  pass('External shipment COD remains manually entered');
+  assert.deepEqual(fixtureErrors,[]);assert.deepEqual(exceptions,[]);
+  assert.equal(creates().length,0);
+  fs.writeFileSync(path.join(output,'stock-cod-summary.json'),JSON.stringify({checks:passed,fixtureErrors,exceptions,calls},null,2));
+  console.log(`${passed}/${passed} stock COD browser checks passed; no uncaught exceptions.`);
+}
 async function checkShipmentView(languageScript) {
   await login('viewer@example.test');
   await until("location.pathname==='/home'",'view-only staff');
@@ -545,6 +574,7 @@ async function main() {
 
 
   await reset('/shipments/all/all');await until("location.pathname==='/sign-in'",'guest');pass('Shipment routes require authentication');
+  if (process.argv.includes('--stock-cod-only')) { await checkStockCod(); return; }
   if (process.argv.includes('--view-only')) { await checkShipmentView(languageScript); return; }
   if (!carriersOnly) {
   await login('admin@example.test');await until("location.pathname==='/home'",'admin warehouse scenario');
