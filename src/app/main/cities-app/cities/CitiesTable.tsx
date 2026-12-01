@@ -1,3 +1,4 @@
+import { getApiErrorMessage } from "src/app/main/utils/apiErrorMessage";
 import RemoveCityDialog from "../shared-components/dialogs/RemoveCityDialog";
 import { Alert, Button } from "@mui/material";
 import { LoadingButton } from "@mui/lab";
@@ -15,10 +16,7 @@ import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { useSelector } from "react-redux";
 import ICity from "../models/ICity";
-import {
-  GetCitiesApiArg,
-  useGetCitiesQuery,
-} from "../CitiesApi";
+import { GetCitiesApiArg, useGetCitiesQuery } from "../CitiesApi";
 import {
   newCitiesInstance,
   resetCities,
@@ -159,14 +157,24 @@ export default function CitiesTable() {
             setExportError("");
             const selectedCarrier = filters.shippingCompanyIdFilter !== "all";
             try {
-              await exportCitiesCsv(filters, [
-                t("NAME"), t("COUNTRY"), t("STATE"), t("ZIP_CODE"),
-                t("SHIPPING_COMPANIES"), t("CREATED_AT"),
-                ...(selectedCarrier ? [t("COMPANY_NAME")] : []),
-              ], (done, total) => setExportProgress(`${done}/${total}`));
+              await exportCitiesCsv(
+                filters,
+                [
+                  t("NAME"),
+                  t("COUNTRY"),
+                  t("STATE"),
+                  t("ZIP_CODE"),
+                  t("SHIPPING_COMPANIES"),
+                  t("CREATED_AT"),
+                  ...(selectedCarrier ? [t("COMPANY_NAME")] : []),
+                ],
+                (done, total) => setExportProgress(`${done}/${total}`),
+              );
             } catch (error) {
               if ((error as Error).name !== "AbortError")
-                setExportError((error as Error).message || t("SOMETHING_WENT_WRONG"));
+                setExportError(
+                  getApiErrorMessage(error, t("SOMETHING_WENT_WRONG")),
+                );
             } finally {
               setExporting(false);
             }

@@ -1,5 +1,7 @@
+import { getApiErrorMessage } from "src/app/main/utils/apiErrorMessage";
 import { useRef, useState } from "react";
-import { FormProvider, useForm } from "react-hook-form";
+import { useForm } from "react-hook-form";
+import { FormProvider } from "app/shared-components/form-validation/FormProvider";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Alert, Button } from "@mui/material";
 import { LoadingButton } from "@mui/lab";
@@ -80,8 +82,8 @@ export default function ContactVerificationForm({
     setError("");
     try {
       await action();
-    } catch {
-      setError(t(errorKey));
+    } catch (error) {
+      setError(getApiErrorMessage(error, t(errorKey)));
     } finally {
       lock.current = false;
       setBusy(false);

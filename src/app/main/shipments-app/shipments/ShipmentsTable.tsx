@@ -63,6 +63,12 @@ export default function ShipmentsTable({
     row: IShipment;
     mode: ShipmentDocumentMode;
   }>();
+  const [refreshAttempts, setRefreshAttempts] = useState(0);
+  const [createdVisible, setCreatedVisible] = useState(false);
+  const creation = location.state as {
+    shipmentCreated?: boolean;
+    createdShipmentIds?: string[];
+  } | null;
   const key = `${shippingCompanyId}/${shippingType}/${user.id}/${user.role}/${location.search}/${fixedUserId || ""}`,
     allowed = canViewShipments(user);
   useEffect(() => {
@@ -114,6 +120,45 @@ export default function ShipmentsTable({
     [getAll] = useLazyGetShipmentsQuery(),
     [getLabel] = useLazyGetShipmentLabelQuery(),
     [getShipment] = useLazyGetShipmentQuery();
+  const waitingForCreated =
+    creation?.shipmentCreated &&
+    !createdVisible &&
+    (!creation.createdShipmentIds?.length ||
+      creation.createdShipmentIds.some(
+        (id) => !currentData?.results.some((row) => row.id === id),
+      ));
+  useEffect(() => {
+    if (creation?.createdShipmentIds?.length && !waitingForCreated)
+      setCreatedVisible(true);
+  }, [creation, waitingForCreated]);
+  // Booking may finish before the list read is current. Retry reads only, never the booking.
+  useEffect(() => {
+    if (
+      !waitingForCreated ||
+      !allowed ||
+      ready !== key ||
+      isFetching ||
+      !datesValid ||
+      filters.viewType === "chart" ||
+      refreshAttempts >= 3
+    )
+      return;
+    const timer = setTimeout(() => {
+      setRefreshAttempts((attempts) => attempts + 1);
+      void refetch();
+    }, 2000);
+    return () => clearTimeout(timer);
+  }, [
+    waitingForCreated,
+    allowed,
+    ready,
+    key,
+    isFetching,
+    datesValid,
+    filters.viewType,
+    refreshAttempts,
+    refetch,
+  ]);
   useEffect(() => {
     if (
       currentData &&
@@ -164,6 +209,14 @@ export default function ShipmentsTable({
     return <ShipmentsSummaryAnalytics userId={scoped.merchantIdFilter} />;
   return (
     <div className="w-full flex flex-col h-full" data-testid="shipments-table">
+      {waitingForCreated && refreshAttempts >= 3 && !isFetching && !isError && (
+        <Alert
+          severity="info"
+          action={<Button onClick={() => refetch()}>{t("RETRY")}</Button>}
+        >
+          {t("NEW_SHIPMENT_LIST_PENDING")}
+        </Alert>
+      )}
       {isError && (
         <Alert
           severity="error"

@@ -1,3 +1,4 @@
+import useRefreshAccountOnEntry from "src/app/auth/useRefreshAccountOnEntry";
 import FeatureHeader, {
   FeatureHeaderRow,
   FeatureHeaderHeading,
@@ -34,6 +35,7 @@ import {
   setWithdrawRequestsUpdatedByIdFilter,
 } from "../store/withdrawRequestsSlice";
 export default function WithdrawRequestsHeader() {
+  useRefreshAccountOnEntry();
   const { t } = useTranslation("withdrawRequestsApp"),
     dispatch = useAppDispatch(),
     user = useAppSelector(selectUser);

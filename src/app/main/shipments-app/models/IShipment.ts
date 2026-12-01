@@ -47,6 +47,7 @@ export default interface IShipment extends IShipmentDetails {
   shipmentPrice?: IShipmentPrice;
   price?: IShipmentPrice;
   reason?: string;
+  carrierError?: string;
   trackingText?: string;
   trackingStats?: IShipmentTrackingEvent[];
   orderReturned?: boolean;

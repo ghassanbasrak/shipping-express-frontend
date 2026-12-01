@@ -1,4 +1,5 @@
 const locale = {
+  PAYMENT_REFUSED_HINT: "This payment failed. It did not credit your wallet. You can start a new payment.",
   PAYMENT_CANCELLED: "Payment cancelled",
   PAYMENT_CANCELLED_HINT:
     "Checkout was cancelled. The server still reports this payment as pending. Start a new payment to try again.",

@@ -1,3 +1,4 @@
+import { getApiErrorMessage } from "src/app/main/utils/apiErrorMessage";
 import { storageSubscriptionStatus } from "../storage-subscriptions-app/Utils";
 import type { User } from "src/app/auth/user";
 import { type Operation } from "src/app/auth/permissions";
@@ -125,12 +126,7 @@ export function hasActiveStorageSubscription(
     Date.parse(subscription.endsAt) > now
   );
 }
-export const storageError = (error: unknown, fallback: string) => {
-  const value = error as { data?: { message?: string }; message?: string };
-  return typeof value?.data?.message === "string"
-    ? value.data.message
-    : value?.message || fallback;
-};
+export const storageError = getApiErrorMessage;
 export function merchantContactUrl(phone?: string) {
   const digits = (phone || "").replace(/[^0-9]/g, "");
   return digits.length >= 7 ? "https://wa.me/" + digits : undefined;

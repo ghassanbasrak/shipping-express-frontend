@@ -7,9 +7,11 @@ import { banks, toBankTitle } from "../../../Utils";
 export default function BankTransferDecisionForm({
   approval,
   amount,
+  merchantNotes,
 }: {
   approval: boolean;
   amount: number;
+  merchantNotes?: string;
 }) {
   const { t } = useTranslation("bankTransfersApp");
   const {
@@ -18,6 +20,14 @@ export default function BankTransferDecisionForm({
   } = useFormContext<{ bank?: string; notes?: string }>();
   return (
     <div className="mt-16">
+      <div className="p-16 mb-16 rounded-12 border border-divider">
+        <Typography className="font-semibold mb-8">
+          {t("MERCHANT_NOTES")}
+        </Typography>
+        <Typography className="whitespace-pre-wrap break-words">
+          {merchantNotes || t("NO_MERCHANT_NOTES")}
+        </Typography>
+      </div>
       <Typography>
         {t(
           approval

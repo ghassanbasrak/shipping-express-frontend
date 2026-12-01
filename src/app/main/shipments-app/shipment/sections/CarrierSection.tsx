@@ -1,3 +1,4 @@
+import { localizeErrorText } from "src/app/main/utils/apiErrorMessage";
 import { useId, type InputHTMLAttributes } from "react";
 import {
   Alert,
@@ -298,7 +299,10 @@ export default function CarrierSection({
                           : ""}
                         {carrierUnsuitableReason[reason.code]
                           ? t(carrierUnsuitableReason[reason.code])
-                          : reason.message || t("CARRIER_RESULT_MISSING")}
+                          : localizeErrorText(
+                              reason.message,
+                              t("CARRIER_RESULT_MISSING"),
+                            )}
                       </li>
                     ))}
                   </Typography>

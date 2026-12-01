@@ -1,4 +1,5 @@
 const locale = {
+  SHIPMENT_COUNT_UNAVAILABLE: "تعذّر تحميل عدد الشحنات.",
   SHIPPING_COMPANIES: "شركات الشحن",
   NO_SHIPPING_COMPANIES: "لا يوجد شركات شحن بعد!",
   SEARCH_SHIPPING_COMPANIES: "البحث في شركات الشحن",

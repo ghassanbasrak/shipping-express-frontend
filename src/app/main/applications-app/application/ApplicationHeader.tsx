@@ -1,3 +1,4 @@
+import { getApiErrorMessage } from "src/app/main/utils/apiErrorMessage";
 import FeatureHeader, {
   FeatureHeaderRow,
   FeatureHeaderHeading,
@@ -60,13 +61,16 @@ export default function ApplicationHeader() {
         }),
       );
       navigate("/applications");
-    } catch {
+    } catch (submissionError) {
       dispatch(
         showMessage({
-          message: t(
-            id
-              ? "SOMETHING_WENT_WRONG_WHEN_UPDATE_APPLICATION"
-              : "SOMETHING_WENT_WRONG_WHEN_CREATE_APPLICATION",
+          message: getApiErrorMessage(
+            submissionError,
+            t(
+              id
+                ? "SOMETHING_WENT_WRONG_WHEN_UPDATE_APPLICATION"
+                : "SOMETHING_WENT_WRONG_WHEN_CREATE_APPLICATION",
+            ),
           ),
           variant: "error",
         }),
@@ -97,10 +101,13 @@ export default function ApplicationHeader() {
                   }),
                 );
                 navigate("/applications");
-              } catch {
+              } catch (submissionError) {
                 dispatch(
                   showMessage({
-                    message: t("SOMETHING_WENT_WRONG_WHEN_REMOVE_APPLICATION"),
+                    message: getApiErrorMessage(
+                      submissionError,
+                      t("SOMETHING_WENT_WRONG_WHEN_REMOVE_APPLICATION"),
+                    ),
                     variant: "error",
                   }),
                 );

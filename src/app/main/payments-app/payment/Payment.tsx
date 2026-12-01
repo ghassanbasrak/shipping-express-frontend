@@ -1,5 +1,7 @@
+import { getApiErrorMessage } from "src/app/main/utils/apiErrorMessage";
 import { useEffect, useRef, useState } from "react";
-import { FormProvider, useForm } from "react-hook-form";
+import { useForm } from "react-hook-form";
+import { FormProvider } from "app/shared-components/form-validation/FormProvider";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Alert, Button, Paper, Typography } from "@mui/material";
 import { LoadingButton } from "@mui/lab";
@@ -148,7 +150,7 @@ export default function Payment() {
             ?.message;
           methods.setError("amount", {
             type: "server",
-            message: message || t("CREATE_ERROR"),
+            message: message || getApiErrorMessage(failure, t("CREATE_ERROR")),
           });
         }
         setError(
@@ -158,7 +160,10 @@ export default function Payment() {
                 t(uncertain ? "CHECK_PAYMENT_HISTORY" : "CREATE_ERROR"),
                 t("ONLINE_PAYMENT_UNAVAILABLE"),
               )
-            : t(uncertain ? "CHECK_PAYMENT_HISTORY" : "CREATE_ERROR"),
+            : getApiErrorMessage(
+                failure,
+                t(uncertain ? "CHECK_PAYMENT_HISTORY" : "CREATE_ERROR"),
+              ),
         );
       }
     } finally {

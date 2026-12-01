@@ -1,3 +1,4 @@
+import { getApiErrorMessage } from "src/app/main/utils/apiErrorMessage";
 import FeatureHeader, {
   FeatureHeaderRow,
   FeatureHeaderHeading,
@@ -52,11 +53,11 @@ export default function AffiliateWithdrawRequestHeader({
         description: values.description,
         userId: user.id,
       }).unwrap();
-    } catch {
+    } catch (submissionError) {
       sent.current = false;
       dispatch(
         showMessage({
-          message: t("CREATE_ERROR"),
+          message: getApiErrorMessage(submissionError, t("CREATE_ERROR")),
           variant: "error",
         }),
       );
@@ -72,9 +73,15 @@ export default function AffiliateWithdrawRequestHeader({
     navigate("/affiliate-profile/withdraw-requests");
     try {
       await auth.getUser();
-    } catch {
+    } catch (submissionError) {
       dispatch(
-        showMessage({ message: t("REFRESH_ACCOUNT_ERROR"), variant: "error" }),
+        showMessage({
+          message: getApiErrorMessage(
+            submissionError,
+            t("REFRESH_ACCOUNT_ERROR"),
+          ),
+          variant: "error",
+        }),
       );
     }
   });
@@ -120,7 +127,9 @@ export default function AffiliateWithdrawRequestHeader({
                 label={t(
                   toAffiliateWithdrawRequestStatusTitle(watch("status")),
                 )}
-                className={toAffiliateWithdrawRequestStatusColor(watch("status"))}
+                className={toAffiliateWithdrawRequestStatusColor(
+                  watch("status"),
+                )}
               />
             </>
           )}

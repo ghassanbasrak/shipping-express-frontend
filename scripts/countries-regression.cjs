@@ -50,6 +50,7 @@ function load(file, imports = {}) {
 const lodash = require(path.join(target, "node_modules/lodash"));
 const model = load("src/app/main/countries-app/models/CountryModel.ts", {
   "@lodash": lodash,
+  "../../utils/localeValues": load("src/app/main/utils/localeValues.ts"),
 });
 const validations = load("src/app/main/utils/validations.ts", {
   "src/i18n": { t: (key) => key },
@@ -120,6 +121,65 @@ function fixture() {
 
 const tests = [];
 const test = (name, run) => tests.push([name, run]);
+test("Language inputs accept language tags and reject database metadata", () => {
+  const { isLanguageCode } = load("src/app/main/utils/localeValues.ts");
+  for (const code of ["ar", "en", "fr", "urd", "pt-BR", "zh-Hant"])
+    assert.equal(isLanguageCode(code), true, code);
+  for (const key of [
+    "_id",
+    "__v",
+    "createdAt",
+    "updatedAt",
+    "name",
+    "en._id",
+    "",
+    null,
+    123,
+  ])
+    assert.equal(isLanguageCode(key), false, String(key));
+});
+test("Country form saves names without internal metadata and preserves other languages", async () => {
+  const f = fixture();
+  try {
+    const source = {
+      ...country,
+      _id: "country-root-id",
+      name: {
+        ...country.name,
+        fr: "Arabie saoudite",
+        "fr-CA": "Arabie saoudite",
+        _id: "name-id",
+        __v: 1,
+      },
+      shipmentCountries: [{ ...mapping, _id: "mapping-id" }],
+    };
+    const form = model.default(source);
+    assert.deepEqual(Object.keys(form.name).sort(), [
+      "ar",
+      "en",
+      "fr",
+      "fr-CA",
+    ]);
+    assert.equal(form._id, source._id);
+    assert.equal(form.shipmentCountries[0]._id, "mapping-id");
+    assert.equal(source.name._id, "name-id");
+    const values = schemas.countrySchema((k) => k).parse(form);
+    for (const method of ["onPost", "onPatch"])
+      f.mock[method](
+        method === "onPost" ? "v1/countries" : `v1/countries/${country.id}`,
+      ).reply((config) => {
+        const body = JSON.parse(config.data);
+        assert.deepEqual(body.name, values.name);
+        assert.equal(body.name._id, undefined);
+        assert.equal(body.name.__v, undefined);
+        return [200, country];
+      });
+    await f.run("createCountry", values);
+    await f.run("updateCountry", values);
+  } finally {
+    f.close();
+  }
+});
 test("Optional localized names accept empty, missing and null values", () => {
   const value = schemas
     .countrySchema((k) => k)

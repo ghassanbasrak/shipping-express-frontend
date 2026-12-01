@@ -43,7 +43,7 @@ const StyledSnackbar = styled(Snackbar)<StyledSnackbarProps>(
         color: "#FFFFFF",
       }),
     },
-  })
+  }),
 );
 
 const variantIcon = {
@@ -77,7 +77,12 @@ function FuseMessage() {
                 {variantIcon[options.variant]}
               </FuseSvgIcon>
             )}
-            <Typography className="mx-8">{options.message}</Typography>
+            <Typography
+              component="div"
+              className="mx-8 min-w-0 whitespace-pre-line"
+            >
+              {options.message}
+            </Typography>
           </div>
         }
         action={[

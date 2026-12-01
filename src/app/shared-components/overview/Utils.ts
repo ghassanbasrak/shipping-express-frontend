@@ -1,3 +1,5 @@
+import { APP_TIME_ZONE, appDateLocale } from "src/app/main/utils/dateFormatter";
+
 export const overviewNumber = (value: unknown): number | null => {
   if (typeof value === "number") return Number.isFinite(value) ? value : null;
   if (
@@ -45,7 +47,8 @@ export const overviewMoney = (
 };
 export const overviewDate = (value?: string, language = "en") =>
   value && Number.isFinite(new Date(value).getTime())
-    ? new Intl.DateTimeFormat(language, {
+    ? new Intl.DateTimeFormat(appDateLocale(language), {
+        timeZone: APP_TIME_ZONE,
         day: "numeric",
         month: "short",
       }).format(new Date(value))

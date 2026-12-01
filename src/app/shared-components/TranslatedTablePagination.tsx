@@ -13,6 +13,7 @@ function TranslatedTablePagination({
   onRowsPerPageChange,
   rowsPerPageOptions = [10, 25, 50, 100],
   rowsPerPageTranslation,
+  getItemAriaLabel,
 }: TablePaginationProps & { rowsPerPageTranslation?: string }) {
   const { t } = useTranslation("public");
 
@@ -37,6 +38,9 @@ function TranslatedTablePagination({
       rowsPerPageOptions={rowsPerPageOptions}
       labelDisplayedRows={labelDisplayedRows}
       labelRowsPerPage={labelRowsPerPage}
+      getItemAriaLabel={
+        getItemAriaLabel ?? ((type) => t(`PAGINATION_${type.toUpperCase()}`))
+      }
     />
   );
 }

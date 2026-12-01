@@ -1,4 +1,6 @@
 const locale = {
+  MERCHANT_NOTES: "ملاحظات التاجر",
+  NO_MERCHANT_NOTES: "لا توجد ملاحظات متاحة في بيانات هذا الطلب.",
   GROSS_TRANSFER_TOTAL: "إجمالي التحويل",
   TRANSFER_VAT: "الضريبة المتضمنة",
   WALLET_CREDIT: "رصيد المحفظة عند الموافقة",
@@ -145,7 +147,7 @@ const locale = {
   SOMETHING_WENT_WRONG_WHEN_CREATE_TRANSACTION_IMAGE:
     "حدث خطأ عند إنشاء صورة العملية المالية!",
   SOMETHING_WENT_WRONG_WHEN_DOWNLOAD_TRANSACTION_IMAGE:
-    "حدث خطأ عند رفع صورة العملية المالية!",
+    "تعذّر تنزيل الإيصال. يرجى إعادة المحاولة.",
   SOMETHING_WENT_WRONG_WHEN_UPLOAD_TRANSACTION_IMAGE:
     "حدث خطأ عند تحميل صورة العملية المالية!",
   TRANSACTION_IMAGE: "صورة العملية المالية",

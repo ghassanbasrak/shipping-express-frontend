@@ -1,3 +1,4 @@
+import { getApiErrorMessage } from "src/app/main/utils/apiErrorMessage";
 import { useState } from "react";
 import { Alert } from "@mui/material";
 import { useTranslation } from "react-i18next";
@@ -15,7 +16,7 @@ import {
 function RemoveCityDialog({ city }: { city: ICity }) {
   const { t } = useTranslation("citiesApp");
   const dispatch = useAppDispatch();
-  const [error, setError] = useState(false);
+  const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [getMappings] = useLazyGetShipmentCitiesQuery();
   const [removeCity] = useRemoveCityMutation();
@@ -27,17 +28,13 @@ function RemoveCityDialog({ city }: { city: ICity }) {
       message={
         <>
           {t("REMOVE_CITY_MESSAGE")}
-          {error && (
-            <Alert severity="error">
-              {t("SOMETHING_WENT_WRONG_WHEN_REMOVE_CITY")}
-            </Alert>
-          )}
+          {error && <Alert severity="error">{error}</Alert>}
         </>
       }
       submitButtonLoading={loading}
       onSubmit={async () => {
         setLoading(true);
-        setError(false);
+        setError("");
         try {
           const mappings = await getMappings(city.id).unwrap();
           await removeCity(city.id).unwrap();
@@ -59,8 +56,13 @@ function RemoveCityDialog({ city }: { city: ICity }) {
             }),
           );
           dispatch(closeDialog());
-        } catch {
-          setError(true);
+        } catch (failure) {
+          setError(
+            getApiErrorMessage(
+              failure,
+              t("SOMETHING_WENT_WRONG_WHEN_REMOVE_CITY"),
+            ),
+          );
         } finally {
           setLoading(false);
         }

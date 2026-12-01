@@ -4,6 +4,7 @@ import { LocaleInputProps, localeInputTypes } from "./Utils";
 import { useTranslation } from "react-i18next";
 import { Autocomplete, TextField, Typography } from "@mui/material";
 import WYSIWYGEditor from "../WYSIWYGEditor";
+import { isLanguageCode } from "src/app/main/utils/localeValues";
 
 function LocaleInput({
   inputType = localeInputTypes.textField,
@@ -33,9 +34,8 @@ function LocaleInput({
         </Typography>
       )}
       <div className={clsx(className, "")}>
-        {languages
-          .map((l) => l.toLowerCase())
-          .map((language, index) => (
+        {[...new Set(languages.filter(isLanguageCode))].map(
+          (language, index) => (
             <Controller
               key={index}
               name={`${name}.${language}`}
@@ -134,7 +134,8 @@ function LocaleInput({
                 );
               }}
             />
-          ))}
+          ),
+        )}
       </div>
     </div>
   );

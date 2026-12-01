@@ -1,3 +1,4 @@
+import useRefreshAccountOnEntry from "src/app/auth/useRefreshAccountOnEntry";
 import FeatureHeader, {
   FeatureHeaderRow,
   FeatureHeaderHeading,
@@ -47,6 +48,7 @@ import {
 export default function MerchantDuesHeader({
   fixedUserId,
 }: { fixedUserId?: string } = {}) {
+  useRefreshAccountOnEntry();
   const { t } = useTranslation("merchantDuesApp"),
     dispatch = useAppDispatch(),
     user = useAppSelector(selectUser),
@@ -79,6 +81,7 @@ export default function MerchantDuesHeader({
   )
     carrierChoices.push(carrierItem.currentData);
   const selected = useGetMerchantDuesUserQuery(filters.userIdFilter, {
+    refetchOnMountOrArgChange: true,
     skip:
       !canView ||
       user.role === "user" ||
@@ -143,7 +146,7 @@ export default function MerchantDuesHeader({
                 [
                   ["canceledDues", "CANCELED_DUES", "error"],
                   ["pendingDues", "PENDING_DUES", "secondary"],
-                  ["settledDues", "SETTLED_DUES", "success"],
+                  ["availableDues", "SETTLED_DUES", "success"],
                 ] as const
               ).map(([field, title, color]) => (
                 <FeatureHeaderSummaryCard

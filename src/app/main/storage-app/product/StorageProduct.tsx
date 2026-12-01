@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { Alert, Button, Tab, Tabs } from "@mui/material";
 import { LoadingButton } from "@mui/lab";
-import { FormProvider, useForm } from "react-hook-form";
+import { useForm } from "react-hook-form";
+import { FormProvider } from "app/shared-components/form-validation/FormProvider";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Navigate, useNavigate, useParams, Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";

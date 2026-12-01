@@ -1,6 +1,13 @@
+import { getApiErrorMessage } from "src/app/main/utils/apiErrorMessage";
+import FeatureHeader, {
+  FeatureHeaderHeading,
+  FeatureHeaderRow,
+  FeatureHeaderToolbar,
+  FeatureHeaderFilter,
+} from "app/shared-components/feature-header/FeatureHeader";
 import FeatureHeaderSummaryCard from "app/shared-components/feature-header/FeatureHeaderSummaryCard";
 import { useEffect, useRef, useState } from "react";
-import { Alert, Button, Input, Paper, Typography } from "@mui/material";
+import { Alert, Button, Input, Typography } from "@mui/material";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useAppSelector } from "app/store/hooks";
@@ -11,7 +18,6 @@ import {
   TableDataTypes,
   TableFieldProps,
 } from "app/shared-components/custom-table/Utils";
-import FilterIcon from "app/shared-components/filter-icon/FilterIcon";
 import { FilterTypes } from "app/shared-components/filter-icon/Utils";
 import { FetchStatus } from "../../../utils/dataStatus";
 import Currency from "../../../utils/currencyFormatter";
@@ -47,7 +53,7 @@ export default function AffiliateTransactionsTab({
       dateFromFilter: false,
       dateToFilter: false,
     }),
-    [syncError, setSyncError] = useState(false),
+    [syncError, setSyncError] = useState(""),
     [syncing, setSyncing] = useState<string>(),
     invalidDates =
       invalid.dateFromFilter ||
@@ -194,12 +200,12 @@ export default function AffiliateTransactionsTab({
             if (syncLock.current || syncing || !row.actionAccess.sync) return;
             syncLock.current = true;
             setSyncing(row.shipment.id);
-            setSyncError(false);
+            setSyncError("");
             try {
               await sync(row.shipment.id).unwrap();
               await query.refetch().unwrap();
-            } catch {
-              setSyncError(true);
+            } catch (error) {
+              setSyncError(getApiErrorMessage(error, t("SYNC_ERROR")));
             } finally {
               syncLock.current = false;
               setSyncing(undefined);
@@ -211,55 +217,100 @@ export default function AffiliateTransactionsTab({
   ];
   return (
     <div className="space-y-16" data-testid="affiliate-transactions">
-      <div className="flex flex-wrap items-center justify-between gap-12">
-        <Typography className="text-24 font-bold">
-          {t("TRANSACTIONS")}
-        </Typography>
-        <Paper className="px-16 py-8">
-          <Input
-            value={filters.searchText}
-            placeholder={t("SEARCH_TRANSACTIONS", { ns: "transactionsApp" })}
-            onChange={(e) =>
-              setFilters((f) => ({ ...f, page: 0, searchText: e.target.value }))
-            }
-            inputProps={{ "data-testid": "affiliate-transactions-search" }}
-            disableUnderline
+      <FeatureHeader>
+        <FeatureHeaderRow>
+          <div className="flex-1 min-w-0">
+            <FeatureHeaderHeading feature="affiliate-merchants-app">
+              {t("TRANSACTIONS")}
+            </FeatureHeaderHeading>
+            <Typography className="text-13 mt-4" color="text.secondary">
+              {t("PROFITS_DESCRIPTION")}
+            </Typography>
+          </div>
+          {!balance.isError && (
+            <FeatureHeaderSummaryCard
+              label={t("CURRENT_AFFILIATE_BALANCE")}
+              amount={balance.currentData?.balance ?? 0}
+              loading={balance.isFetching}
+              testId="affiliate-available-balance"
+            />
+          )}
+        </FeatureHeaderRow>
+        <FeatureHeaderToolbar
+          search={
+            <Input
+              disableUnderline
+              fullWidth
+              value={filters.searchText}
+              placeholder={t("SEARCH_TRANSACTIONS", { ns: "transactionsApp" })}
+              onChange={(event) =>
+                setFilters((f) => ({
+                  ...f,
+                  page: 0,
+                  searchText: event.target.value,
+                }))
+              }
+              inputProps={{
+                "aria-label": t("SEARCH_TRANSACTIONS", {
+                  ns: "transactionsApp",
+                }),
+                "data-testid": "affiliate-transactions-search",
+              }}
+            />
+          }
+        >
+          <FeatureHeaderFilter
+            componentProps={{ "data-testid": "affiliate-transactions-filters" }}
+            filters={[
+              ...(user.role === "admin"
+                ? [
+                    {
+                      type: FilterTypes.autocomplete as const,
+                      title: t("CREATED_BY", { ns: "transactionsApp" }),
+                      value: filters.createdByIdFilter || null,
+                      onChange: (value) =>
+                        setFilters((f) => ({
+                          ...f,
+                          page: 0,
+                          createdByIdFilter: value || "",
+                        })),
+                      getItemUrl: "v1/users",
+                      getItemsUrl: "v1/users?role=admin&role=employee",
+                      getOptionLabel: (o) =>
+                        `${o?.firstName || ""} ${o?.lastName || ""} ${o?.email || ""}`.trim(),
+                      closeOnChange: false,
+                    },
+                  ]
+                : []),
+              ...(["dateFromFilter", "dateToFilter"] as const).map((key) => ({
+                type: FilterTypes.dateTime as const,
+                title: t(key === "dateFromFilter" ? "START_DATE" : "END_DATE"),
+                value: filters[key] ? new Date(filters[key]) : null,
+                onChange: (value) => changeDate(key, value),
+                disableTime: true,
+                closeOnChange: false,
+              })),
+            ]}
           />
-        </Paper>
-        <FilterIcon
-          componentProps={{ "data-testid": "affiliate-transactions-filters" }}
-          filters={[
-            ...(user.role === "admin"
-              ? [
-                  {
-                    type: FilterTypes.autocomplete as const,
-                    title: t("CREATED_BY", { ns: "transactionsApp" }),
-                    value: filters.createdByIdFilter || null,
-                    onChange: (value) =>
-                      setFilters((f) => ({
-                        ...f,
-                        page: 0,
-                        createdByIdFilter: value || "",
-                      })),
-                    getItemUrl: "v1/users",
-                    getItemsUrl: "v1/users?role=admin&role=employee",
-                    getOptionLabel: (o) =>
-                      `${o?.firstName || ""} ${o?.lastName || ""} ${o?.email || ""}`.trim(),
-                    closeOnChange: false,
-                  },
-                ]
-              : []),
-            ...(["dateFromFilter", "dateToFilter"] as const).map((key) => ({
-              type: FilterTypes.dateTime as const,
-              title: t(key === "dateFromFilter" ? "START_DATE" : "END_DATE"),
-              value: filters[key] ? new Date(filters[key]) : null,
-              onChange: (value) => changeDate(key, value),
-              disableTime: true,
-              closeOnChange: false,
-            })),
-          ]}
-        />
-      </div>
+          <Button
+            variant="outlined"
+            className="rounded-8 min-h-36"
+            onClick={() => {
+              setFilters({
+                page: 0,
+                pageSize: 10,
+                searchText: "",
+                dateFromFilter: "",
+                dateToFilter: "",
+                createdByIdFilter: "",
+              });
+              setInvalid({ dateFromFilter: false, dateToFilter: false });
+            }}
+          >
+            {t("RESET_FILTERS")}
+          </Button>
+        </FeatureHeaderToolbar>
+      </FeatureHeader>
       {balance.isError ? (
         <Alert
           severity="error"
@@ -269,20 +320,11 @@ export default function AffiliateTransactionsTab({
         >
           {t("BALANCE_ERROR")}
         </Alert>
-      ) : (
-        <div className="flex">
-          <FeatureHeaderSummaryCard
-            label={t("CURRENT_AFFILIATE_BALANCE")}
-            amount={balance.currentData?.balance || 0}
-            loading={balance.isFetching}
-            testId="affiliate-available-balance"
-          />
-        </div>
-      )}
+      ) : null}
       {invalidDates && (
         <Alert severity="error">{t("INVALID_DATE_RANGE")}</Alert>
       )}
-      {syncError && <Alert severity="error">{t("SYNC_ERROR")}</Alert>}
+      {syncError && <Alert severity="error">{syncError}</Alert>}
       {query.isError && (
         <Alert
           severity="error"

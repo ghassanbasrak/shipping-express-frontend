@@ -1,4 +1,6 @@
 const locale = {
+  MERCHANT_NOTES: "Merchant notes",
+  NO_MERCHANT_NOTES: "No merchant notes are available in this request's data.",
   GROSS_TRANSFER_TOTAL: "Transferred total",
   TRANSFER_VAT: "Included VAT",
   WALLET_CREDIT: "Wallet credit on approval",

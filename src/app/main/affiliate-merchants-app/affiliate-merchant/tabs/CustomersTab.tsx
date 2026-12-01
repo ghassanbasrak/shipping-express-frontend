@@ -1,3 +1,8 @@
+import FeatureHeader, {
+  FeatureHeaderHeading,
+  FeatureHeaderToolbar,
+} from "app/shared-components/feature-header/FeatureHeader";
+import { Avatar, Input, Paper } from "@mui/material";
 import { useEffect, useState } from "react";
 import {
   Alert,
@@ -5,7 +10,6 @@ import {
   Card,
   CardContent,
   Pagination,
-  TextField,
   Typography,
 } from "@mui/material";
 import { useTranslation } from "react-i18next";
@@ -45,16 +49,32 @@ export default function CustomersTab({ affiliate }: { affiliate: IMerchant }) {
   }, [query.currentData, query.isFetching, page]);
   return (
     <div className="space-y-16" data-testid="affiliate-customers">
-      <TextField
-        value={search}
-        label={t("SEARCH_CUSTOMERS")}
-        onChange={(e) => {
-          setSearch(e.target.value);
-          setPage(0);
-        }}
-        fullWidth
-        inputProps={{ "data-testid": "affiliate-customers-search" }}
-      />
+      <FeatureHeader>
+        <FeatureHeaderHeading feature="affiliate-merchants-app">
+          {t("CUSTOMERS")}
+        </FeatureHeaderHeading>
+        <Typography color="text.secondary" className="text-13">
+          {t("CUSTOMERS_DESCRIPTION")}
+        </Typography>
+        <FeatureHeaderToolbar
+          search={
+            <Input
+              disableUnderline
+              fullWidth
+              value={search}
+              placeholder={t("SEARCH_CUSTOMERS")}
+              onChange={(event) => {
+                setSearch(event.target.value);
+                setPage(0);
+              }}
+              inputProps={{
+                "aria-label": t("SEARCH_CUSTOMERS"),
+                "data-testid": "affiliate-customers-search",
+              }}
+            />
+          }
+        />
+      </FeatureHeader>
       {query.isError ? (
         <Alert
           severity="error"
@@ -65,12 +85,21 @@ export default function CustomersTab({ affiliate }: { affiliate: IMerchant }) {
       ) : query.isFetching ? (
         <FuseLoading />
       ) : !query.currentData?.results.length ? (
-        <Typography>{t("NO_CUSTOMERS")}</Typography>
+        <Paper variant="outlined" className="p-32 rounded-16 text-center">
+          <Typography color="text.secondary">{t("NO_CUSTOMERS")}</Typography>
+        </Paper>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-16">
           {query.currentData.results.map((customer) => (
-            <Card key={customer.id || customer._id}>
-              <CardContent className="space-y-16">
+            <Card
+              key={customer.id || customer._id}
+              variant="outlined"
+              className="rounded-16 shadow-none"
+            >
+              <CardContent className="space-y-16 p-24">
+                <Avatar src={customer.image || customer.avatarUrl}>
+                  {customer.firstName?.[0]}
+                </Avatar>
                 <Typography className="font-bold">
                   {`${customer.firstName || ""} ${customer.lastName || ""}`.trim() ||
                     customer.email}
@@ -87,7 +116,7 @@ export default function CustomersTab({ affiliate }: { affiliate: IMerchant }) {
                   customer.prices.map((price) => (
                     <div
                       key={price.shippingCompanyId}
-                      className="flex flex-wrap gap-12"
+                      className="flex flex-wrap gap-12 p-12 rounded-8 border-1"
                     >
                       <Typography>
                         {price.shippingCompany?.name ||
@@ -114,7 +143,8 @@ export default function CustomersTab({ affiliate }: { affiliate: IMerchant }) {
                 {canEditCustomerPrices(user) && (
                   <Button
                     color="primary"
-                    variant="outlined"
+                    variant="contained"
+                    className="rounded-8 shadow-none"
                     disabled={
                       !carriers.currentData ||
                       carriers.isFetching ||

@@ -1,3 +1,4 @@
+import { getApiErrorMessage } from "src/app/main/utils/apiErrorMessage";
 import { useEffect, useRef, useState } from "react";
 import {
   Alert,
@@ -111,7 +112,7 @@ export default function StoragePaymentResult({
             failed: error.paymentFailed === true,
             error:
               error?.status === 400
-                ? t("PAYMENT_VERIFY_ERROR")
+                ? getApiErrorMessage(error, t("PAYMENT_VERIFY_ERROR"))
                 : storageError(error, t("PAYMENT_VERIFY_ERROR")),
           });
       });

@@ -1,6 +1,8 @@
+import { getApiErrorMessage } from "src/app/main/utils/apiErrorMessage";
 import { useRef, useState } from "react";
 import { Alert, Tab, Tabs } from "@mui/material";
-import { FormProvider, useForm } from "react-hook-form";
+import { useForm } from "react-hook-form";
+import { FormProvider } from "app/shared-components/form-validation/FormProvider";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Navigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -37,7 +39,7 @@ export default function MerchantStatistics() {
   });
   const [generate, { isLoading }] = useGetMerchantStatisticsMutation();
   const [report, setReport] = useState<MerchantStatisticsReportData>();
-  const [error, setError] = useState(false),
+  const [error, setError] = useState(""),
     [printError, setPrintError] = useState(false),
     [printing, setPrinting] = useState(false);
   const reportRef = useRef<HTMLDivElement>(null);
@@ -50,15 +52,15 @@ export default function MerchantStatistics() {
   async function onGenerate(values: MerchantStatisticsForm) {
     if (!permitted || busy.current) return;
     busy.current = true;
-    setError(false);
+    setError("");
     setPrintError(false);
     const request = statisticsRequest(values),
       selectedUser = statisticsUserSnapshot(values.user);
     try {
       const statistics = await generate(request).unwrap();
       setReport({ statistics, request, user: selectedUser });
-    } catch {
-      setError(true);
+    } catch (failure) {
+      setError(getApiErrorMessage(failure, t("LOAD_ERROR")));
     } finally {
       busy.current = false;
     }
@@ -115,7 +117,7 @@ export default function MerchantStatistics() {
               <BasicInfoTab />
               {error && (
                 <Alert severity="error" role="alert">
-                  {t("LOAD_ERROR")}
+                  {error}
                 </Alert>
               )}
               {printError && (

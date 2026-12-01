@@ -1,3 +1,4 @@
+import { getApiErrorMessage } from "src/app/main/utils/apiErrorMessage";
 import { userRoles, type User } from "src/app/auth/user";
 import { tokens } from "src/brand/tokens";
 import { hasOperationPermission } from "src/app/auth/permissions";
@@ -654,14 +655,7 @@ export function generateReturnedShipment(
   value.description = `مرتجعة: ${flat.description || ""}`;
   return value;
 }
-export const shipmentErrorMessage = (error: unknown, fallback: string) => {
-  const value = error as { data?: { message?: string }; message?: string };
-  return typeof value?.data?.message === "string"
-    ? value.data.message
-    : typeof value?.message === "string"
-      ? value.message
-      : fallback;
-};
+export const shipmentErrorMessage = getApiErrorMessage;
 export const shippingGeoName = (
   value: {
     name?: unknown;

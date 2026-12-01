@@ -1,3 +1,4 @@
+import { getApiErrorMessage } from "src/app/main/utils/apiErrorMessage";
 import FeatureHeader, {
   FeatureHeaderRow,
   FeatureHeaderHeading,
@@ -81,12 +82,15 @@ export default function WithdrawRequestHeader({
           userId: user.id,
           type,
         }).unwrap();
-      } catch {
+      } catch (submissionError) {
         sent.current = false;
         setChecking(false);
         dispatch(
           showMessage({
-            message: t("CREATE_OR_ELIGIBILITY_ERROR"),
+            message: getApiErrorMessage(
+              submissionError,
+              t("CREATE_OR_ELIGIBILITY_ERROR"),
+            ),
             variant: "error",
           }),
         );
@@ -101,10 +105,13 @@ export default function WithdrawRequestHeader({
       navigate("/withdraw-requests/all");
       try {
         await auth.getUser();
-      } catch {
+      } catch (submissionError) {
         dispatch(
           showMessage({
-            message: t("REFRESH_ACCOUNT_ERROR"),
+            message: getApiErrorMessage(
+              submissionError,
+              t("REFRESH_ACCOUNT_ERROR"),
+            ),
             variant: "error",
           }),
         );
@@ -150,9 +157,7 @@ export default function WithdrawRequestHeader({
             <>
               <Chip
                 label={t(toWithdrawRequestStatusTitle(watch("status")))}
-                className={
-                  toWithdrawRequestStatusColor(watch("status"))
-                }
+                className={toWithdrawRequestStatusColor(watch("status"))}
               />
             </>
           )}

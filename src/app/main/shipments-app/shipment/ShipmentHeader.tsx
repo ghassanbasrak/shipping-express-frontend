@@ -11,6 +11,7 @@ import { useTranslation } from "react-i18next";
 import FuseSvgIcon from "@fuse/core/FuseSvgIcon";
 import type { ReactNode } from "react";
 import type IShipment from "../models/IShipment";
+import formatDate from "../../utils/dateFormatter";
 import {
   shipmentPath,
   toShipmentStatusColor,
@@ -85,7 +86,7 @@ export default function ShipmentHeader({
                     shipment.method
                       ? t(toShippingTypeTitle(shipment.method))
                       : "",
-                    shipment.createdAt?.slice(0, 10),
+                    shipment.createdAt ? formatDate(shipment.createdAt) : "",
                   ]
                     .filter(Boolean)
                     .join(" · ")}

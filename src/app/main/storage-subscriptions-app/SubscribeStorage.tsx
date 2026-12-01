@@ -8,10 +8,10 @@ import {
   DialogContent,
   DialogTitle,
   Paper,
-  TablePagination,
   Typography,
 } from "@mui/material";
 import { LoadingButton } from "@mui/lab";
+import TranslatedTablePagination from "app/shared-components/TranslatedTablePagination";
 import { Link, Navigate, useSearchParams, useNavigate } from "react-router-dom";
 import {
   storageSubscriptionOperation,
@@ -378,7 +378,7 @@ function StorageWorkspace() {
             {!plans.isFetching && !plans.isError && !eligiblePlans.length && (
               <Alert severity="info">{t("NO_PLANS")}</Alert>
             )}
-            <TablePagination
+            <TranslatedTablePagination
               component="div"
               rowsPerPageOptions={[12]}
               count={eligiblePlans.length}

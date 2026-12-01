@@ -1,4 +1,11 @@
 const locale = {
+  RECEIPT_FILE: "الإيصال",
+  RECEIPT_DOWNLOAD: "تنزيل الإيصال",
+  RECEIPT_RETRY: "إعادة المحاولة",
+  RECEIPT_LOADING: "جار تحميل الإيصال",
+  RECEIPT_LOAD_ERROR: "تعذّر تحميل الإيصال. أعد المحاولة أو اطلب تحديث رابط الملف.",
+  RECEIPT_DOWNLOAD_ONLY: "لا تتوفر معاينة لهذا النوع. يمكنك تنزيل الملف بصيغته الأصلية.",
+  RECEIPT_OPEN: "فتح الإيصال في صفحة جديدة",
   SOMETHING_WENT_WRONG_WHEN_GET_DATA:
     "تعذر تصدير البيانات. يرجى إعادة المحاولة.",
   EXCEL_FILE_EXPORTED_SUCCESSFULLY: "تم تصدير ملف إكسل بنجاح",
@@ -8,6 +15,10 @@ const locale = {
   ADMIN_PORTAL: "بوابة الإدراة",
   LOADING: "جار التحميل",
   oF: "من أصل",
+  PAGINATION_FIRST: "الانتقال إلى الصفحة الأولى",
+  PAGINATION_LAST: "الانتقال إلى الصفحة الأخيرة",
+  PAGINATION_NEXT: "الانتقال إلى الصفحة التالية",
+  PAGINATION_PREVIOUS: "الانتقال إلى الصفحة السابقة",
   ROWS_PER_PAGE: "عدد السطور بالصفحة:",
   mORE_THAN: "أكثر من",
 

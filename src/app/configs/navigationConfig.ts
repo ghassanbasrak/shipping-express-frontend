@@ -43,6 +43,25 @@ const navigationConfig: FuseNavItemType[] = [
     type: "group",
     children: [
       {
+        id: "create-shipment",
+        title: "Create Shipment",
+        translate: "CREATE_SHIPMENT",
+        type: "item",
+        icon: "heroicons-outline:plus-circle",
+        url: "/shipments/all/all/new",
+        auth: authRoles.onlyUser,
+        end: true,
+        sx: {
+          // minHeight: 4,
+          mb: 0.5,
+          border: "1px solid rgba(255,255,255,.35)",
+          background: "linear-gradient(110deg, #9471bc, #68458f)",
+          boxShadow: "0 5px 16px rgba(0,0,0,.14)",
+          "& > .fuse-list-item-icon": { color: "#fff" },
+          "&:hover": { background: "#805ba6" },
+        },
+      },
+      {
         id: "shipments",
         title: "Shipments",
         translate: "SHIPMENTS",

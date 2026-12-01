@@ -1,3 +1,4 @@
+import useRefreshAccountOnEntry from "src/app/auth/useRefreshAccountOnEntry";
 import FeatureHeaderSummaryCard from "app/shared-components/feature-header/FeatureHeaderSummaryCard";
 import FeatureHeader, {
   FeatureHeaderHeading,
@@ -53,12 +54,17 @@ export default function TransactionReportsHeader() {
   const selected = useGetTransactionsAccountQuery(
     user.role === "user" ? "me" : filters.userIdFilter,
     {
+      refetchOnMountOrArgChange: true,
       skip:
         !allowed.length ||
         (user.role !== "user" &&
           (!filters.userIdFilter || filters.userIdFilter === "all")),
     },
   );
+  useRefreshAccountOnEntry(() => {
+    if (!selected.isUninitialized) void selected.refetch();
+  });
+
   const options = users.currentData?.results || [],
     current =
       filters.userIdFilter && filters.userIdFilter !== "all"
@@ -75,7 +81,7 @@ export default function TransactionReportsHeader() {
         <FeatureHeaderHeading feature="transaction-reports-app">
           {t("TRANSACTION_REPORTS")}
         </FeatureHeaderHeading>
-        {selected.currentData && (
+        {selected.currentData && !selected.isError && (
           <div className="flex flex-col sm:flex-row sm:flex-wrap lg:justify-end gap-16 w-full lg:w-auto lg:max-w-[65%] shrink-0">
             <FeatureHeaderSummaryCard
               label={t("WALLET_BALANCE")}

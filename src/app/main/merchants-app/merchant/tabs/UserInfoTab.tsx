@@ -1,3 +1,4 @@
+import useRefreshAccountOnEntry from "src/app/auth/useRefreshAccountOnEntry";
 import { hasOperationPermission as merchantProfilePermission } from "src/app/auth/permissions";
 import { useState } from "react";
 import { Avatar, Button, Chip, Paper, Typography } from "@mui/material";
@@ -8,6 +9,7 @@ import { useAppSelector } from "app/store/hooks";
 import { selectUser } from "src/app/auth/user/store/userSlice";
 import Currency from "../../../utils/currencyFormatter";
 import localeString from "../../../utils/localeString";
+import { APP_TIME_ZONE, appDateLocale } from "../../../utils/dateFormatter";
 import IMerchant from "../../models/IMerchant";
 import {
   merchantName,
@@ -25,6 +27,7 @@ function ProfileIcon({ children }: { children: string }) {
   return <FuseSvgIcon size={21}>{children}</FuseSvgIcon>;
 }
 export default function UserInfoTab({ merchant }: { merchant: IMerchant }) {
+  useRefreshAccountOnEntry();
   const { t, i18n } = useTranslation("merchantsApp"),
     user = useAppSelector(selectUser),
     self = user.role === "user",
@@ -34,7 +37,8 @@ export default function UserInfoTab({ merchant }: { merchant: IMerchant }) {
     date = merchant.createdAt ? new Date(merchant.createdAt) : undefined,
     joined =
       date && Number.isFinite(date.getTime())
-        ? new Intl.DateTimeFormat(i18n.language, {
+        ? new Intl.DateTimeFormat(appDateLocale(i18n.language), {
+            timeZone: APP_TIME_ZONE,
             month: "long",
             year: "numeric",
           }).format(date)
@@ -122,7 +126,7 @@ export default function UserInfoTab({ merchant }: { merchant: IMerchant }) {
                 className="text-32 font-bold tracking-tight mt-12"
                 data-testid="profile-wallet"
               >
-                {money(merchant.balance)}
+                {money(self ? user.balance : merchant.balance)}
               </Typography>
             </div>
             <span className="mp-icon mp-icon-wallet">
@@ -155,7 +159,7 @@ export default function UserInfoTab({ merchant }: { merchant: IMerchant }) {
                 className="text-32 font-bold tracking-tight mt-12"
                 data-testid="profile-cod"
               >
-                {money(merchant.codBalance)}
+                {money(self ? user.codBalance : merchant.codBalance)}
               </Typography>
             </div>
             <span className="mp-icon mp-icon-cod">
@@ -292,7 +296,6 @@ export default function UserInfoTab({ merchant }: { merchant: IMerchant }) {
               <div className="space-y-12 text-13">
                 {[
                   ["IS_REGISTERED", merchant.isRegistered],
-                  ["ACCOUNT_AUTHORIZATION", merchant.isAuthorized],
                   ["IS_AFFILIATE", merchant.isAffiliate],
                 ].map(([key, value]) => (
                   <div

@@ -1,7 +1,18 @@
+import { useGetAffiliateWithdrawBalanceQuery } from "../../../affiliate-withdraw-requests-app/AffiliateWithdrawRequestsApi";
+import FuseSvgIcon from "@fuse/core/FuseSvgIcon";
+import "../../../merchants-app/merchant/profile.css";
 import { useState } from "react";
-import { Alert, Button, Card, CardContent, Typography } from "@mui/material";
+import {
+  Alert,
+  Avatar,
+  Button,
+  Card,
+  CardContent,
+  Typography,
+} from "@mui/material";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import formatDate from "../../../utils/dateFormatter";
 import { useAppSelector } from "app/store/hooks";
 import { selectUser } from "src/app/auth/user/store/userSlice";
 import { hasOperationPermission } from "src/app/auth/permissions";
@@ -20,6 +31,7 @@ import IAffiliateMerchant from "../../models/IAffiliateMerchant";
 import {
   canViewAffiliateCustomers,
   canViewAffiliateTransactions,
+  canViewAffiliateWithdrawals,
   referralLink,
 } from "../../Utils";
 export default function AffiliateInfoTab({
@@ -35,6 +47,10 @@ export default function AffiliateInfoTab({
     summary = useGetAffiliateSummaryQuery(affiliate.id, {
       refetchOnMountOrArgChange: true,
     }),
+    available = useGetAffiliateWithdrawBalanceQuery(affiliate.id, {
+      skip: !canViewAffiliateTransactions(user),
+      refetchOnMountOrArgChange: true,
+    }),
     carriers = useGetShippingCompaniesQuery({ page: 0, pageSize: 50 }),
     [deactivate, setDeactivate] = useState(false),
     data = summary.currentData;
@@ -47,7 +63,7 @@ export default function AffiliateInfoTab({
     ],
     [
       "PROFITS_BALANCE",
-      data?.profits,
+      available.isError ? undefined : available.currentData?.balance,
       true,
       canViewAffiliateTransactions(user) ? "transactions" : undefined,
     ],
@@ -81,7 +97,50 @@ export default function AffiliateInfoTab({
         },
       );
   return (
-    <div className="space-y-24" data-testid="affiliate-info">
+    <div className="merchant-profile space-y-24" data-testid="affiliate-info">
+      <section className="mp-hero">
+        <div className="mp-hero-orbit" aria-hidden="true" />
+        <div className="relative flex flex-col sm:flex-row sm:items-center gap-20">
+          <Avatar
+            src={affiliate.image || affiliate.avatarUrl}
+            className="mp-avatar"
+          >
+            {affiliate.firstName?.[0]}
+          </Avatar>
+          <div className="flex-1 min-w-0">
+            <p className="mp-eyebrow">{t("AFFILIATE_SPACE")}</p>
+            <Typography
+              component="h2"
+              className="text-28 sm:text-32 font-bold mt-8 break-words"
+            >
+              {affiliate.firstName} {affiliate.lastName}
+            </Typography>
+            <p className="mp-hero-subtitle">{t("AFFILIATE_OVERVIEW_HINT")}</p>
+          </div>
+          {canViewAffiliateWithdrawals(user) && (
+            <Button
+              className="mp-hero-button"
+              variant="outlined"
+              onClick={() => onTab("withdraw-requests")}
+              startIcon={
+                <FuseSvgIcon size={20}>heroicons-outline:cash</FuseSvgIcon>
+              }
+            >
+              {t("VIEW_WITHDRAWALS")}
+            </Button>
+          )}
+        </div>
+      </section>
+      {available.isError && (
+        <Alert
+          severity="error"
+          action={
+            <Button onClick={() => available.refetch()}>{t("RETRY")}</Button>
+          }
+        >
+          {t("BALANCE_ERROR")}
+        </Alert>
+      )}
       {summary.isError ? (
         <Alert
           severity="error"
@@ -94,20 +153,28 @@ export default function AffiliateInfoTab({
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-16">
           {summaries.map(([title, value, money, tab]) => (
-            <Card key={title}>
+            <Card
+              key={title}
+              variant="outlined"
+              className="mp-balance rounded-16 shadow-none"
+            >
               <CardContent>
-                <Typography>{t(title)}</Typography>
-                <Typography className="text-24 font-bold">
-                  {summary.isFetching
+                <Typography className="mp-label">{t(title)}</Typography>
+                <Typography className="text-28 font-bold mt-12">
+                  {summary.isFetching ||
+                  (title === "PROFITS_BALANCE" && available.isFetching)
                     ? "…"
                     : money
-                      ? Currency(Number(value) || 0)
+                      ? value == null
+                        ? "—"
+                        : Currency(Number(value))
                       : value || 0}
                 </Typography>
                 {tab && (
                   <Button
                     color="primary"
                     variant="outlined"
+                    className="rounded-8 mt-16"
                     onClick={() => onTab(tab)}
                   >
                     {t("VIEW")}
@@ -119,8 +186,8 @@ export default function AffiliateInfoTab({
         </div>
       )}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-24">
-        <Card>
-          <CardContent className="space-y-16">
+        <Card variant="outlined" className="rounded-16 shadow-none">
+          <CardContent className="space-y-16 p-24">
             <Typography className="text-20 font-bold">
               {t("ACCOUNT_INFORMATION")}
             </Typography>
@@ -143,17 +210,14 @@ export default function AffiliateInfoTab({
                   .filter(Boolean)
                   .join(", "),
               ],
-              [
-                "ACCOUNT_CREATED_AT",
-                affiliate.createdAt
-                  ? new Date(affiliate.createdAt).toLocaleDateString()
-                  : "—",
-              ],
+              ["ACCOUNT_CREATED_AT", formatDate(affiliate.createdAt)],
               ["TAX_ID", affiliate.taxNumber],
             ].map(([title, value]) => (
-              <div key={title}>
-                <Typography className="font-semibold">{t(title)}</Typography>
-                <Typography className="break-words">{value || "—"}</Typography>
+              <div key={title} className="pb-12 border-b-1">
+                <Typography className="mp-label">{t(title)}</Typography>
+                <Typography className="break-words font-medium mt-6">
+                  {value || "—"}
+                </Typography>
               </div>
             ))}
             <Typography className="font-semibold">
@@ -173,13 +237,17 @@ export default function AffiliateInfoTab({
             </a>
           </CardContent>
         </Card>
-        <Card>
-          <CardContent className="space-y-16">
+        <Card variant="outlined" className="rounded-16 shadow-none">
+          <CardContent className="space-y-16 p-24">
             <Typography className="text-20 font-bold">
               {t("AFFILICATE_LINK")}
             </Typography>
+            <p className="mp-description">{t("REFERRAL_DESCRIPTION")}</p>
             {affiliate.affiliateCode ? (
-              <div className="break-all" data-testid="affiliate-referral-link">
+              <div
+                className="p-16 rounded-12 border-1 break-all"
+                data-testid="affiliate-referral-link"
+              >
                 <CopyableText
                   label={t("AFFILICATE_LINK")}
                   text={referralLink(
@@ -240,8 +308,8 @@ export default function AffiliateInfoTab({
           </CardContent>
         </Card>
       </div>
-      <Card>
-        <CardContent className="space-y-16">
+      <Card variant="outlined" className="rounded-16 shadow-none">
+        <CardContent className="space-y-16 p-24">
           <Typography className="text-20 font-bold">
             {t("SHIPPING_COSTS")} ·{" "}
             {t(
@@ -275,11 +343,11 @@ export default function AffiliateInfoTab({
                     </Typography>
                     <Typography>
                       {t("LOCAL_COST")}:{" "}
-                      {Currency(own?.localPrice || carrier.localPrice || 0)}
+                      {Currency(own?.localPrice ?? carrier.localPrice ?? 0)}
                     </Typography>
                     <Typography>
                       {t("COD_COST")}:{" "}
-                      {Currency(own?.codPrice || carrier.codPrice || 0)}
+                      {Currency(own?.codPrice ?? carrier.codPrice ?? 0)}
                     </Typography>
                   </div>
                 );

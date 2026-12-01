@@ -1,3 +1,4 @@
+import { getApiErrorMessage } from "src/app/main/utils/apiErrorMessage";
 import FeatureHeader, {
   FeatureHeaderRow,
   FeatureHeaderHeading,
@@ -64,20 +65,26 @@ function CouponHeader() {
         }),
       );
       navigate(listPath);
-    } catch {
+    } catch (submissionError) {
       setSaveError(
-        t(
-          id
-            ? "SOMETHING_WENT_WRONG_WHEN_SAVE_COUPON"
-            : "SOMETHING_WENT_WRONG_WHEN_ADD_COUPON",
+        getApiErrorMessage(
+          submissionError,
+          t(
+            id
+              ? "SOMETHING_WENT_WRONG_WHEN_SAVE_COUPON"
+              : "SOMETHING_WENT_WRONG_WHEN_ADD_COUPON",
+          ),
         ),
       );
       dispatch(
         showMessage({
-          message: t(
-            id
-              ? "SOMETHING_WENT_WRONG_WHEN_SAVE_COUPON"
-              : "SOMETHING_WENT_WRONG_WHEN_ADD_COUPON",
+          message: getApiErrorMessage(
+            submissionError,
+            t(
+              id
+                ? "SOMETHING_WENT_WRONG_WHEN_SAVE_COUPON"
+                : "SOMETHING_WENT_WRONG_WHEN_ADD_COUPON",
+            ),
           ),
           variant: "error",
         }),
@@ -106,11 +113,14 @@ function CouponHeader() {
                     variant: "success",
                   }),
                 );
-              } catch {
+              } catch (submissionError) {
                 dispatch(
                   showMessage({
-                    message: t(
-                      `SOMETHING_WENT_WRONG_WHEN_${nextActive ? "ACTIVATE" : "DEACTIVATE"}_COUPON`,
+                    message: getApiErrorMessage(
+                      submissionError,
+                      t(
+                        `SOMETHING_WENT_WRONG_WHEN_${nextActive ? "ACTIVATE" : "DEACTIVATE"}_COUPON`,
+                      ),
                     ),
                     variant: "error",
                   }),

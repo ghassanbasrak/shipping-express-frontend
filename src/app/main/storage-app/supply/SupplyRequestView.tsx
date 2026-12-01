@@ -8,6 +8,7 @@ import FuseLoading from "@fuse/core/FuseLoading";
 import { useAppSelector } from "app/store/hooks";
 import { selectUser } from "src/app/auth/user/store/userSlice";
 import Currency from "../../utils/currencyFormatter";
+import formatDate from "../../utils/dateFormatter";
 import { useGetSupplyRequestsQuery, type ReviewSupplyArg } from "../StorageApi";
 import {
   allowedSupplyTransitions,
@@ -191,7 +192,7 @@ export default function SupplyRequestView() {
               )}
               <Typography>
                 {t("CREATED_AT")}:{" "}
-                {row.createdAt ? new Date(row.createdAt).toLocaleString() : "—"}
+                {formatDate(row.createdAt, { withTime: true })}
               </Typography>
             </Paper>
           </div>

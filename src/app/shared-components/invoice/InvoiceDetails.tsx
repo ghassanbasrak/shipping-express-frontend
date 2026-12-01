@@ -1,5 +1,5 @@
 import { Container, Grid, Typography } from "@mui/material";
-import moment from "moment";
+import formatDate from "src/app/main/utils/dateFormatter";
 import { useTranslation } from "react-i18next";
 import Currency from "src/app/main/utils/currencyFormatter";
 
@@ -92,7 +92,7 @@ function InvoiceDetails({
             {t("INVOICE_DATE")}
           </Typography>
           <Typography variant="body2" gutterBottom>
-            {moment(date).format("MMM Do YYYY")}
+            {formatDate(date)}
           </Typography>
           {!hideDueDate && (
             <>
@@ -104,7 +104,7 @@ function InvoiceDetails({
                 {t("INVOICE_DUE_DATE")}
               </Typography>
               <Typography variant="body2" gutterBottom>
-                {moment(dueDate ?? date).format("MMM Do YYYY")}
+                {formatDate(dueDate ?? date)}
               </Typography>
             </>
           )}

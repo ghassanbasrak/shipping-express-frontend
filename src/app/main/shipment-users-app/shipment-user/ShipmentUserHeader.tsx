@@ -1,3 +1,4 @@
+import { getApiErrorMessage } from "src/app/main/utils/apiErrorMessage";
 import FeatureHeader, {
   FeatureHeaderRow,
   FeatureHeaderHeading,
@@ -65,14 +66,18 @@ export default function ShipmentUserHeader() {
         }),
       );
       navigate(shipmentUsersPath(routeType));
-    } catch {
+    } catch (submissionError) {
       setSaveError(
-        t(`SOMETHING_WENT_WRONG_WHEN_${id ? "SAVE" : "ADD"}_${title}`),
+        getApiErrorMessage(
+          submissionError,
+          t(`SOMETHING_WENT_WRONG_WHEN_${id ? "SAVE" : "ADD"}_${title}`),
+        ),
       );
       dispatch(
         showMessage({
-          message: t(
-            `SOMETHING_WENT_WRONG_WHEN_${id ? "SAVE" : "ADD"}_${title}`,
+          message: getApiErrorMessage(
+            submissionError,
+            t(`SOMETHING_WENT_WRONG_WHEN_${id ? "SAVE" : "ADD"}_${title}`),
           ),
           variant: "error",
         }),
@@ -98,10 +103,13 @@ export default function ShipmentUserHeader() {
                   }),
                 );
                 navigate(shipmentUsersPath(routeType));
-              } catch {
+              } catch (submissionError) {
                 dispatch(
                   showMessage({
-                    message: t(`SOMETHING_WENT_WRONG_WHEN_REMOVE_${title}`),
+                    message: getApiErrorMessage(
+                      submissionError,
+                      t(`SOMETHING_WENT_WRONG_WHEN_REMOVE_${title}`),
+                    ),
                     variant: "error",
                   }),
                 );

@@ -1,4 +1,5 @@
 const locale = {
+  CREATE_SHIPMENT: "Create shipment",
   GROUP_STORAGE: "Storage",
   STORAGE: "Storage subscription",
   STORAGE_WAREHOUSES: "Warehouses",

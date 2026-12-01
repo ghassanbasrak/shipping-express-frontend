@@ -1,4 +1,16 @@
 const locale = {
+  LOADING: "جارٍ تحميل المخزون…",
+  SHIPMENT_PRODUCTS_TITLE: "منتجات هذه الشحنة",
+  SHIPMENT_PRODUCTS_DESCRIPTION:
+    "أضف منتجًا واحدًا على الأقل وحدد الكمية لكل مستلم. تُحجز الكميات من مخزونك بعد تأكيد الشحن.",
+  NO_SHIPMENT_PRODUCTS: "لم تُضف منتجات إلى الشحنة بعد",
+  SELECT_WAREHOUSE_FIRST: "اختر المستودع أولًا لعرض مخزونك المتاح.",
+  NO_AVAILABLE_STOCK:
+    "لا توجد منتجات بكمية متاحة في هذا المستودع. أضف مخزونًا عبر طلب توريد ثم حدّث القائمة.",
+  ADD_SHIPMENT_PRODUCTS_HINT:
+    "اضغط «إضافة منتج» أعلاه، ثم اختر المنتج وحدد الكمية التي سيستلمها كل مستلم.",
+  SHIPMENT_PRODUCT_NUMBER: "المنتج {{number}}",
+
   PAYMENT_VERIFY_ERROR:
     "تعذر التحقق من الدفع. أعد المحاولة بعد قليل أو تواصل مع الدعم باستخدام مرجع الدفع الموضح أدناه.",
   PAYMENT_CANCELLED:

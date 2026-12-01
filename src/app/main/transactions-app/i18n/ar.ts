@@ -1,4 +1,12 @@
 const locale = {
+  OPERATION_BANK_TRANSFER: "تحويل بنكي",
+  OPERATION_FINANCIAL_GIFT: "هدية مالية",
+  OPERATION_ADJUSTMENT: "تعديل الرصيد",
+  OPERATION_OTHER: "أخرى",
+  OPERATION_EXTERNAL_TRANSFER: "تحويل خارجي",
+  OPERATION_ACCOUNT_CLOSURE: "إغلاق الحساب",
+  SELECT_VALID_OPERATION: "اختر عملية مدعومة لنوع المعاملة المحدد.",
+  OPERATION_NOTES_REQUIRED: "أدخل ملاحظات توضح سبب العملية عند اختيار أخرى.",
   BASIC_INFO: "المعلومات الأساسية",
   RETRY: "إعادة المحاولة",
   LOAD_ERROR: "تعذر تحميل المعاملات. يرجى إعادة المحاولة.",

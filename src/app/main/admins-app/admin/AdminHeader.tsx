@@ -1,3 +1,4 @@
+import { getApiErrorMessage } from "src/app/main/utils/apiErrorMessage";
 import FeatureHeader, {
   FeatureHeaderRow,
   FeatureHeaderHeading,
@@ -54,13 +55,16 @@ function AdminHeader() {
         }),
       );
       navigate("/admins");
-    } catch {
+    } catch (submissionError) {
       dispatch(
         showMessage({
-          message: t(
-            id
-              ? "SOMETHING_WENT_WRONG_WHEN_SAVE_ADMIN"
-              : "SOMETHING_WENT_WRONG_WHEN_ADD_ADMIN",
+          message: getApiErrorMessage(
+            submissionError,
+            t(
+              id
+                ? "SOMETHING_WENT_WRONG_WHEN_SAVE_ADMIN"
+                : "SOMETHING_WENT_WRONG_WHEN_ADD_ADMIN",
+            ),
           ),
           variant: "error",
         }),
@@ -89,11 +93,14 @@ function AdminHeader() {
                     variant: "success",
                   }),
                 );
-              } catch {
+              } catch (submissionError) {
                 dispatch(
                   showMessage({
-                    message: t(
-                      `SOMETHING_WENT_WRONG_WHEN_${nextActive ? "ACTIVATE" : "DEACTIVATE"}_ADMIN`,
+                    message: getApiErrorMessage(
+                      submissionError,
+                      t(
+                        `SOMETHING_WENT_WRONG_WHEN_${nextActive ? "ACTIVATE" : "DEACTIVATE"}_ADMIN`,
+                      ),
                     ),
                     variant: "error",
                   }),

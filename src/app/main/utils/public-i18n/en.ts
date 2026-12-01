@@ -1,4 +1,11 @@
 const locale = {
+  RECEIPT_FILE: "Receipt",
+  RECEIPT_DOWNLOAD: "Download receipt",
+  RECEIPT_RETRY: "Retry",
+  RECEIPT_LOADING: "Loading receipt",
+  RECEIPT_LOAD_ERROR: "Could not load the receipt. Retry or request an updated file link.",
+  RECEIPT_DOWNLOAD_ONLY: "Preview is unavailable for this format. Download the original file.",
+  RECEIPT_OPEN: "Open receipt in a new tab",
   SOMETHING_WENT_WRONG_WHEN_GET_DATA:
     "Unable to export the data. Please try again.",
   EXCEL_FILE_EXPORTED_SUCCESSFULLY: "Excel file exported successfully",
@@ -8,6 +15,10 @@ const locale = {
   ADMIN_PORTAL: "Admin Portal",
   LOADING: "Loading",
   oF: "of",
+  PAGINATION_FIRST: "Go to first page",
+  PAGINATION_LAST: "Go to last page",
+  PAGINATION_NEXT: "Go to next page",
+  PAGINATION_PREVIOUS: "Go to previous page",
   ROWS_PER_PAGE: "Rows per page:",
   mORE_THAN: "more than",
 

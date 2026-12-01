@@ -24,6 +24,7 @@ import {
 import { useAppSelector } from "app/store/hooks";
 import { selectUser } from "src/app/auth/user/store/userSlice";
 import Currency from "src/app/main/utils/currencyFormatter";
+import formatDate from "src/app/main/utils/dateFormatter";
 import {
   useLazyGetShipmentLabelQuery,
   useLazyGetShipmentQuery,
@@ -249,7 +250,7 @@ export default function ShipmentDocuments({
                 </Typography>
                 <Typography>
                   {row.shippingCompany?.name} · {row.trackingNumber} ·{" "}
-                  {row.invoiceNumber} · {row.createdAt?.slice(0, 10)}
+                  {row.invoiceNumber} · {formatDate(row.createdAt)}
                 </Typography>
                 <Typography>
                   {row.user?.firstName} {row.user?.lastName} · {row.user?.email}

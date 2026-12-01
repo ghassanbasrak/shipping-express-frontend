@@ -1,4 +1,17 @@
 const locale = {
+  LOADING: "Loading inventory…",
+  SHIPMENT_PRODUCTS_TITLE: "Products in this shipment",
+  SHIPMENT_PRODUCTS_DESCRIPTION:
+    "Add at least one product and set the quantity per receiver. Stock is reserved after the shipment is confirmed.",
+  NO_SHIPMENT_PRODUCTS: "No products added yet",
+  SELECT_WAREHOUSE_FIRST:
+    "Choose a warehouse first to load your available inventory.",
+  NO_AVAILABLE_STOCK:
+    "No products have available stock here. Receive a supply request, then refresh inventory.",
+  ADD_SHIPMENT_PRODUCTS_HINT:
+    "Select Add product above, then choose a product and set the quantity each receiver will receive.",
+  SHIPMENT_PRODUCT_NUMBER: "Product {{number}}",
+
   PAYMENT_VERIFY_ERROR:
     "Payment could not be verified. Retry shortly or contact support with the payment reference below.",
   PAYMENT_CANCELLED:

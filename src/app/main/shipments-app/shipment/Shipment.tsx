@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Alert, Box, Button, Divider, Typography } from "@mui/material";
 import FuseSvgIcon from "@fuse/core/FuseSvgIcon";
-import { FormProvider, useForm } from "react-hook-form";
+import { useForm } from "react-hook-form";
+import { FormProvider } from "app/shared-components/form-validation/FormProvider";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
   Navigate,
@@ -16,7 +17,10 @@ import useThemeMediaQuery from "@fuse/hooks/useThemeMediaQuery";
 import { useAppSelector } from "app/store/hooks";
 import { selectUser } from "src/app/auth/user/store/userSlice";
 import { useCreateShipmentUserMutation } from "src/app/main/shipment-users-app/ShipmentUsersApi";
-import { useLazyGetStorageProductsQuery, useLazyGetWarehousesQuery } from "../../storage-app/StorageApi";
+import {
+  useLazyGetStorageProductsQuery,
+  useLazyGetWarehousesQuery,
+} from "../../storage-app/StorageApi";
 import { useLazyGetStorageSubscriptionQuery } from "../../storage-subscriptions-app/StorageSubscriptionsApi";
 import { hasActiveStorageSubscription } from "../../storage-app/Utils";
 import {
@@ -464,7 +468,12 @@ export default function Shipment({
       )
         navigate(shipmentPath(shippingCompanyId, shippingType), {
           replace: true,
-          state: { shipmentCreated: true },
+          state: {
+            shipmentCreated: true,
+            createdShipmentIds: results.flatMap((result) =>
+              result.id ? [result.id] : [],
+            ),
+          },
         });
     } catch (failure) {
       setError(shipmentErrorMessage(failure, t("CREATE_ERROR")));

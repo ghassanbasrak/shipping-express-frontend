@@ -13,7 +13,6 @@ import FuseScrollbars from "@fuse/core/FuseScrollbars";
 import _ from "lodash";
 import Currency from "src/app/main/utils/currencyFormatter";
 import clsx from "clsx";
-import moment from "moment";
 import FuseSvgIcon from "@fuse/core/FuseSvgIcon";
 import {
   DataGridPro,
@@ -48,6 +47,7 @@ import Icon from "../Icon";
 import RatingView from "../RatingView";
 import localeString from "src/app/main/utils/localeString";
 import GroupingCell from "./shared-components/grouping-cell/GroupingCell";
+import useThemeMediaQuery from "@fuse/hooks/useThemeMediaQuery";
 
 /**
  * Chips whose colour helper returns the brand tone classes (bg-status-*-bg text-status-*-fg) render as soft pills
@@ -106,6 +106,7 @@ function CustomTable<T extends object>({
 }: CustomTableProps<T>) {
   const { t } = useTranslation("public");
   const theme = useTheme();
+  const isMobile = useThemeMediaQuery((theme) => theme.breakpoints.down("md"));
   const editableCellRef = useRef<EditableCellRef>(null);
   const apiRef = useGridApiRef();
   const translations = getTableTranslations(
@@ -393,7 +394,7 @@ function CustomTable<T extends object>({
                   field: e.id as string,
                   headerName: e.label,
                   type: "string",
-                  resizable: true,
+                  resizable: !isMobile,
                   headerAlign:
                     e.headerAlign ??
                     (e.type === TableDataTypes.actions ||
@@ -420,28 +421,30 @@ function CustomTable<T extends object>({
                   sortable:
                     e.sortable ??
                     (e.type === TableDataTypes.actions ? false : true),
-                  flex:
-                    e.flex ??
-                    (e.type === TableDataTypes.actions
-                      ? 1.2
-                      : e.type === TableDataTypes.order ||
-                          e.type === TableDataTypes.icon
-                        ? 0.2
-                        : 1),
+                  flex: isMobile
+                    ? 0
+                    : e.flex ??
+                      (e.type === TableDataTypes.actions
+                        ? 1.2
+                        : e.type === TableDataTypes.order ||
+                            e.type === TableDataTypes.icon
+                          ? 0.2
+                          : 1),
                   disableExport: e.exportable
                     ? !e.exportable
                     : e.type === TableDataTypes.actions ||
                         e.type === TableDataTypes.icon
                       ? true
                       : false,
-                  minWidth: e.minWidth
-                    ? e.minWidth + 30
-                    : e.type === TableDataTypes.actions
-                      ? 120
-                      : e.type === TableDataTypes.order ||
-                          e.type === TableDataTypes.icon
-                        ? 20
-                        : 100,
+                  minWidth:
+                    (e.minWidth
+                      ? e.minWidth + 30
+                      : e.type === TableDataTypes.actions
+                        ? 120
+                        : e.type === TableDataTypes.order ||
+                            e.type === TableDataTypes.icon
+                          ? 20
+                          : 100) + (isMobile ? 20 : 0),
                   valueFormatter: (value: any, row: any) =>
                     customTableValueFormatter<T>(e, row, value, data, t),
                   valueGetter: (value: any, row: any) =>
@@ -640,13 +643,15 @@ function CustomTable<T extends object>({
                         : params.value;
                       let cellData =
                         e.type === TableDataTypes.date ? (
-                          dataValue ? (
-                            moment(dataValue).format(
-                              e.withTime ? "DD/MM/YYYY hh:mm A" : "DD/MM/YYYY",
-                            )
-                          ) : (
-                            e.placeholder ?? "--"
-                          )
+                          <bdi dir="ltr">
+                            {customTableValueFormatter(
+                              e,
+                              params.row,
+                              dataValue,
+                              data,
+                              t,
+                            )}
+                          </bdi>
                         ) : e.type === TableDataTypes.money ? (
                           dataValue === null || dataValue === undefined ? (
                             e.placeholder ?? "--"

@@ -1,4 +1,5 @@
 import { useSelector } from "react-redux";
+import formatDate from "../../utils/dateFormatter";
 import { useState } from "react";
 import { Alert, Button, Chip, Input, Paper, Typography } from "@mui/material";
 import { Link } from "react-router-dom";
@@ -194,17 +195,13 @@ export default function StorageSubscriptionsHeader() {
                   <Typography className="text-12 opacity-80">
                     {t("STARTS_AT")}
                   </Typography>
-                  <Typography>
-                    {new Date(row.startsAt).toLocaleDateString()}
-                  </Typography>
+                  <Typography>{formatDate(row.startsAt)}</Typography>
                 </div>
                 <div>
                   <Typography className="text-12 opacity-80">
                     {t("EXPIRES_AT")}
                   </Typography>
-                  <Typography>
-                    {new Date(row.endsAt).toLocaleDateString()}
-                  </Typography>
+                  <Typography>{formatDate(row.endsAt)}</Typography>
                 </div>
                 <div>
                   <Typography className="text-12 opacity-80">

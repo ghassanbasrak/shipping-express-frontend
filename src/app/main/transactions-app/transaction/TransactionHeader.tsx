@@ -1,3 +1,4 @@
+import { getApiErrorMessage } from "src/app/main/utils/apiErrorMessage";
 import FeatureHeader, {
   FeatureHeaderRow,
   FeatureHeaderHeading,
@@ -23,6 +24,7 @@ import ITransaction from "../models/ITransaction";
 import {
   canManageTransaction,
   transactionSaveValues,
+  prepareTransactionSubmission,
   transactionUserLabel,
 } from "../Utils";
 export default function TransactionHeader({
@@ -42,10 +44,11 @@ export default function TransactionHeader({
     user = useAppSelector(selectUser);
   const [create, creating] = useCreateTransactionMutation(),
     [update, updating] = useUpdateTransactionMutation(),
-    [failed, setFailed] = useState(false),
+    [failed, setFailed] = useState(""),
     [saved, setSaved] = useState(false),
     pending = useRef(false);
   const busy = creating.isLoading || updating.isLoading;
+  const submission = useRef<ReturnType<typeof prepareTransactionSubmission>>();
   const onSave = handleSubmit(async (value) => {
     if (
       !canEdit ||
@@ -56,12 +59,19 @@ export default function TransactionHeader({
     )
       return;
     pending.current = true;
-    setFailed(false);
+    setFailed("");
     try {
       const payload = transactionSaveValues(value, t);
-      await (
-        isNew ? create(payload) : update({ id: value.id, value: payload })
-      ).unwrap();
+      if (isNew) {
+        submission.current = prepareTransactionSubmission(
+          value,
+          t,
+          submission.current,
+        );
+        await create(submission.current.payload).unwrap();
+      } else {
+        await update({ id: value.id, value: payload }).unwrap();
+      }
       setSaved(true);
       navigate(
         hasOperationPermission("merchants", "view", user)
@@ -71,8 +81,8 @@ export default function TransactionHeader({
           replace: true,
         },
       );
-    } catch {
-      setFailed(true);
+    } catch (error) {
+      setFailed(getApiErrorMessage(error, t("SAVE_ERROR")));
     } finally {
       pending.current = false;
     }
@@ -104,8 +114,8 @@ export default function TransactionHeader({
           <FeatureHeaderHeading feature="transactions-app">
             {t("EDIT_WALLET_BALANCE")}
 
-            {values.user ? ` — ${transactionUserLabel(values.user)}` : ""}
           </FeatureHeaderHeading>
+          {values.user && <Typography className="text-14 mt-8 break-words" color="text.secondary">{transactionUserLabel(values.user)}</Typography>}
         </div>
         <FeatureHeaderActions>
           {canEdit && (
@@ -128,7 +138,7 @@ export default function TransactionHeader({
 
       {failed && (
         <>
-          <Alert severity="error">{t("SAVE_ERROR")}</Alert>
+          <Alert severity="error">{failed}</Alert>
         </>
       )}
     </FeatureHeader>

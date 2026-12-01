@@ -1,3 +1,4 @@
+import useRefreshAccountOnEntry from "src/app/auth/useRefreshAccountOnEntry";
 import FeatureHeaderSummaryCard from "app/shared-components/feature-header/FeatureHeaderSummaryCard";
 import FeatureHeader, {
   FeatureHeaderRow,
@@ -55,12 +56,17 @@ export default function TransactionsHeader({
   const selected = useGetTransactionsAccountQuery(
     user.role === "user" ? "me" : filters.userIdFilter,
     {
+      refetchOnMountOrArgChange: true,
       skip:
         !allowed.length ||
         (user.role !== "user" &&
           (!filters.userIdFilter || filters.userIdFilter === "all")),
     },
   );
+  useRefreshAccountOnEntry(() => {
+    if (!selected.isUninitialized) void selected.refetch();
+  });
+
   const canCreate =
     user.role !== "user" &&
     filters.userIdFilter &&
@@ -84,7 +90,7 @@ export default function TransactionsHeader({
           </FeatureHeaderHeading>
         </div>
         <div className="flex flex-col sm:flex-row sm:items-center gap-16 w-full lg:w-auto shrink-0">
-          {selected.currentData && (
+          {selected.currentData && !selected.isError && (
             <FeatureHeaderSummaryCard
               label={t(
                 filters.relatedBalanceTypeFilter === "cod"
@@ -98,6 +104,7 @@ export default function TransactionsHeader({
                     : "balance"
                 ] ?? 0
               }
+              loading={selected.isFetching}
               testId="ledger-current-balance"
             />
           )}

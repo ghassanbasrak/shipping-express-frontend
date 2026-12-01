@@ -1,3 +1,4 @@
+import { getApiErrorMessage } from "src/app/main/utils/apiErrorMessage";
 import { useState } from "react";
 import {
   Checkbox,
@@ -35,10 +36,10 @@ export default function ShipmentCountryItem({
   const countryId = watch("id");
   const [save, saving] = useSaveShipmentCountryMutation();
   const [toggle, toggling] = useSetShipmentCountryActiveMutation();
-  const [error, setError] = useState(false);
+  const [error, setError] = useState("");
   const busy = saving.isLoading || toggling.isLoading;
   async function persist(value: IShipmentCountry, activeOnly = false) {
-    setError(false);
+    setError("");
     try {
       const response = await (
         activeOnly
@@ -57,8 +58,13 @@ export default function ShipmentCountryItem({
           variant: "success",
         }),
       );
-    } catch {
-      setError(true);
+    } catch (failure) {
+      setError(
+        getApiErrorMessage(
+          failure,
+          t("SOMETHING_WENT_WRONG_WHEN_SAVE_SHIPMENT_COUNTRY"),
+        ),
+      );
     }
   }
   return (
@@ -139,11 +145,7 @@ export default function ShipmentCountryItem({
           </LoadingButton>
         )}
       </div>
-      {error && (
-        <Alert severity="error">
-          {t("SOMETHING_WENT_WRONG_WHEN_SAVE_SHIPMENT_COUNTRY")}
-        </Alert>
-      )}
+      {error && <Alert severity="error">{error}</Alert>}
     </div>
   );
 }

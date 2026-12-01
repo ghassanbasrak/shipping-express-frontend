@@ -2097,5 +2097,242 @@
       "screenshot": "auth-pages-design-20261117.jpg"
     },
     "remaining": "No remaining approved pages; explicitly excluded pages retain their current design."
+  },
+  "frontendOperationalFollowup": {
+    "date": "2026-11-30",
+    "status": "frontend implemented; browser follow-up completed with documented remaining defects",
+    "scope": "Warehouse shipment selection, fresh account summaries, COD settlement preview, affiliate profile tabs, create-shipment navigation, localized API errors, and hidden-field validation. Feature inventory and retired features are unchanged.",
+    "completed": [
+      "Clear warehouse product selection with contained add button and quantity guidance.",
+      "Account refresh on entry to balance summary pages; correct COD settlement preview.",
+      "Merchant-style affiliate profile tabs and actual available earnings balance.",
+      "Distinct create-shipment navigation for customers and affiliates only.",
+      "Shared localized API error handling and persistent invalid-submit summaries for nested/hidden fields."
+    ],
+    "validation": {
+      "typecheck": "passed: npm run typecheck",
+      "productionBuild": "passed: npm run build; existing CSS, Browserslist, mixed-import and chunk-size warnings",
+      "submissionFeedbackAssertions": 17,
+      "freshEmbeddedBrowserChecks": 57,
+      "passed": 52,
+      "failed": 5,
+      "report": "reports/qa-20261130/Ashamco-Updated-Testing-Report-AR.html",
+      "scopeLimits": "Prior 113-case full report is preserved separately inside the updated report. No new gateway payment, OTP delivery, other-carrier booking, complete staff-permission matrix, or concurrency testing in this follow-up."
+    },
+    "remaining": [
+      "Applications list still fails (QA30-F02).",
+      "Affiliate customer profit update still fails for affiliate (QA30-F06).",
+      "Rejected affiliate withdrawal still prevents a new request (QA30-F10).",
+      "Previously documented issues not exercised again remain open; see archived full report.",
+      "QA-FU-F01: backend support for original manual-adjustment contract pending; frontend adds idempotencyKey only."
+    ],
+    "partial": [
+      "Default Arabic validation and affiliate dates improved; platform-wide date/provider pagination consistency is not claimed.",
+      "Receipt error wording corrected; S3 access and MIME-aware preview are outside this change."
+    ],
+    "exclusions": [
+      "No backend source modifications.",
+      "No frontend entitlement, wallet fulfillment, payment-secret, or permission bypass writes.",
+      "Staff roles/permissions and production carrier credentials were not changed."
+    ],
+    "resolvedInNextFollowup": [
+      "QA30-UX04"
+    ]
+  },
+  "walletAdjustmentAndShipmentRefreshFollowup": {
+    "date": "2026-11-30",
+    "status": "historical: wallet-only balance implementation superseded by explicit user correction; shipment refresh retained",
+    "scope": "Existing transactions and shipments features; counted feature inventory and retired features unchanged.",
+    "completed": [
+      "Generated automatic idempotencyKey retained across unchanged in-form retries; regenerated for changed logical payloads.",
+      "Matched strict administrative wallet POST reasons, positive two-decimal amounts and required Other notes; removed obsolete request fields and manual VAT/COD controls.",
+      "Matched metadata-only PATCH; financial fields read-only on existing entries and historical recorded balance preview retained.",
+      "Bounded shipment-list reads after creation: two-second intervals, up to three retries, stop once created IDs appear; no booking replays.",
+      "Simplified mobile adjustment heading, floated notes label, corrected broken ledger dash."
+    ],
+    "validation": {
+      "typecheck": "passed: npm run typecheck",
+      "productionBuild": "passed: npm run build; existing warnings remain",
+      "contractAndRefreshRegressionGroups": 12,
+      "submissionFeedbackAssertions": 17,
+      "freshBrowserChecks": 17,
+      "passed": 15,
+      "uiIssues": 2,
+      "functionalFailuresInFreshRetest": 0,
+      "screenSizes": [
+        "390x844",
+        "1440x1000",
+        "1920x1080"
+      ],
+      "report": "reports/qa-20261130/Ashamco-Updated-Testing-Report-EN.html"
+    },
+    "resolved": [
+      "QA30-UX04 new shipment list refresh"
+    ],
+    "remaining": [
+      "Server-generated Arabic adjustment text mixes English; shipment geography snapshots are English.",
+      "Ledger detail/edit discoverability and wide mobile table scanning remain UX follow-ups.",
+      "Previous applications, affiliate customer-price, affiliate withdrawal, carrier, coupon, cancellation, receipt and COD-to-wallet issues remain open; not rerun here."
+    ],
+    "exclusions": [
+      "No backend edits or deployment.",
+      "No live concurrent/ambiguous post-commit retry simulation; stable key lifecycle and bounded timers covered by focused regression tests.",
+      "No fresh affiliate login, payment-gateway/card, OTP, cancellation or other-carrier booking tests in this focused update."
+    ],
+    "supersededBy": "adminBalanceIdempotencyOnlyCorrection"
+  },
+  "adminBalanceIdempotencyOnlyCorrection": {
+    "date": "2026-11-30",
+    "status": "frontend restored; idempotency-only addition implemented; backend legacy-contract support pending",
+    "completed": [
+      "Restored original admin form, defaults, enums, schema, wallet/COD permissions, VAT preview, edit behavior and translations.",
+      "POST keeps original fields and conditionals and adds automatic idempotencyKey only.",
+      "Unchanged in-form retries keep the key; relatedBalance/applyTax and all outgoing fields participate in retry identity.",
+      "PATCH unchanged from original; shipment refresh implementation retained.",
+      "Corrected English report and backend handoff to supersede the wallet-only instructions."
+    ],
+    "validation": {
+      "preservationRegressionGroups": 9,
+      "submissionFeedbackAssertions": 17,
+      "typecheck": "passed: npm run typecheck",
+      "build": "passed: npm run build; existing build warnings remain",
+      "scope": "Original payload/source comparisons and focused checks. No new live financial submission after the correction."
+    },
+    "remaining": [
+      "Backend must accept original relatedBalance/applyTax fields, original operation enums and existing edit payloads before live end-to-end acceptance."
+    ],
+    "exclusions": [
+      "No backend edits.",
+      "No changes to unrelated frontend work or staged index.",
+      "No new browser/mobile acceptance claim for the restored balance contract."
+    ],
+    "report": "reports/qa-20261130/Ashamco-Updated-Testing-Report-EN.html"
+  },
+  "adminBalanceOperationTypeAlignment": {
+    "date": "2026-11-30",
+    "status": "frontend operationType enum alignment completed",
+    "completed": [
+      "Deposit options: bankTransfer, financialGift, adjustment, other. Withdrawal options: externalTransfer, accountClosure, adjustment, other.",
+      "Defaults, selection resets and API/save fallbacks use enum adjustment.",
+      "Shared Utils title helpers and Arabic/English labels updated; historical labels retained for display only.",
+      "Wallet operation validation prevents unsupported/direction-mismatched values and requires notes for other.",
+      "Original relatedBalance/applyTax behavior, COD field omission, editing and idempotency key lifecycle retained.",
+      "Backend handoff updated to use the aligned enums rather than requesting old enums."
+    ],
+    "validation": {
+      "regressionGroups": 11,
+      "submissionFeedbackAssertions": 17,
+      "typecheck": "passed: npm run typecheck",
+      "build": "passed: npm run build; existing warnings remain",
+      "liveSubmission": "not performed; backend balance-field support remains separate"
+    },
+    "remaining": [
+      "Backend still needs the original balance-field/edit payload support described in the handoff."
+    ],
+    "exclusions": [
+      "No backend edits.",
+      "No changes to VAT, balance selection, financial editing semantics or shipment refresh."
+    ]
+  },
+  "frontendUiuxFixes20261201": {
+    "date": "2026-12-01",
+    "status": "requested frontend fixes complete; receipt end-to-end access remains blocked by storage",
+    "completedIssues": [
+      1,
+      2,
+      3,
+      4,
+      6,
+      7,
+      11,
+      12,
+      13
+    ],
+    "explainedNotModified": [
+      9,
+      10
+    ],
+    "scope": "Frontend only. Existing feature inventory, retirements, balance semantics and backend sources unchanged.",
+    "validation": {
+      "phoneChecks": 9,
+      "uiuxRegressionGroups": 7,
+      "adjustmentRefreshGroups": 11,
+      "submissionFeedbackAssertions": 17,
+      "typecheck": "passed: npm run typecheck",
+      "build": "passed: npm run build; existing warnings remain",
+      "embeddedBrowser": "Arabic admin and normal-user focused checks: phone first-save/prefix update, both bank notes and simulated rejection, carrier errors/counts, failed payment, retired status, mobile table and balance layout.",
+      "viewportWidths": [
+        390,
+        1920
+      ],
+      "limits": "No successful live PDF preview/download while tested receipt is inaccessible; content detection covered by focused tests. No fresh full-site regression."
+    },
+    "backendFollowup": [
+      "Receipt access/CORS/type metadata",
+      "Accurate authorized carrier shipmentsCount aggregate",
+      "Safe localized carrierError details"
+    ],
+    "testFootprint": "One synthetic receiver retained. One simulated bank request created and rejected without wallet credit. No booking, gateway payment, OTP, balance adjustment or backend edit.",
+    "report": "reports/qa-20261201/uiux-fixes.txt",
+    "backendHandoff": "reports/qa-20261201/backend-handoff.txt"
+  },
+  "frontendDateConsistency20261201": {
+    "date": "2026-12-01",
+    "status": "frontend issue 9 fixed; issue 10 explained only",
+    "completed": [
+      "Shared Gregorian DD/MM/YYYY and 24-hour HH:mm timestamp display in Asia/Riyadh.",
+      "Shared CustomTable cells and exports use identical date formatting, preserving explicit custom formatters.",
+      "Aligned shipment header/invoice dates, subscription header/history, supply requests, affiliate profiles, merchant statistics and shared invoice dates.",
+      "Month and summary dates explicitly use Gregorian calendar and Saudi timezone.",
+      "Localized Arabic date-picker labels/month names and fixed calendar input format.",
+      "Translated storage plan and table pagination controls; English fallback and language switching retained."
+    ],
+    "validation": {
+      "dateRegressionGroups": 7,
+      "uiuxRegressionGroups": 7,
+      "typecheck": "passed: npm run typecheck",
+      "build": "passed: npm run build; existing build warnings remain",
+      "embeddedBrowser": [
+        "Arabic SMSA shipment header 30/11/2026 matches table 30/11/2026 02:13.",
+        "Arabic Gregorian calendar selection displays 01/12/2026 and localized navigation/month labels; temporary filter cleared.",
+        "Customer active subscription dates match its history at desktop and 390px.",
+        "Renewal plan pagination displays Arabic text; no checkout initiated.",
+        "English and Arabic pagination/date display checked; Arabic and viewport restored."
+      ]
+    },
+    "exclusions": [
+      "No backend edits or API-date/filter-payload changes.",
+      "No live financial writes, checkout, booking or new test records.",
+      "Issue 10 language-editor metadata unchanged.",
+      "Dormant template quick-panel dates outside the active layout were not changed."
+    ],
+    "migrationInventory": "No feature additions, retirements or inventory changes.",
+    "report": "reports/qa-20261201/uiux-fixes.txt"
+  },
+  "frontendLocaleMetadata20261201": {
+    "date": "2026-12-01",
+    "status": "frontend issue 10 fixed",
+    "completed": [
+      "Shared LocaleInput rejects metadata and malformed language keys while retaining genuine language tags.",
+      "Country, state and city models keep only language keys inside editable name data before validation and saves.",
+      "Existing localized values, root IDs, carrier mapping IDs and cached source objects are preserved."
+    ],
+    "validation": {
+      "countryRegressionChecks": 16,
+      "geographyRegressionChecks": 23,
+      "typecheck": "passed: npm run typecheck",
+      "build": "passed: npm run build; existing warnings remain",
+      "embeddedBrowser": [
+        "Original DOHA, AL DUHAIL city editor shows name.en/name.ar only at desktop and 390px.",
+        "Qatar country and region editors show name.en/name.ar only."
+      ],
+      "saveCoverage": "Create/update form payloads validated through mocked API regressions; no live geographic save."
+    },
+    "exclusions": [
+      "No backend edits or database migration.",
+      "No live catalog mutation, booking or financial action."
+    ],
+    "migrationInventory": "No changes to feature inventory, retirements or permissions.",
+    "report": "reports/qa-20261201/uiux-fixes.txt"
   }
 }

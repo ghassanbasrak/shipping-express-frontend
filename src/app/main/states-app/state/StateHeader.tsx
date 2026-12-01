@@ -1,3 +1,4 @@
+import { getApiErrorMessage } from "src/app/main/utils/apiErrorMessage";
 import FeatureHeader, {
   FeatureHeaderRow,
   FeatureHeaderHeading,
@@ -96,12 +97,15 @@ function StateHeader({ original }: { original?: IState }) {
       }
       message(t("STATE_SAVED_SUCCESSFULLY"), "success");
       navigate(statesPath(shippingCompanyId, countryId));
-    } catch {
+    } catch (submissionError) {
       message(
-        t(
-          id
-            ? "SOMETHING_WENT_WRONG_WHEN_SAVE_STATE"
-            : "SOMETHING_WENT_WRONG_WHEN_ADD_STATE",
+        getApiErrorMessage(
+          submissionError,
+          t(
+            id
+              ? "SOMETHING_WENT_WRONG_WHEN_SAVE_STATE"
+              : "SOMETHING_WENT_WRONG_WHEN_ADD_STATE",
+          ),
         ),
         "error",
       );
@@ -142,8 +146,14 @@ function StateHeader({ original }: { original?: IState }) {
                   cleanupFailed ? "warning" : "success",
                 );
                 navigate(statesPath(shippingCompanyId, countryId));
-              } catch {
-                message(t("SOMETHING_WENT_WRONG_WHEN_REMOVE_STATE"), "error");
+              } catch (submissionError) {
+                message(
+                  getApiErrorMessage(
+                    submissionError,
+                    t("SOMETHING_WENT_WRONG_WHEN_REMOVE_STATE"),
+                  ),
+                  "error",
+                );
               } finally {
                 setLoadingRemove(false);
               }

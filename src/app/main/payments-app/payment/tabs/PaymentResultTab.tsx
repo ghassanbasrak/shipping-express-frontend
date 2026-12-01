@@ -14,6 +14,7 @@ import IPayment from "../../models/IPayment";
 import {
   loadPaymentResult,
   paymentStatus,
+  paymentResultHint,
   toPaymentStatusTitle,
   toPaymentStatusColor,
   paymentType,
@@ -24,6 +25,7 @@ import {
 } from "../../Utils";
 import StoragePaymentResult from "../../../storage-subscriptions-app/StoragePaymentResult";
 import Currency from "../../../utils/currencyFormatter";
+import { localizeErrorText } from "../../../utils/apiErrorMessage";
 export default function PaymentResultTab({
   id,
   cancelled = false,
@@ -179,9 +181,11 @@ export default function PaymentResultTab({
         <Alert
           severity={payment.status === paymentStatus.refused ? "error" : "info"}
         >
-          {showCancelled
-            ? t("PAYMENT_CANCELLED_HINT")
-            : payment.responseMessage || t("PAYMENT_CHECK_HINT")}
+          {payment.status === paymentStatus.refused
+            ? t(paymentResultHint(payment.status))
+            : showCancelled
+              ? t("PAYMENT_CANCELLED_HINT")
+              : localizeErrorText(payment.responseMessage, t("PAYMENT_CHECK_HINT"))}
         </Alert>
       )}
       {(!success || verificationFailed) && (

@@ -1,4 +1,5 @@
 const locale = {
+  SHIPMENT_COUNT_UNAVAILABLE: "Shipment count could not be loaded.",
   EDIT_SHIPPING_COMPANY: "Edit Shipping Company",
   SHIPPING_COMPANIES: "Shipping Companies",
   NO_SHIPPING_COMPANIES: "There are no shipping companies!",

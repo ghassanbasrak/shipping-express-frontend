@@ -55,7 +55,10 @@ const validations = load("src/app/main/utils/validations.ts", {
 });
 function fixture(entity, plural) {
   const base = `src/app/main/${plural.toLowerCase()}-app/`;
-  const model = load(base + `models/${entity}Model.ts`, { "@lodash": lodash });
+  const model = load(base + `models/${entity}Model.ts`, {
+    "@lodash": lodash,
+    "../../utils/localeValues": load("src/app/main/utils/localeValues.ts"),
+  });
   const utils = load(base + "Utils.ts", {
     "../countries-app/Utils": { displayName: (name) => name?.en },
   });
@@ -135,6 +138,39 @@ for (const [entity, plural, parent] of [
       value.name.en = "Changed";
       assert.equal(item.name.en, entity + " One");
       assert.equal(value.countryId, "country-1");
+    } finally {
+      f.close();
+    }
+  });
+  test(`${entity}: form names exclude metadata while entity and mapping IDs stay intact`, async () => {
+    const f = fixture(entity, plural);
+    try {
+      const source = {
+        ...item,
+        _id: "root-id",
+        name: { ...item.name, fr: "Nom", _id: "name-id", __v: 1 },
+        [`shipment${plural}`]: [{ ...mapping, _id: "mapping-id" }],
+      };
+      const form = f.model.default(source);
+      assert.equal(form.name._id, undefined);
+      assert.equal(form.name.__v, undefined);
+      assert.equal(form.name.fr, "Nom");
+      assert.equal(form._id, "root-id");
+      assert.equal(form[`shipment${plural}`][0]._id, "mapping-id");
+      assert.equal(source.name._id, "name-id");
+      const values = f.schemas[lower + "Schema"]((key) => key).parse(form);
+      for (const method of ["onPost", "onPatch"])
+        f.mock[method](
+          method === "onPost" ? `v1/${pl}` : `v1/${pl}/${item.id}`,
+        ).reply((config) => {
+          const body = JSON.parse(config.data);
+          assert.equal(body.name._id, undefined);
+          assert.equal(body.name.__v, undefined);
+          assert.equal(body.name.fr, "Nom");
+          return [200, item];
+        });
+      await f.run(`create${entity}`, values);
+      await f.run(`update${entity}`, values);
     } finally {
       f.close();
     }

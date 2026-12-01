@@ -1,3 +1,4 @@
+import { getApiErrorMessage } from "src/app/main/utils/apiErrorMessage";
 import type { User } from "src/app/auth/user";
 import { hasOperationPermission } from "src/app/auth/permissions";
 import { availableTransactionBalances } from "../transactions-app/Utils";
@@ -125,6 +126,10 @@ export const paymentStatus = {
   confirmed: "success",
   refused: "failed",
 } as const;
+export const paymentResultHint = (status: string, cancelled = false) =>
+  status === paymentStatus.refused ? "PAYMENT_REFUSED_HINT"
+    : status === paymentStatus.confirmed ? "SERVER_CONFIRMED"
+    : cancelled && status === paymentStatus.pending ? "PAYMENT_CANCELLED_HINT" : "PAYMENT_CHECK_HINT";
 
 export const toPaymentStatusTitle = (status) => {
   switch (status) {
@@ -175,7 +180,7 @@ export function onlinePaymentError(
     message,
   )
     ? unavailable
-    : fallback;
+    : getApiErrorMessage(error, fallback);
 }
 
 /** URL hints affect wording only. Every attempt reads the backend's verified result. */

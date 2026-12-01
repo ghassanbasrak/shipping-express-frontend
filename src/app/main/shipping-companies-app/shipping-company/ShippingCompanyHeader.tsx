@@ -1,3 +1,4 @@
+import { getApiErrorMessage } from "src/app/main/utils/apiErrorMessage";
 import FeatureHeader, {
   FeatureHeaderRow,
   FeatureHeaderHeading,
@@ -59,13 +60,16 @@ function ShippingCompanyHeader() {
         }),
       );
       navigate("/shipping-companies");
-    } catch {
+    } catch (submissionError) {
       dispatch(
         showMessage({
-          message: t(
-            id
-              ? "SOMETHING_WENT_WRONG_WHEN_SAVE_SHIPPING_COMPANY"
-              : "SOMETHING_WENT_WRONG_WHEN_ADD_SHIPPING_COMPANY",
+          message: getApiErrorMessage(
+            submissionError,
+            t(
+              id
+                ? "SOMETHING_WENT_WRONG_WHEN_SAVE_SHIPPING_COMPANY"
+                : "SOMETHING_WENT_WRONG_WHEN_ADD_SHIPPING_COMPANY",
+            ),
           ),
           variant: "error",
         }),
@@ -96,11 +100,14 @@ function ShippingCompanyHeader() {
                     variant: "success",
                   }),
                 );
-              } catch {
+              } catch (submissionError) {
                 dispatch(
                   showMessage({
-                    message: t(
-                      `SOMETHING_WENT_WRONG_WHEN_${nextActive ? "ACTIVATE" : "DEACTIVATE"}_SHIPPING_COMPANY`,
+                    message: getApiErrorMessage(
+                      submissionError,
+                      t(
+                        `SOMETHING_WENT_WRONG_WHEN_${nextActive ? "ACTIVATE" : "DEACTIVATE"}_SHIPPING_COMPANY`,
+                      ),
                     ),
                     variant: "error",
                   }),

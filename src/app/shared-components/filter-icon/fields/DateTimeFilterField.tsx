@@ -26,6 +26,8 @@ function DateTimeFilterField({
         <Picker
           className="flex flex-1"
           value={value}
+          format={disableTime ? "dd/MM/yyyy" : "dd/MM/yyyy HH:mm"}
+          {...(!disableTime ? { ampm: false } : {})}
           onChange={(e) => {
             if (closeOnChange) {
               handleCloseMenu?.();

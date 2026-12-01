@@ -40,6 +40,7 @@ import i18next from "i18next";
 import useJwtAuth from "src/app/auth/services/jwt/useJwtAuth";
 import { isDemoMode, resetDemoData } from "src/app/demo/demoMode";
 import { overviewNumber, overviewPercent } from "./Utils";
+import { APP_TIME_ZONE, appDateLocale } from "src/app/main/utils/dateFormatter";
 import en from "./i18n/en";
 import ar from "./i18n/ar";
 import "./overview.css";
@@ -206,7 +207,9 @@ export function QueryFeedback({ query }: { query: OverviewQuery }) {
       ) : query.fulfilledTimeStamp ? (
         <span className="ov-updated">
           {t("UPDATED")}{" "}
-          {new Intl.DateTimeFormat(i18n.language, {
+          {new Intl.DateTimeFormat(appDateLocale(i18n.language), {
+            timeZone: APP_TIME_ZONE,
+            hourCycle: "h23",
             hour: "2-digit",
             minute: "2-digit",
           }).format(query.fulfilledTimeStamp)}

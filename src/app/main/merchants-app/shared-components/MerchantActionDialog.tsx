@@ -1,11 +1,6 @@
+import { getApiErrorMessage } from "src/app/main/utils/apiErrorMessage";
 import { useState } from "react";
-import {
-  Button,
-  Dialog,
-  MenuItem,
-  TextField,
-  Typography,
-} from "@mui/material";
+import { Button, Dialog, MenuItem, TextField, Typography } from "@mui/material";
 import { Controller, useFormContext } from "react-hook-form";
 import { z } from "zod";
 import { useTranslation } from "react-i18next";
@@ -26,11 +21,7 @@ import {
   useConvertMerchantToEmployeeMutation,
   useCloseMerchantBalanceMutation,
 } from "../MerchantsApi";
-export type MerchantAction =
-  | "block"
-  | "affiliate"
-  | "closeBalance"
-  | "convert";
+export type MerchantAction = "block" | "affiliate" | "closeBalance" | "convert";
 function ActionFields({
   action,
   merchant,
@@ -153,10 +144,7 @@ export default function MerchantActionDialog({
           } as object
         }
         formCancelButtonProps={{ disabled: busy }}
-        handleSubmitForm={async (data: {
-          type?: string;
-          notes?: string;
-        }) => {
+        handleSubmitForm={async (data: { type?: string; notes?: string }) => {
           if (busy || !allowed) throw t("ACTION_UNAVAILABLE");
           setBusy(true);
           try {
@@ -186,8 +174,8 @@ export default function MerchantActionDialog({
             }
             onFinish?.();
             return t("ACTION_SUCCESS");
-          } catch {
-            throw t("ACTION_ERROR");
+          } catch (submissionError) {
+            throw getApiErrorMessage(submissionError, t("ACTION_ERROR"));
           } finally {
             setBusy(false);
           }

@@ -1,4 +1,8 @@
 const locale = {
+  CARRIER_BOOKING_ERROR: "Carrier booking could not be confirmed",
+  CARRIER_BOOKING_ERROR_HINT: "The carrier reported a booking problem. Check the shipment and tracking status before retrying.",
+  NEW_SHIPMENT_LIST_PENDING:
+    "Your booking was submitted. It may take a little longer to appear in this list. Refresh to check; do not create it again.",
   VIEW_DIMENSIONS_SHORT: "Dimensions",
   SHIPMENT_VIEW_SUBTITLE:
     "Tracking, delivery details and costs — all in one place.",

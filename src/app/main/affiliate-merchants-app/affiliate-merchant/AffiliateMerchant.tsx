@@ -91,7 +91,9 @@ export default function AffiliateMerchant() {
             onChange={(_, value) => go(value)}
             variant="scrollable"
             scrollButtons="auto"
-            classes={{ root: "w-full h-64 border-b-1" }}
+            indicatorColor="secondary"
+            textColor="secondary"
+            classes={{ root: "w-full border-b-1" }}
           >
             {tabs.map((value) => (
               <Tab
@@ -120,7 +122,7 @@ export default function AffiliateMerchant() {
             ) : active === "transactions" ? (
               <AffiliateTransactionsTab affiliateId={id} />
             ) : (
-              <>
+              <div className="min-h-512 rounded-16 border-1 overflow-hidden">
                 <AffiliateWithdrawRequestsHeader
                   fixedUserId={id}
                   viewFeature="withdraw-requests"
@@ -129,7 +131,7 @@ export default function AffiliateMerchant() {
                   fixedUserId={id}
                   viewFeature="withdraw-requests"
                 />
-              </>
+              </div>
             )}
           </div>
         </>

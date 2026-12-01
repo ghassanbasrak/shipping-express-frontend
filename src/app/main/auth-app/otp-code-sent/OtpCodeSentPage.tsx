@@ -1,3 +1,4 @@
+import { getApiErrorMessage } from "src/app/main/utils/apiErrorMessage";
 import { useEffect, useState } from "react";
 import { Button, Alert, Box, Typography } from "@mui/material";
 import { Link, useParams, useSearchParams } from "react-router-dom";
@@ -70,8 +71,8 @@ export default function OtpCodeSentPage() {
             setError("");
             try {
               challenge.start(await auth.sendOtpCode(fullPhone));
-            } catch {
-              setError(t("ERROR"));
+            } catch (submissionError) {
+              setError(getApiErrorMessage(submissionError, t("ERROR")));
             } finally {
               setSending(false);
             }

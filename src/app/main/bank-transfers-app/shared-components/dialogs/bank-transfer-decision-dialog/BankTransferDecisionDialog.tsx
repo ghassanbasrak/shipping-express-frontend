@@ -1,3 +1,4 @@
+import { getApiErrorMessage } from "src/app/main/utils/apiErrorMessage";
 import { useMemo, useState } from "react";
 import { Alert } from "@mui/material";
 import { useTranslation } from "react-i18next";
@@ -18,6 +19,7 @@ export default function BankTransferDecisionDialog({
   amount,
   status,
   next,
+  merchantNotes,
   onClose,
 }: {
   id: string;
@@ -26,6 +28,7 @@ export default function BankTransferDecisionDialog({
   amount: number;
   status: string;
   next: "approved" | "rejected";
+  merchantNotes?: string;
   onClose: () => void;
 }) {
   const { t } = useTranslation("bankTransfersApp"),
@@ -60,7 +63,11 @@ export default function BankTransferDecisionDialog({
       formDefaultValues={defaults}
       message={
         <>
-          <BankTransferDecisionForm approval={approval} amount={amount} />
+          <BankTransferDecisionForm
+            approval={approval}
+            amount={amount}
+            merchantNotes={merchantNotes}
+          />
           {error && <Alert severity="error">{error}</Alert>}
         </>
       }
@@ -86,8 +93,11 @@ export default function BankTransferDecisionDialog({
           if ((result.id || result._id) !== id || result.status !== next)
             throw new Error("Decision was not confirmed");
           return t(`CONVERTED_TO_${key}_SUCCESSFULLY`);
-        } catch {
-          const message = t(`SOMETHING_WENT_WRONG_WHEN_CONVERT_TO_${key}`);
+        } catch (submissionError) {
+          const message = getApiErrorMessage(
+            submissionError,
+            t(`SOMETHING_WENT_WRONG_WHEN_CONVERT_TO_${key}`),
+          );
           setError(message);
           throw message;
         }

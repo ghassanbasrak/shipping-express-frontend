@@ -1,11 +1,12 @@
+import { getApiErrorMessage } from "src/app/main/utils/apiErrorMessage";
 import { ReactNode, useEffect, useState } from "react";
 import {
-  FormProvider,
   Controller,
   FieldValues,
   useForm,
   useFormContext,
 } from "react-hook-form";
+import { FormProvider } from "app/shared-components/form-validation/FormProvider";
 import { z, ZodTypeAny } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
@@ -59,7 +60,10 @@ export function AuthForm({
           try {
             await onSubmit(values);
           } catch (failure) {
-            setError(errorMessage?.(failure) || t("ERROR"));
+            setError(
+              errorMessage?.(failure) ||
+                getApiErrorMessage(failure, t("ERROR")),
+            );
           }
         })}
       >
@@ -76,7 +80,21 @@ export function AuthForm({
           fullWidth
           loading={methods.formState.isSubmitting}
           disabled={disabled || methods.formState.isSubmitting}
-          sx={{ minHeight: 52, borderRadius: 2, fontWeight: 700, fontSize: 15, textTransform: "none", boxShadow: "none", bgcolor: "primary.main", color: "primary.contrastText", "&:hover": { bgcolor: "primary.dark", boxShadow: "0 8px 20px rgba(58, 31, 93, .22)" }, "@media (prefers-reduced-motion: reduce)": { transition: "none" } }}
+          sx={{
+            minHeight: 52,
+            borderRadius: 2,
+            fontWeight: 700,
+            fontSize: 15,
+            textTransform: "none",
+            boxShadow: "none",
+            bgcolor: "primary.main",
+            color: "primary.contrastText",
+            "&:hover": {
+              bgcolor: "primary.dark",
+              boxShadow: "0 8px 20px rgba(58, 31, 93, .22)",
+            },
+            "@media (prefers-reduced-motion: reduce)": { transition: "none" },
+          }}
         >
           {submit}
         </LoadingButton>
@@ -124,16 +142,44 @@ export function AuthField({
           error={Boolean(fieldState.error)}
           helperText={fieldState.error?.message}
           inputProps={type === "tel" ? { dir: "ltr" } : {}}
-          InputProps={isPassword ? {
-            endAdornment: <InputAdornment position="end"><IconButton
-              edge="end"
-              type="button"
-              aria-label={t(visible ? "HIDE_PASSWORD" : "SHOW_PASSWORD")}
-              aria-pressed={visible}
-              onClick={() => setVisible((value) => !value)}
-            >{visible ? <VisibilityOffOutlined /> : <VisibilityOutlined />}</IconButton></InputAdornment>,
-          } : undefined}
-          sx={{ minWidth: 0, "& .MuiOutlinedInput-root": { minHeight: 52, borderRadius: 2, bgcolor: "background.paper", "&.Mui-focused": { boxShadow: (theme) => `0 0 0 3px ${theme.palette.primary.main}22` } }, "& .MuiFormHelperText-root": { mx: .5 } }}
+          InputProps={
+            isPassword
+              ? {
+                  endAdornment: (
+                    <InputAdornment position="end">
+                      <IconButton
+                        edge="end"
+                        type="button"
+                        aria-label={t(
+                          visible ? "HIDE_PASSWORD" : "SHOW_PASSWORD",
+                        )}
+                        aria-pressed={visible}
+                        onClick={() => setVisible((value) => !value)}
+                      >
+                        {visible ? (
+                          <VisibilityOffOutlined />
+                        ) : (
+                          <VisibilityOutlined />
+                        )}
+                      </IconButton>
+                    </InputAdornment>
+                  ),
+                }
+              : undefined
+          }
+          sx={{
+            minWidth: 0,
+            "& .MuiOutlinedInput-root": {
+              minHeight: 52,
+              borderRadius: 2,
+              bgcolor: "background.paper",
+              "&.Mui-focused": {
+                boxShadow: (theme) =>
+                  `0 0 0 3px ${theme.palette.primary.main}22`,
+              },
+            },
+            "& .MuiFormHelperText-root": { mx: 0.5 },
+          }}
         >
           {options?.map((option) => (
             <MenuItem key={option.value} value={option.value}>

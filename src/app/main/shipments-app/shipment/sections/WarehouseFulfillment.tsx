@@ -248,7 +248,10 @@ export default function WarehouseFulfillment({
             getOptionLabel={(row) => row.name}
             isOptionEqualToValue={(a, b) => a.id === b.id}
             onChange={(_, value) => {
-              setValue("warehouseId", value?.id || "", { shouldDirty: true });
+              setValue("warehouseId", value?.id || "", {
+                shouldDirty: true,
+                shouldValidate: true,
+              });
               setValue("warehouseItems", []);
               setValue(
                 "warehouse",
@@ -275,134 +278,198 @@ export default function WarehouseFulfillment({
               </Typography>
             </Paper>
           )}
-          <Alert severity="info">
-            {t("SHIPMENT_STOCK_HINT")}{" "}
-            {t("RECEIVERS_COUNT", { count: pending })}
-          </Alert>
-          {fields.map((field, index) => {
-            const item = form.warehouseItems?.[index] || {
-                productId: "",
-                quantity: 1,
-              },
-              current =
-                inventory.find((row) => row.id === item.productId) ||
-                item.product;
-            return (
-              <Paper
-                key={field.formKey}
-                variant="outlined"
-                className="p-16 rounded-12 space-y-12"
-              >
-                <div className="flex items-start gap-12">
-                  <Autocomplete
-                    className="min-w-0 flex-1"
-                    value={current || null}
-                    options={
-                      current && !inventory.some((row) => row.id === current.id)
-                        ? [current, ...inventory]
-                        : inventory
-                    }
-                    disabled={
-                      disabled ||
-                      !active ||
-                      products.isFetching ||
-                      products.isError
-                    }
-                    getOptionLabel={(row) =>
-                      [row.sku, row.name].filter(Boolean).join(" / ")
-                    }
-                    isOptionEqualToValue={(a, b) => a.id === b.id}
-                    getOptionDisabled={(row) =>
-                      !inventory.some(
-                        (product) =>
-                          product.id === row.id && product.quantity > 0,
-                      )
-                    }
-                    onChange={(_, value) =>
-                      setValue(
-                        `warehouseItems.${index}`,
-                        {
-                          productId: value?.id || "",
-                          quantity: item.quantity,
-                          product: value || undefined,
-                        },
-                        { shouldDirty: true, shouldValidate: true },
-                      )
-                    }
-                    renderInput={(params) => (
-                      <TextField
-                        {...params}
-                        name={`warehouseItems.${index}.productId`}
-                        required
-                        label={t("CHOOSE_PRODUCT")}
-                        error={!!errors.warehouseItems?.[index]?.productId}
-                        helperText={
-                          errors.warehouseItems?.[index]?.productId?.message
-                        }
-                      />
-                    )}
-                  />
-                  <IconButton
-                    color="error"
-                    aria-label={t("REMOVE")}
-                    disabled={disabled}
-                    onClick={() => remove(index)}
-                  >
-                    <FuseSvgIcon size={20}>heroicons-outline:trash</FuseSvgIcon>
-                  </IconButton>
-                </div>
-                <ShipmentField
-                  name={`warehouseItems.${index}.quantity`}
-                  label={t("QUANTITY")}
-                  type="number"
-                  required
-                  disabled={disabled}
-                />
-                {current && (
-                  <Typography
-                    className="text-13"
-                    color={
-                      item.quantity * pending >
-                      (inventory.find((row) => row.id === current.id)
-                        ?.quantity || 0)
-                        ? "error"
-                        : "text.secondary"
-                    }
-                  >
-                    {t("AVAILABLE")}:{" "}
-                    {inventory.find((row) => row.id === current.id)?.quantity ||
-                      0}{" "}
-                    |{" "}
-                    {t("STOCK_TOTAL_REQUIRED", {
-                      count: item.quantity * pending,
-                    })}
+          <Paper variant="outlined" className="rounded-16 overflow-hidden">
+            <div className="p-20 border-b-1 flex flex-col sm:flex-row sm:items-center gap-16">
+              <div className="flex items-start gap-12 flex-1 min-w-0">
+                <FuseSvgIcon className="text-primary mt-4" size={28}>
+                  heroicons-outline:cube
+                </FuseSvgIcon>
+                <div>
+                  <Typography component="h3" className="text-18 font-bold">
+                    {t("SHIPMENT_PRODUCTS_TITLE")}
                   </Typography>
-                )}
-              </Paper>
-            );
-          })}
-          {errors.warehouseItems?.message && (
-            <Alert severity="error">{errors.warehouseItems.message}</Alert>
-          )}
-          <div className="flex flex-wrap gap-12">
-            <Button
-              variant="outlined"
-              color="primary"
-              disabled={disabled || !active || !form.warehouseId}
-              onClick={() => append({ productId: "", quantity: 1 })}
-              data-testid="add-warehouse-product"
-            >
-              {t("ADD_PRODUCT")}
-            </Button>
-            <Button
-              variant="outlined"
-              color="primary"
-              disabled={disabled || !form.warehouseId}
-              onClick={() => products.refetch()}
-            >
-              {t("STOCK_REFRESH")}
-            </Button>
-          </div>
+                  <Typography className="text-13 mt-4" color="text.secondary">
+                    {t("SHIPMENT_PRODUCTS_DESCRIPTION")}
+                  </Typography>
+                </div>
+              </div>
+              <Button
+                variant="contained"
+                color="primary"
+                className="rounded-8 shadow-none shrink-0"
+                startIcon={
+                  <FuseSvgIcon size={20}>heroicons-outline:plus</FuseSvgIcon>
+                }
+                disabled={
+                  disabled ||
+                  !active ||
+                  !form.warehouseId ||
+                  products.isFetching ||
+                  products.isError ||
+                  !inventory.some((row) => row.quantity > 0)
+                }
+                onClick={() => append({ productId: "", quantity: 1 })}
+                data-testid="add-warehouse-product"
+              >
+                {t("ADD_PRODUCT")}
+              </Button>
+            </div>
+            <div className="p-20 space-y-16">
+              {!fields.length && (
+                <div
+                  className="rounded-12 border-2 border-dashed p-24 text-center"
+                  data-testid="warehouse-products-empty"
+                >
+                  <Typography className="font-semibold">
+                    {t("NO_SHIPMENT_PRODUCTS")}
+                  </Typography>
+                  <Typography className="text-13 mt-8" color="text.secondary">
+                    {t(
+                      !form.warehouseId
+                        ? "SELECT_WAREHOUSE_FIRST"
+                        : products.isFetching
+                          ? "LOADING"
+                          : !inventory.some((row) => row.quantity > 0)
+                            ? "NO_AVAILABLE_STOCK"
+                            : "ADD_SHIPMENT_PRODUCTS_HINT",
+                    )}
+                  </Typography>
+                </div>
+              )}
+              <Alert severity="info">
+                {t("SHIPMENT_STOCK_HINT")}{" "}
+                {t("RECEIVERS_COUNT", { count: pending })}
+              </Alert>
+              {fields.map((field, index) => {
+                const item = form.warehouseItems?.[index] || {
+                    productId: "",
+                    quantity: 1,
+                  },
+                  current =
+                    inventory.find((row) => row.id === item.productId) ||
+                    item.product;
+                return (
+                  <Paper
+                    key={field.formKey}
+                    variant="outlined"
+                    className="p-16 rounded-12 space-y-12"
+                  >
+                    <Typography
+                      className="text-13 font-semibold"
+                      color="text.secondary"
+                    >
+                      {t("SHIPMENT_PRODUCT_NUMBER", { number: index + 1 })}
+                    </Typography>
+                    <div className="flex items-start gap-12">
+                      <Autocomplete
+                        className="min-w-0 flex-1"
+                        value={current || null}
+                        options={
+                          current &&
+                          !inventory.some((row) => row.id === current.id)
+                            ? [current, ...inventory]
+                            : inventory
+                        }
+                        disabled={
+                          disabled ||
+                          !active ||
+                          products.isFetching ||
+                          products.isError
+                        }
+                        getOptionLabel={(row) =>
+                          [row.sku, row.name].filter(Boolean).join(" / ")
+                        }
+                        isOptionEqualToValue={(a, b) => a.id === b.id}
+                        getOptionDisabled={(row) =>
+                          !inventory.some(
+                            (product) =>
+                              product.id === row.id && product.quantity > 0,
+                          )
+                        }
+                        onChange={(_, value) =>
+                          setValue(
+                            `warehouseItems.${index}`,
+                            {
+                              productId: value?.id || "",
+                              quantity: item.quantity,
+                              product: value || undefined,
+                            },
+                            { shouldDirty: true, shouldValidate: true },
+                          )
+                        }
+                        renderInput={(params) => (
+                          <TextField
+                            {...params}
+                            name={`warehouseItems.${index}.productId`}
+                            required
+                            label={t("CHOOSE_PRODUCT")}
+                            error={!!errors.warehouseItems?.[index]?.productId}
+                            helperText={
+                              errors.warehouseItems?.[index]?.productId?.message
+                            }
+                          />
+                        )}
+                      />
+                      <IconButton
+                        color="error"
+                        aria-label={t("REMOVE")}
+                        disabled={disabled}
+                        onClick={() => remove(index)}
+                      >
+                        <FuseSvgIcon size={20}>
+                          heroicons-outline:trash
+                        </FuseSvgIcon>
+                      </IconButton>
+                    </div>
+                    <ShipmentField
+                      name={`warehouseItems.${index}.quantity`}
+                      label={t("QUANTITY")}
+                      type="number"
+                      required
+                      disabled={disabled}
+                    />
+                    {current && (
+                      <Typography
+                        className="text-13"
+                        color={
+                          item.quantity * pending >
+                          (inventory.find((row) => row.id === current.id)
+                            ?.quantity || 0)
+                            ? "error"
+                            : "text.secondary"
+                        }
+                      >
+                        {t("AVAILABLE")}:{" "}
+                        {inventory.find((row) => row.id === current.id)
+                          ?.quantity || 0}{" "}
+                        |{" "}
+                        {t("STOCK_TOTAL_REQUIRED", {
+                          count: item.quantity * pending,
+                        })}
+                      </Typography>
+                    )}
+                  </Paper>
+                );
+              })}
+              {(errors.warehouseItems?.message ||
+                errors.warehouseItems?.root?.message) && (
+                <Alert severity="error">
+                  {errors.warehouseItems.message ||
+                    errors.warehouseItems.root.message}
+                </Alert>
+              )}
+              <div className="flex flex-wrap gap-12">
+                <Button
+                  variant="outlined"
+                  color="primary"
+                  disabled={disabled || !form.warehouseId}
+                  onClick={() => products.refetch()}
+                >
+                  {t("STOCK_REFRESH")}
+                </Button>
+              </div>
+            </div>
+          </Paper>
         </>
       )}
     </div>

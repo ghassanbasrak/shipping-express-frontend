@@ -1,4 +1,13 @@
 const locale = {
+  OPERATION_BANK_TRANSFER: "Bank transfer",
+  OPERATION_FINANCIAL_GIFT: "Financial gift",
+  OPERATION_ADJUSTMENT: "Balance adjustment",
+  OPERATION_OTHER: "Other",
+  OPERATION_EXTERNAL_TRANSFER: "External transfer",
+  OPERATION_ACCOUNT_CLOSURE: "Account closure",
+  SELECT_VALID_OPERATION:
+    "Select a supported operation for this transaction type.",
+  OPERATION_NOTES_REQUIRED: "Enter notes explaining the Other operation.",
   BASIC_INFO: "Basic Info",
   RETRY: "Retry",
   LOAD_ERROR: "Unable to load transactions. Please retry.",

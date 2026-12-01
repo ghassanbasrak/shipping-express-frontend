@@ -5,6 +5,7 @@ import { useAppSelector } from "app/store/hooks";
 import { selectUser } from "src/app/auth/user/store/userSlice";
 import IShippingCompany from "../../models/IShippingCompany";
 import { shippingCompanySummaryLinks } from "../../Utils";
+import ShippingCompanyShipmentCount from "../../shipping-companies/ShippingCompanyShipmentCount";
 
 function ShippingCompanySummary({
   shippingCompany: company,
@@ -30,7 +31,13 @@ function ShippingCompanySummary({
         >
           <Typography>{t(link.title)}</Typography>
           <div className="flex items-center gap-8">
-            <Typography>{company[link.count] ?? "—"}</Typography>
+            <Typography>
+              {link.count === "shipmentsCount" ? (
+                <ShippingCompanyShipmentCount company={company} />
+              ) : (
+                company[link.count] ?? "—"
+              )}
+            </Typography>
             <Button
               color="primary"
               variant="outlined"

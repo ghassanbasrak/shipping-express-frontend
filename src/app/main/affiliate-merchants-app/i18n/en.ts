@@ -1,4 +1,18 @@
 const locale = {
+  AFFILIATE_SPACE: "Your affiliate workspace",
+  AFFILIATE_OVERVIEW_HINT:
+    "Manage your customers, earnings and withdrawals in one place.",
+  REFERRAL_DESCRIPTION:
+    "Share this link with customers. Signing up through it links their account to you.",
+  CUSTOMERS_DESCRIPTION:
+    "Customers registered through your referral link and their shipping prices.",
+  PROFITS_DESCRIPTION:
+    "Track pending and available earnings and withdrawal activity.",
+  ACCOUNT_CREATED_LABEL: "Member since",
+  VIEW_WITHDRAWALS: "Profit withdrawals",
+  RESET_FILTERS: "Reset filters",
+  CUSTOMER_CONTACT: "Customer details",
+
   VERIFY_ACCOUNT: "Verify account",
   IS_REGISTERED: "Registered",
   IS_BLOCKED: "Blocked",
@@ -218,7 +232,6 @@ const locale = {
   RETRY: "Retry",
   BACK: "Back",
   DIAL_CODE: "Dial code",
-  RESET_FILTERS: "Reset filters",
   INVALID_DATE_RANGE: "Enter a valid date range.",
   LOAD_ERROR: "Could not load records.",
   LOOKUP_ERROR: "Could not load lookup values",

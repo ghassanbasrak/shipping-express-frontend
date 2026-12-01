@@ -25,17 +25,17 @@ export const affiliateTransactionStatus = {
 } as const;
 
 export const depositTransactionTypes = {
-  custom: "custom",
-  bankTransferRajhi: "bankTransferRajhi",
-  bankTransferAhli: "bankTransferAhli",
-  bankTransferStc: "bankTransferStc",
-  box: "box",
+  bankTransfer: "bankTransfer",
+  financialGift: "financialGift",
+  adjustment: "adjustment",
+  other: "other",
 } as const;
 
 export const withdrawTransactionTypes = {
-  custom: "custom",
-  visaFees: "visaFees",
-  transactionError: "transactionError",
+  externalTransfer: "externalTransfer",
+  accountClosure: "accountClosure",
+  adjustment: "adjustment",
+  other: "other",
 } as const;
 
 export const transactionTitleTypes = {
@@ -131,6 +131,10 @@ export const toAffiliateTransactionStatusColor = (value: string) =>
     }) as Record<string, string>
   )[value] || "bg-status-info-bg text-status-info-fg";
 const depositTransactionTypeTitles: Record<string, string> = {
+  bankTransfer: "OPERATION_BANK_TRANSFER",
+  financialGift: "OPERATION_FINANCIAL_GIFT",
+  adjustment: "OPERATION_ADJUSTMENT",
+  other: "OPERATION_OTHER",
   custom: "CUSTOM",
   bankTransferRajhi: "BANK_TRANSFER_RAJHI",
   bankTransferAhli: "BANK_TRANSFER_AHLE",
@@ -153,6 +157,10 @@ export const toDepositTransactionTypeColor = (value: string) =>
     }) as Record<string, string>
   )[value] || "bg-status-info-bg text-status-info-fg";
 const withdrawTransactionTypeTitles: Record<string, string> = {
+  externalTransfer: "OPERATION_EXTERNAL_TRANSFER",
+  accountClosure: "OPERATION_ACCOUNT_CLOSURE",
+  adjustment: "OPERATION_ADJUSTMENT",
+  other: "OPERATION_OTHER",
   custom: "CUSTOM",
   visaFees: "VISA_FEES",
   transactionError: "TRANSACTION_ERROR",
@@ -317,9 +325,10 @@ export const transactionSaveValues = (value: ITransaction, t: TFunction) => {
     applyTax?: boolean;
   };
   if (value.relatedBalance === relatedBalanceTypes.wallet) {
-    payload.operationType = value.operationType || "custom";
+    payload.operationType =
+      value.operationType || depositTransactionTypes.adjustment;
     const prefix =
-      payload.operationType === "custom"
+      payload.operationType === depositTransactionTypes.adjustment
         ? ""
         : t(
             value.type === transactionTypes.deposit
@@ -337,6 +346,25 @@ export const transactionSaveValues = (value: ITransaction, t: TFunction) => {
   } else if (value.notes) payload.notes = value.notes;
   return payload;
 };
+/** Preserve the original adjustment payload; only add retry identity for creation. */
+export function prepareTransactionSubmission(
+  value: ITransaction,
+  t: TFunction,
+  previous?: { fingerprint: string; idempotencyKey: string },
+) {
+  const payload = transactionSaveValues(value, t);
+  const fingerprint = JSON.stringify(payload);
+  const idempotencyKey =
+    previous?.fingerprint === fingerprint
+      ? previous.idempotencyKey
+      : crypto.randomUUID();
+  return {
+    fingerprint,
+    idempotencyKey,
+    payload: { ...payload, idempotencyKey },
+  };
+}
+
 export const transactionDatesValid = (filters: {
   dateFromFilter?: string;
   dateToFilter?: string;

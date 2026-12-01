@@ -2,7 +2,6 @@ import { hasOperationPermission as merchantProfilePermission } from "src/app/aut
 import { Link } from "react-router-dom";
 import { Typography } from "@mui/material";
 import { TFunction } from "i18next";
-import moment from "moment";
 import type { User } from "src/app/auth/user";
 import {
   TableDataTypes,
@@ -167,8 +166,6 @@ export default function merchantDueFields(
       id: "updatedAt",
       label: t("UPDATED_AT"),
       type: TableDataTypes.date,
-      valueFormatter: (row) =>
-        row.updatedAt ? moment(row.updatedAt).format("DD/MM/YYYY HH:mm") : "--",
       withTime: true,
       flex: 0.7,
       minWidth: 70,

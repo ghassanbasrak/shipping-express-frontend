@@ -1,3 +1,4 @@
+import { getApiErrorMessage } from "src/app/main/utils/apiErrorMessage";
 import { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import { Alert, Button } from "@mui/material";
@@ -76,10 +77,13 @@ export default function AlertsTable() {
                     variant: "success",
                   }),
                 );
-              } catch {
+              } catch (submissionError) {
                 dispatch(
                   showMessage({
-                    message: t("SOMETHING_WENT_WRONG_WHEN_REMOVE_ALERT"),
+                    message: getApiErrorMessage(
+                      submissionError,
+                      t("SOMETHING_WENT_WRONG_WHEN_REMOVE_ALERT"),
+                    ),
                     variant: "error",
                   }),
                 );

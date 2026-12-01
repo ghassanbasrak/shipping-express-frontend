@@ -19,6 +19,7 @@ import AdjustFontSize from "../../shared-components/AdjustFontSize";
 import FullScreenToggle from "../../shared-components/FullScreenToggle";
 import LanguageSwitcher from "../../shared-components/LanguageSwitcher";
 import UserMenu from "../../shared-components/UserMenu";
+import { APP_TIME_ZONE, appDateLocale } from "src/app/main/utils/dateFormatter";
 
 const ToggleWrapper = styled("div")(({ theme }) => ({
   "& .MuiIconButton-root": {
@@ -68,7 +69,8 @@ function ToolbarLayout1(props: ToolbarLayout1Props) {
 
   const today = useMemo(() => {
     try {
-      return new Date().toLocaleDateString(i18n.language, {
+      return new Date().toLocaleDateString(appDateLocale(i18n.language), {
+        timeZone: APP_TIME_ZONE,
         weekday: "long",
         day: "numeric",
         month: "long",

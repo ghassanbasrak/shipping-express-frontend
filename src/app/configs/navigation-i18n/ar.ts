@@ -1,4 +1,5 @@
 const locale = {
+  CREATE_SHIPMENT: "إنشاء شحنة",
   GROUP_STORAGE: "التخزين",
   STORAGE: "اشتراك التخزين",
   STORAGE_WAREHOUSES: "المستودعات",

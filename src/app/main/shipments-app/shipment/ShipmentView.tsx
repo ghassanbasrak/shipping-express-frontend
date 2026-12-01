@@ -30,6 +30,7 @@ import ShipmentHeader from "./ShipmentHeader";
 import ShipmentOperations from "../shared-components/ShipmentOperations";
 import ShipmentDocuments from "../shared-components/ShipmentDocuments";
 import ShipmentViewDetails from "./components/ShipmentViewDetails";
+import { localizeErrorText } from "../../utils/apiErrorMessage";
 
 export default function ShipmentView({ shipment }: { shipment: IShipment }) {
   const { t } = useTranslation("shipmentsApp"),
@@ -127,6 +128,12 @@ export default function ShipmentView({ shipment }: { shipment: IShipment }) {
           {(row.reason || row.trackingText) && (
             <Alert severity="info" className="mt-12">
               {row.reason} {row.trackingText}
+            </Alert>
+          )}
+          {user.role !== "user" && row.carrierError && (
+            <Alert severity="error" className="mt-12" data-testid="shipment-carrier-error">
+              <Typography className="font-semibold">{t("CARRIER_BOOKING_ERROR")}</Typography>
+              {localizeErrorText(row.carrierError, t("CARRIER_BOOKING_ERROR_HINT"))}
             </Alert>
           )}
           {error && (
