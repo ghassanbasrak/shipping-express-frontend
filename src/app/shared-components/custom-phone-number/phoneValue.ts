@@ -1,10 +1,12 @@
 import { phoneNumberCountries } from "./Utils";
 
-export const phoneDigits = (value: string) =>
+export const normalizePhoneDigits = (value: string) =>
   String(value || "")
     .replace(/[٠-٩]/g, (digit) => String(digit.charCodeAt(0) - 0x660))
-    .replace(/[۰-۹]/g, (digit) => String(digit.charCodeAt(0) - 0x6f0))
-    .replace(/\D/g, "");
+    .replace(/[۰-۹]/g, (digit) => String(digit.charCodeAt(0) - 0x6f0));
+
+export const phoneDigits = (value: string) =>
+  normalizePhoneDigits(value).replace(/\D/g, "");
 
 /** Country changes must never apply a length mask or discard national digits. */
 export function splitPhoneValue(value = "", fallback = "+966") {
