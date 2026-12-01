@@ -72,7 +72,12 @@ export default function ContactVerificationPage() {
         </div>
         <div className="flex flex-wrap gap-12">
           {complete && (
-            <Button variant="contained" component={Link} to="/home">
+            <Button
+              variant="contained"
+              color="primary"
+              component={Link}
+              to="/home"
+            >
               {t("CONTINUE_TO_ACCOUNT")}
             </Button>
           )}
