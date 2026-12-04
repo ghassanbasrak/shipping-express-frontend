@@ -38,12 +38,13 @@ async function main() {
     middleware: (get) => get().concat(api.middleware),
   });
   const run = (name, args) => store.dispatch(service.endpoints[name].initiate(args, { subscribe: false, forceRefetch: true })).unwrap();
-  mock.onGet("v1/requests").reply(200, { results: [{ id: "request-1", shipmentId: "shipment-1" }], total: 1 });
-  await run("getCancelShipmentRequests", {
+  mock.onGet("v1/requests").reply(200, { results: [{ id: "request-1", shipmentId: "shipment-1", description: "العميل طلب الإلغاء" }], total: 1 });
+  const listed = await run("getCancelShipmentRequests", {
     page: 2, pageSize: 10, searchText: "waybill", statusFilter: "pending",
     userIdFilter: "merchant-1", updatedByIdFilter: "admin-1",
     dateFromFilter: "2026-01-01", dateToFilter: "2026-01-31",
   });
+  assert.equal(listed.results[0].description, "العميل طلب الإلغاء");
   assert.deepEqual(mock.history.get.at(-1).params, {
     page: 2, pageSize: 10, type: "cancelShipment", search: "waybill",
     status: "pending", userId: "merchant-1", updatedById: "admin-1",

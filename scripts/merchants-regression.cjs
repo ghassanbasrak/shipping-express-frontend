@@ -111,6 +111,7 @@ const viewer = {
   self = { id: "merchant", role: "user" };
 const stored = {
   id: "merchant",
+  reference: "ASH-000123",
   role: "user",
   firstName: "Account",
   lastName: "One",
@@ -307,6 +308,7 @@ async function main() {
         }),
         payload = forms.merchantPayload(form, true);
       assert.equal(payload.phone, "+966-555123456");
+      assert.equal(form.reference, stored.reference);
       assert.equal(payload.taxNumber, "123456789012345");
       assert.deepEqual(plain(payload.prices), [
         {
@@ -318,6 +320,7 @@ async function main() {
       ]);
       for (const field of [
         "id",
+        "reference",
         "role",
         "balance",
         "features",
@@ -339,6 +342,7 @@ async function main() {
       assert(!("prices" in payload));
       assert(!("loyaltyType" in payload));
       assert(!("role" in payload));
+      assert(!("reference" in payload));
     },
   );
   await check(

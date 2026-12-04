@@ -1,4 +1,6 @@
 const locale = {
+  MERCHANT_REFERENCE: "Merchant reference",
+  REFERENCE_NOT_ASSIGNED: "Not assigned yet",
   AFFILIATE_SPACE: "Your affiliate workspace",
   AFFILIATE_OVERVIEW_HINT:
     "Manage your customers, earnings and withdrawals in one place.",

@@ -176,6 +176,8 @@ export default function Merchant({ forView = false }: { forView?: boolean }) {
                 : merchantName(merchant || methods.getValues())
             }
             image={merchant?.image || merchant?.avatarUrl}
+            reference={merchant?.reference}
+            showReference={!isNew}
             self={self}
             view={forView}
             canSave={canSave}

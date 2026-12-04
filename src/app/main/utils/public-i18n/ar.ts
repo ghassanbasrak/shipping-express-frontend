@@ -1,4 +1,7 @@
 const locale = {
+  ADMIN: "مدير",
+  EMPLOYEE: "موظف",
+  USER: "مستخدم",
   RECEIPT_FILE: "الإيصال",
   RECEIPT_DOWNLOAD: "تنزيل الإيصال",
   RECEIPT_RETRY: "إعادة المحاولة",

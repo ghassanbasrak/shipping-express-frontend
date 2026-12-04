@@ -19,6 +19,7 @@ import {
   type DemoIdentity,
 } from "src/app/demo/demoMode";
 import { alpha } from "@mui/material";
+import { userAccountSubtitle } from "src/app/auth/user/Utils";
 
 /**
  * The user menu.
@@ -27,6 +28,7 @@ function UserMenu() {
   const user = useAppSelector(selectUser);
   const [userMenu, setUserMenu] = useState<HTMLElement | null>(null);
   const { t } = useTranslation("public");
+  const subtitle = userAccountSubtitle(user, t);
   const userMenuClick = (event: React.MouseEvent<HTMLElement>) => {
     setUserMenu(event.currentTarget);
   };
@@ -57,10 +59,11 @@ function UserMenu() {
               : user?.email}
           </Typography>
           <Typography
-            className="text-11 font-medium capitalize leading-tight"
+            className="text-11 font-medium leading-tight max-w-160 truncate"
             color="text.secondary"
+            title={subtitle}
           >
-            {user?.role}
+            <bdi>{subtitle}</bdi>
           </Typography>
         </div>
 
@@ -126,6 +129,12 @@ function UserMenu() {
               </Typography>
               <Typography className="truncate text-12" color="text.secondary">
                 {user.email}
+              </Typography>
+              <Typography
+                className="text-12 break-all max-w-240"
+                color="text.secondary"
+              >
+                <bdi>{subtitle}</bdi>
               </Typography>
             </div>
           </div>

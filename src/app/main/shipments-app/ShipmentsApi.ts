@@ -174,7 +174,7 @@ const ShipmentsApi = api.enhanceEndpoints({ addTagTypes }).injectEndpoints({
     }),
     requestShipmentCancellation: build.mutation<
       { id: string },
-      { shipmentId: string; userId: string }
+      { shipmentId: string; userId: string; description: string }
     >({
       query: (value) => ({
         url: "v1/requests",
@@ -184,6 +184,7 @@ const ShipmentsApi = api.enhanceEndpoints({ addTagTypes }).injectEndpoints({
           status: "pending",
           shipmentId: value.shipmentId,
           userId: value.userId,
+          description: value.description,
         },
       }),
       invalidatesTags: (_, error, value) =>

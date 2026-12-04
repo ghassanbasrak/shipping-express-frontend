@@ -105,6 +105,14 @@ const locale = {
   EXCLUDES_TAX: "excluding tax",
   TAX: "Tax",
   CHECKOUT_TOTAL: "Total including tax",
+  SUBSCRIPTION_AMOUNT: "Subscription amount",
+  SUBSCRIPTION_VAT: "VAT ({{rate}}%)",
+  PAYMENT_SUMMARY: "Payment summary",
+  PAY_SUBSCRIPTION_TOTAL: "Pay Online · {{total}}",
+  REDIRECTING_PAYMENT: "Redirecting to secure payment…",
+  SUBSCRIPTION_PAYMENT_HINT:
+    "Pay securely online. Your subscription activates after payment is confirmed. Your wallet will not be charged.",
+  FREE_SUBSCRIPTION_HINT: "This plan is free. No payment is required.",
   CONTINUE_PAYMENT: "Continue to payment",
   STORAGE_PAYMENT: "Storage subscription payment",
   PAYMENT_INVALID:

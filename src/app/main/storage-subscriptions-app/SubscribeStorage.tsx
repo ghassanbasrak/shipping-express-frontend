@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import {
   Alert,
+  Box,
   Button,
   Chip,
   Dialog,
@@ -19,6 +20,7 @@ import {
 } from "./Utils";
 import { useTranslation } from "react-i18next";
 import FusePageCarded from "@fuse/core/FusePageCarded";
+import FuseSvgIcon from "@fuse/core/FuseSvgIcon";
 import { useAppSelector } from "app/store/hooks";
 import { selectUser } from "src/app/auth/user/store/userSlice";
 import Currency from "../utils/currencyFormatter";
@@ -37,6 +39,8 @@ import {
   hasActiveStorageSubscription,
   storageError,
   storagePlanPrice,
+  storagePlanTotals,
+  storageTaxRate,
   isStoragePlanConfigured,
 } from "../storage-app/Utils";
 import type IStoragePlan from "../storage-app/models/IStoragePlan";
@@ -71,6 +75,7 @@ function StorageWorkspace() {
     [pending, setPending] = useState<Pending>(),
     [dialog, setDialog] = useState(false),
     [accepted, setAccepted] = useState(false);
+  const [redirecting, setRedirecting] = useState(false);
   const busy = useRef(false),
     mounted = useRef(true);
   useEffect(() => {
@@ -95,6 +100,15 @@ function StorageWorkspace() {
     user.id,
   );
   const available = !subscription.isError && !subscription.isFetching;
+  const totals = pending?.payment ?? (selected && storagePlanTotals(selected));
+  const processing = checking || writing.isLoading || redirecting;
+  const checkoutUrl =
+    pending &&
+    getHostedCheckoutUrl(
+      pending.checkoutUrl,
+      isDemoMode ? window.location.origin : undefined,
+      pending.payment.geideaSessionExpiresAt,
+    );
   const eligiblePlans = (
     Array.isArray(plans.currentData) ? plans.currentData : []
   ).filter(
@@ -178,7 +192,6 @@ function StorageWorkspace() {
         throw new Error(t("PAYMENT_INVALID"));
       // Lock this creation before optional reads/navigation; neither can cause another charge.
       setPending(result);
-      setSelected(undefined);
       if (result.payment.paymentMethodType === paymentMethodType.free) {
         if (
           result.payment.amount !== 0 ||
@@ -201,9 +214,11 @@ function StorageWorkspace() {
           result.payment.geideaSessionExpiresAt,
         );
         if (!url) throw new Error(t("HOSTED_CHECKOUT_UNAVAILABLE"));
+        setRedirecting(true);
         window.location.assign(url);
       }
     } catch (e) {
+      setRedirecting(false);
       const status = (e as { status?: string | number }).status;
       if (posted && (status === "NETWORK_ERROR" || Number(status) >= 500)) {
         setAccepted(true);
@@ -390,92 +405,182 @@ function StorageWorkspace() {
               open={dialog}
               fullWidth
               maxWidth="sm"
+              aria-labelledby="storage-checkout-title"
+              PaperProps={{ className: "rounded-24" }}
               onClose={() => {
-                if (!checking) setDialog(false);
+                if (!processing) setDialog(false);
               }}
             >
-              <DialogTitle>
-                {t(pending ? "STORAGE_PAYMENT" : "CONFIRM_SUBSCRIPTION")}
+              <DialogTitle
+                id="storage-checkout-title"
+                className="px-24 pt-24 pb-16"
+              >
+                <span className="flex items-center gap-12">
+                  <Box
+                    className="flex h-48 w-48 shrink-0 items-center justify-center rounded-16"
+                    sx={{
+                      bgcolor: "primary.light",
+                      color: "primary.contrastText",
+                    }}
+                  >
+                    <FuseSvgIcon size={26}>heroicons-outline:cube</FuseSvgIcon>
+                  </Box>
+                  <span className="text-20 font-bold">
+                    {t("CONFIRM_SUBSCRIPTION")}
+                  </span>
+                </span>
               </DialogTitle>
-              <DialogContent className="space-y-16">
-                {pending ? (
-                  <>
-                    <Typography>
-                      {t("CHECKOUT_TOTAL")}: {Currency(pending.payment.total)}
-                    </Typography>
-                    <Typography color="text.secondary">
-                      {t("TAX")}: {Currency(pending.payment.taxTotal)}
-                    </Typography>
-                    {getHostedCheckoutUrl(
-                      pending.checkoutUrl,
-                      isDemoMode ? window.location.origin : undefined,
-                      pending.payment.geideaSessionExpiresAt,
-                    ) && (
-                      <Button
-                        variant="contained"
-                        color="primary"
-                        onClick={() => {
-                          const url = getHostedCheckoutUrl(
-                            pending.checkoutUrl,
-                            isDemoMode ? window.location.origin : undefined,
-                            pending.payment.geideaSessionExpiresAt,
-                          );
-                          if (url) window.location.assign(url);
-                          else setError(t("HOSTED_CHECKOUT_UNAVAILABLE"));
-                        }}
-                      >
-                        {t("CONTINUE_PAYMENT")}
-                      </Button>
-                    )}
-                    <Button
-                      component={Link}
-                      to={
-                        "/storage/payment-result?paymentId=" +
-                        encodeURIComponent(pending.payment.id)
-                      }
+              <DialogContent className="px-24 pb-8 space-y-20">
+                <div>
+                  <Typography className="text-22 font-bold break-words">
+                    {selected?.name}
+                  </Typography>
+                  <div className="flex flex-wrap gap-8 mt-12">
+                    <Chip
+                      size="small"
                       color="primary"
                       variant="outlined"
+                      label={t(toStorageSubscriptionOperationTitle(operation))}
+                    />
+                    {selected && (
+                      <Chip
+                        size="small"
+                        label={t("DAYS", { count: selected.durationDays })}
+                      />
+                    )}
+                  </div>
+                  {!!selected?.storageTypes?.length && (
+                    <Typography
+                      className="mt-12 text-13 leading-relaxed"
+                      color="text.secondary"
                     >
-                      {t("RETRY_VERIFICATION")}
-                    </Button>
-                  </>
-                ) : (
-                  <>
-                    <Typography className="font-semibold text-18">
-                      {selected?.name}
+                      {t("ALLOWED_STORAGE_TYPES")}:{" "}
+                      {selected.storageTypes
+                        .map((value) => t(toStorageTypeTitle(value)))
+                        .join(" · ")}
                     </Typography>
-                    <Typography>
-                      {t("PRICE")}:{" "}
-                      {selected && Currency(storagePlanPrice(selected))}
+                  )}
+                </div>
+                <Paper
+                  variant="outlined"
+                  className="rounded-20 overflow-hidden"
+                >
+                  <div className="p-20">
+                    <Typography className="font-semibold mb-16">
+                      {t("PAYMENT_SUMMARY")}
                     </Typography>
-                    <Typography color="text.secondary">
-                      {t("NATIVE_SUBSCRIBE_HINT")}
+                    <dl className="m-0 space-y-16">
+                      <div className="flex items-start justify-between gap-16">
+                        <Typography component="dt" color="text.secondary">
+                          {t("SUBSCRIPTION_AMOUNT")}
+                        </Typography>
+                        <Typography
+                          component="dd"
+                          className="m-0 text-end font-semibold tabular-nums"
+                          data-testid="subscription-amount"
+                        >
+                          {selected &&
+                            selected.price > storagePlanPrice(selected) && (
+                              <span className="block text-12 font-normal line-through opacity-60">
+                                {Currency(selected.price)}
+                              </span>
+                            )}
+                          {totals && Currency(totals.amount)}
+                        </Typography>
+                      </div>
+                      <div className="flex items-start justify-between gap-16">
+                        <Typography component="dt" color="text.secondary">
+                          {t("SUBSCRIPTION_VAT", { rate: storageTaxRate })}
+                        </Typography>
+                        <Typography
+                          component="dd"
+                          className="m-0 text-end font-semibold tabular-nums"
+                          data-testid="subscription-tax"
+                        >
+                          {totals && Currency(totals.taxTotal)}
+                        </Typography>
+                      </div>
+                    </dl>
+                  </div>
+                  <Box
+                    className="flex items-center justify-between gap-16 px-20 py-20 border-t"
+                    sx={{ bgcolor: "action.hover", borderColor: "divider" }}
+                  >
+                    <Typography className="font-semibold">
+                      {t("CHECKOUT_TOTAL")}
                     </Typography>
-                  </>
-                )}
+                    <Typography
+                      className="text-20 sm:text-24 font-bold text-end tabular-nums whitespace-nowrap shrink-0"
+                      color="primary"
+                      data-testid="subscription-total"
+                    >
+                      {totals && Currency(totals.total)}
+                    </Typography>
+                  </Box>
+                </Paper>
+                <Typography
+                  className="text-13 leading-relaxed"
+                  color="text.secondary"
+                >
+                  {t(
+                    totals?.total === 0
+                      ? "FREE_SUBSCRIPTION_HINT"
+                      : "SUBSCRIPTION_PAYMENT_HINT",
+                  )}
+                </Typography>
                 {error && <Alert severity="error">{error}</Alert>}
+                {pending && error && (
+                  <Button
+                    component={Link}
+                    to={
+                      "/storage/payment-result?paymentId=" +
+                      encodeURIComponent(pending.payment.id)
+                    }
+                    color="primary"
+                    variant="outlined"
+                  >
+                    {t("RETRY_VERIFICATION")}
+                  </Button>
+                )}
               </DialogContent>
-              <DialogActions>
+              <DialogActions className="px-24 pt-16 pb-24 flex-col-reverse sm:flex-row gap-12">
                 <Button
                   variant="outlined"
                   color="primary"
-                  disabled={checking}
+                  className="w-full sm:w-auto m-0"
+                  disabled={processing}
                   onClick={() => setDialog(false)}
                 >
                   {t(pending ? "CLOSE" : "CANCEL")}
                 </Button>
-                {!pending && (
-                  <LoadingButton
-                    variant="contained"
-                    color="primary"
-                    loading={checking || writing.isLoading}
-                    disabled={!available || accepted}
-                    onClick={confirm}
-                    data-testid="confirm-storage-subscription"
-                  >
-                    {t("CONTINUE_PAYMENT")}
-                  </LoadingButton>
-                )}
+                <LoadingButton
+                  variant="contained"
+                  color="primary"
+                  className="w-full sm:w-auto m-0 min-h-44"
+                  loading={processing}
+                  disabled={pending ? !checkoutUrl : !available || accepted}
+                  onClick={() => {
+                    if (pending) {
+                      if (checkoutUrl) {
+                        setError("");
+                        setRedirecting(true);
+                        window.location.assign(checkoutUrl);
+                      } else setError(t("HOSTED_CHECKOUT_UNAVAILABLE"));
+                    } else void confirm();
+                  }}
+                  data-testid="confirm-storage-subscription"
+                >
+                  {t(
+                    redirecting
+                      ? "REDIRECTING_PAYMENT"
+                      : totals?.total === 0
+                        ? "ACTIVATE_SUBSCRIPTION"
+                        : "PAY_SUBSCRIPTION_TOTAL",
+                    {
+                      total: totals && Currency(totals.total),
+                    },
+                  )}
+                </LoadingButton>
               </DialogActions>
             </Dialog>
           </>

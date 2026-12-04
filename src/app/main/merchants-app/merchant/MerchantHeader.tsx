@@ -12,6 +12,8 @@ import { useTranslation } from "react-i18next";
 export default function MerchantHeader({
   title,
   image,
+  reference,
+  showReference,
   self,
   view,
   canSave,
@@ -20,6 +22,8 @@ export default function MerchantHeader({
 }: {
   title: string;
   image?: string;
+  reference?: string;
+  showReference?: boolean;
   self: boolean;
   view: boolean;
   canSave: boolean;
@@ -64,6 +68,25 @@ export default function MerchantHeader({
           >
             {view ? t(self ? "MY_ACCOUNT" : "MERCHANT_PROFILE") : title}
           </FeatureHeaderHeading>
+          {showReference && (
+            <div className="mt-12 flex flex-wrap items-center gap-x-8 gap-y-4">
+              <Typography
+                component="span"
+                color="text.secondary"
+                className="text-13"
+              >
+                {t("MERCHANT_REFERENCE")}:
+              </Typography>
+              <Typography
+                component="span"
+                dir={reference ? "ltr" : undefined}
+                className="text-13 font-semibold font-mono break-all select-all"
+                data-testid="merchant-reference"
+              >
+                {reference || t("REFERENCE_NOT_ASSIGNED")}
+              </Typography>
+            </div>
+          )}
         </div>
         <FeatureHeaderActions>
           {self && view && (

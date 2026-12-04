@@ -105,6 +105,12 @@ export const toSupplyStatusColor = (status: string) =>
   })[status] || "bg-status-muted-bg text-status-muted-fg";
 export const storagePlanPrice = (plan: IStoragePlan) =>
   plan.discountPrice ?? plan.price;
+export const storageTaxRate = 15;
+export function storagePlanTotals(plan: IStoragePlan) {
+  const amount = storagePlanPrice(plan);
+  const total = Math.round(amount * (1 + storageTaxRate / 100) * 100) / 100;
+  return { amount, taxTotal: Math.round((total - amount) * 100) / 100, total };
+}
 // Backend storage administration is role-based; it defines no storage employee grant.
 export const canManageStorage = (user: User, _operation: Operation = "view") =>
   user?.role === "admin";

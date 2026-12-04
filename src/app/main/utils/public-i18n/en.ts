@@ -1,4 +1,7 @@
 const locale = {
+  ADMIN: "Admin",
+  EMPLOYEE: "Employee",
+  USER: "User",
   RECEIPT_FILE: "Receipt",
   RECEIPT_DOWNLOAD: "Download receipt",
   RECEIPT_RETRY: "Retry",

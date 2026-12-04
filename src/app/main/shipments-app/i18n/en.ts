@@ -1,6 +1,16 @@
 const locale = {
+  CANCELLATION_REASON: "Cancellation reason",
+  CANCELLATION_REASON_REQUIRED:
+    "Enter the reason for cancelling this shipment.",
+  CANCELLATION_REASON_PLACEHOLDER:
+    "For example: the customer no longer needs the order.",
+  CANCELLATION_REASON_HINT:
+    "The administrator will see this reason when reviewing your request.",
+  CANCELLATION_REASON_BULK_HINT:
+    "This reason will be sent to the administrator for every selected shipment.",
   CARRIER_BOOKING_ERROR: "Carrier booking could not be confirmed",
-  CARRIER_BOOKING_ERROR_HINT: "The carrier reported a booking problem. Check the shipment and tracking status before retrying.",
+  CARRIER_BOOKING_ERROR_HINT:
+    "The carrier reported a booking problem. Check the shipment and tracking status before retrying.",
   NEW_SHIPMENT_LIST_PENDING:
     "Your booking was submitted. It may take a little longer to appear in this list. Refresh to check; do not create it again.",
   VIEW_DIMENSIONS_SHORT: "Dimensions",

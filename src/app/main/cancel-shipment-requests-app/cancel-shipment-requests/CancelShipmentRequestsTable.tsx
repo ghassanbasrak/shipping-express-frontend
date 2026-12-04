@@ -52,6 +52,7 @@ export default function CancelShipmentRequestsTable() {
       id: string;
       status: string;
       shipmentId?: string;
+      description?: string;
       next: "approved" | "rejected";
     }>(),
     [ledger, setLedger] = useState<{
@@ -164,6 +165,14 @@ export default function CancelShipmentRequestsTable() {
         ),
     },
     {
+      id: "description",
+      label: t("CANCELLATION_REASON"),
+      type: TableDataTypes.normal,
+      valueGetter: (row) => row.description || t("NO_CANCELLATION_REASON"),
+      flex: 1.3,
+      minWidth: 130,
+    },
+    {
       id: "status",
       label: t("STATUS"),
       type: TableDataTypes.normal,
@@ -215,6 +224,7 @@ export default function CancelShipmentRequestsTable() {
                 id: row.id,
                 status: row.status,
                 shipmentId: row.shipmentId,
+                description: row.description,
                 next: next as "approved" | "rejected",
               });
           },

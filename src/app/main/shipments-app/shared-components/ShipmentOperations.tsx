@@ -36,6 +36,7 @@ import {
   shipmentPath,
 } from "../Utils";
 import ShipmentSettlementBalance from "./ShipmentSettlementBalance";
+import { requiredStringValidation } from "../../utils/validations";
 export type ShipmentOperation =
   | "settle"
   | "delivered"
@@ -66,6 +67,8 @@ export function ShipmentOperationDialog({
   const [busy, setBusy] = useState(false),
     lock = useRef(false),
     [error, setError] = useState(""),
+    [cancelReason, setCancelReason] = useState(""),
+    [reasonError, setReasonError] = useState(""),
     [invoice, setInvoice] = useState(rows[0]?.closeInvoiceNumber || ""),
     [weight, setWeight] = useState(""),
     [fee, setFee] = useState(""),
@@ -122,6 +125,16 @@ export function ShipmentOperationDialog({
   async function save() {
     if (lock.current) return;
     setError("");
+    if (operation === "cancel") {
+      const reason = requiredStringValidation({
+        error: t("CANCELLATION_REASON_REQUIRED"),
+      }).safeParse(cancelReason.trim());
+      if (reason.success === false) {
+        setReasonError(reason.error.issues[0].message);
+        return;
+      }
+      setReasonError("");
+    }
     if (
       operation === "weight" &&
       (!(Number(weight) > 0) ||
@@ -145,7 +158,11 @@ export function ShipmentOperationDialog({
         try {
           if (operation === "settle") await settle(row.shipmentCod.id).unwrap();
           else if (operation === "cancel")
-            await cancel({ shipmentId: row.id, userId: row.userId }).unwrap();
+            await cancel({
+              shipmentId: row.id,
+              userId: row.userId,
+              description: cancelReason.trim(),
+            }).unwrap();
           else if (operation === "invoice")
             await attach({
               id: row.id,
@@ -191,6 +208,33 @@ export function ShipmentOperationDialog({
           <Alert severity="error" className="whitespace-pre-line">
             {error}
           </Alert>
+        )}
+        {operation === "cancel" && (
+          <TextField
+            autoFocus
+            fullWidth
+            required
+            multiline
+            minRows={3}
+            label={t("CANCELLATION_REASON")}
+            placeholder={t("CANCELLATION_REASON_PLACEHOLDER")}
+            value={cancelReason}
+            disabled={busy}
+            error={!!reasonError}
+            helperText={
+              reasonError ||
+              t(
+                eligible.length > 1
+                  ? "CANCELLATION_REASON_BULK_HINT"
+                  : "CANCELLATION_REASON_HINT",
+              )
+            }
+            onChange={(event) => {
+              setCancelReason(event.target.value);
+              setReasonError("");
+            }}
+            inputProps={{ "data-testid": "shipment-cancellation-reason" }}
+          />
         )}
         {operation === "settle" &&
           [

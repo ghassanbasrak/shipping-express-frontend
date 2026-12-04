@@ -1,4 +1,6 @@
 const locale = {
+  CANCELLATION_REASON: "Cancellation reason",
+  NO_CANCELLATION_REASON: "No reason provided",
   SHIPMENTS: "Shipments",
   SEARCH_SHIPMENTS: "Search Shipments",
   ADD_SHIPMENT: "Add Shipment",

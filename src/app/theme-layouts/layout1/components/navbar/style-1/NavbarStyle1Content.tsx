@@ -12,6 +12,7 @@ import { useTranslation } from "react-i18next";
 import Navigation from "app/theme-layouts/shared-components/navigation/Navigation";
 import { useAppSelector } from "app/store/hooks";
 import { selectUser } from "src/app/auth/user/store/userSlice";
+import { userAccountSubtitle } from "src/app/auth/user/Utils";
 
 const Root = styled("div")(({ theme }) => ({
   position: "relative",
@@ -41,6 +42,7 @@ type NavbarStyle1ContentProps = {
 function NavbarStyle1Content(props: NavbarStyle1ContentProps) {
   const { t, i18n } = useTranslation("public");
   const user = useAppSelector(selectUser);
+  const subtitle = userAccountSubtitle(user, t);
 
   const displayName = user?.firstName
     ? `${user.firstName} ${user.lastName ?? ""}`.trim()
@@ -95,10 +97,11 @@ function NavbarStyle1Content(props: NavbarStyle1ContentProps) {
                 {displayName}
               </Typography>
               <Typography
-                className="truncate text-11 capitalize"
+                className="truncate text-11"
                 style={{ color: "var(--purple-100)" }}
+                title={subtitle}
               >
-                {user.role ?? user.email}
+                <bdi>{subtitle}</bdi>
               </Typography>
             </div>
             <Tooltip title={t("SIGN_OUT")}>

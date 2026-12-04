@@ -1,4 +1,6 @@
 const locale = {
+  MERCHANT_REFERENCE: "Merchant reference",
+  REFERENCE_NOT_ASSIGNED: "Not assigned yet",
   ACCOUNT_STATUS: "Account status",
   PROFILE_HEADER_DESCRIPTION: "Your balances, business details and shipping tools.",
   YOUR_BUSINESS_SPACE: "Your Ashamco workspace",

@@ -90,6 +90,14 @@ export default function AffiliateMerchantsTable() {
   );
   const fields: TableFieldProps<IMerchant>[] = [
     {
+      id: "reference",
+      label: t("MERCHANT_REFERENCE"),
+      type: TableDataTypes.normal,
+      valueGetter: (row) => row.reference || "—",
+      flex: 0.7,
+      minWidth: 70,
+    },
+    {
       id: "firstName",
       label: t("FULL_NAME"),
       type: TableDataTypes.normal,

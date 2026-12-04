@@ -1,4 +1,6 @@
 const locale = {
+  MERCHANT_REFERENCE: "الرقم المرجعي للتاجر",
+  REFERENCE_NOT_ASSIGNED: "لم يُعيّن بعد",
   ACCOUNT_STATUS: "حالة الحساب",
   PROFILE_HEADER_DESCRIPTION:
     "أرصدتك وبيانات أعمالك وأدوات الشحن في مكان واحد.",

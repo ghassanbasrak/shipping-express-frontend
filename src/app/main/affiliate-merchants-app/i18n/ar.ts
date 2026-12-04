@@ -1,4 +1,6 @@
 const locale = {
+  MERCHANT_REFERENCE: "الرقم المرجعي للتاجر",
+  REFERENCE_NOT_ASSIGNED: "لم يُعيّن بعد",
   AFFILIATE_SPACE: "مساحتك للتسويق بالعمولة",
   AFFILIATE_OVERVIEW_HINT: "تابع عملاءك وأرباحك وطلبات السحب من مكان واحد.",
   REFERRAL_DESCRIPTION:

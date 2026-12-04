@@ -1,6 +1,13 @@
 const locale = {
+  CANCELLATION_REASON: "سبب إلغاء الشحنة",
+  CANCELLATION_REASON_REQUIRED: "يرجى كتابة سبب إلغاء الشحنة.",
+  CANCELLATION_REASON_PLACEHOLDER: "مثال: لم يعد العميل بحاجة إلى الطلب.",
+  CANCELLATION_REASON_HINT: "سيظهر هذا السبب للمشرف عند مراجعة طلب الإلغاء.",
+  CANCELLATION_REASON_BULK_HINT:
+    "سيُرسل هذا السبب للمشرف لكل شحنة من الشحنات المحددة.",
   CARRIER_BOOKING_ERROR: "تعذّر تأكيد الحجز لدى شركة الشحن",
-  CARRIER_BOOKING_ERROR_HINT: "أبلغت شركة الشحن عن مشكلة في الحجز. تحقق من حالة الشحنة ورقم التتبع قبل إعادة المحاولة.",
+  CARRIER_BOOKING_ERROR_HINT:
+    "أبلغت شركة الشحن عن مشكلة في الحجز. تحقق من حالة الشحنة ورقم التتبع قبل إعادة المحاولة.",
   NEW_SHIPMENT_LIST_PENDING:
     "تم إرسال الحجز وقد يحتاج وقتًا إضافيًا للظهور في القائمة. حدّث للتحقق من النتيجة ولا تُنشئ الحجز مرة أخرى.",
   VIEW_DIMENSIONS_SHORT: "الأبعاد",
