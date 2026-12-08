@@ -14,7 +14,6 @@ export const kycUserTypes = {
   smallStore: "smallStore",
   other: "other",
 } as const;
-export type KycUserType = (typeof kycUserTypes)[keyof typeof kycUserTypes];
 export type KycState = "none" | "pending" | "approved" | "rejected";
 
 export const toKycStatusTitle = (status: string) =>

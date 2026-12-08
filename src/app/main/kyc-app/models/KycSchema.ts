@@ -10,9 +10,11 @@ import { isDemoMode } from "src/app/demo/demoMode";
 import { kycUserTypes, safeHttpUrl } from "../Utils";
 
 // Real uploads are presigned http(s) URLs. The demo MediaInput keeps files as
-// data: URLs (no backend), so only demo builds may accept them on submit.
+// base64 data: URLs (no backend), so only demo builds may accept them on
+// submit, and only the PDF/image types an upload can actually produce.
+const demoUploadUrl = /^data:(?:application\/pdf|image\/(?:png|jpe?g|webp|gif));base64,/i;
 const isAcceptableDocumentUrl = (url: string) =>
-  Boolean(safeHttpUrl(url)) || (isDemoMode && url.startsWith("data:"));
+  Boolean(safeHttpUrl(url)) || (isDemoMode && demoUploadUrl.test(url));
 
 export type KycForm = {
   userType: string;

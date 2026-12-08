@@ -215,14 +215,23 @@ test("a required document with a non-http scheme is rejected by the form", () =>
   assert.deepEqual(failedFields({ userType: "individual", identityUrl: "javascript:alert(1)" }), ["identityUrl"]);
   assert.deepEqual(failedFields({ userType: "individual", identityUrl: "data:text/html,x" }), ["identityUrl"]);
 });
-test("demo builds accept data: uploads, but never other unsafe schemes", () => {
-  const demoSchema = loadSchemaModule(true).kycSchema(t);
-  const demoFailed = (identityUrl) =>
-    demoSchema
+test("document links: production accepts only http(s); demo additionally accepts data: uploads", () => {
+  const failedIn = (isDemo, identityUrl) =>
+    loadSchemaModule(isDemo)
+      .kycSchema(t)
       .safeParse({ ...schemaModule.kycDefaultValues, userType: "individual", identityUrl })
       .error?.issues.map((issue) => issue.path[0]) ?? [];
-  assert.deepEqual(demoFailed("data:application/pdf;base64,AAAA"), []);
-  assert.deepEqual(demoFailed("javascript:alert(1)"), ["identityUrl"]);
+  const accepted = ["https://files.example.test/a.pdf", "http://files.example.test/a.pdf"];
+  const demoOnly = ["data:application/pdf;base64,AAAA", "data:image/png;base64,AAAA"];
+  const never = ["javascript:alert(1)", "vbscript:x", "data:text/html,<script>1</script>x", "ftp://files.example.test/a.pdf", "not a url", "", "   "];
+  for (const isDemo of [false, true]) {
+    for (const url of accepted) assert.deepEqual(failedIn(isDemo, url), [], `${isDemo} ${url}`);
+    for (const url of never) assert.deepEqual(failedIn(isDemo, url), ["identityUrl"], `${isDemo} ${url}`);
+  }
+  for (const url of demoOnly) {
+    assert.deepEqual(failedIn(false, url), ["identityUrl"], `production must reject ${url}`);
+    assert.deepEqual(failedIn(true, url), [], `demo accepts ${url}`);
+  }
 });
 test("an unselected account type reports the localized required message", () => {
   const result = valid({ userType: "" });

@@ -39,12 +39,17 @@ export const overviewMoney = (
   const code = currency?.trim().toUpperCase();
   if (code && /^[A-Z]{3}$/.test(code))
     try {
+      // Intl joins code and amount with a no-break space, which makes one
+      // unbreakable token that cards split mid-code on narrow RTL screens.
+      // An ordinary space lets the line wrap between the code and the amount.
       return new Intl.NumberFormat(language, {
         style: "currency",
         currency: code,
         currencyDisplay: "code",
         maximumFractionDigits: 2,
-      }).format(n);
+      })
+        .format(n)
+        .replace(/ /g, " ");
     } catch {}
   return new Intl.NumberFormat(language, {
     minimumFractionDigits: 2,

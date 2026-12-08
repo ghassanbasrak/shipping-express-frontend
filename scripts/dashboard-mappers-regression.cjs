@@ -180,3 +180,24 @@ test("an empty inventory is ok with zero units", () => {
   assert.equal(summary.state, "ok");
   assert.equal(summary.units, 0);
 });
+
+// Money display (shared overview formatter): currency stays attached but can wrap cleanly.
+const overviewFormat = load("src/app/shared-components/overview/Utils.ts", {
+  "src/app/main/utils/dateFormatter": { APP_TIME_ZONE: "UTC", appDateLocale: (l) => l },
+});
+test("money shows the supplied currency code and amount in English and Arabic", () => {
+  for (const language of ["en", "ar"]) {
+    const text = overviewFormat.overviewMoney(4170, language, "SAR");
+    assert.match(text, /SAR/, language);
+    assert.match(text, /4,170\.00/, language);
+  }
+});
+test("money never joins the code and amount with a no-break space", () => {
+  for (const language of ["en", "ar"])
+    assert.equal(/ /.test(overviewFormat.overviewMoney(4170, language, "SAR")), false, language);
+});
+test("money without a currency is never relabeled, and invalid values stay a dash", () => {
+  assert.equal(/[A-Za-z]{3}/.test(overviewFormat.overviewMoney(1200, "ar")), false);
+  assert.equal(overviewFormat.overviewMoney(undefined, "ar", "SAR"), "—");
+  assert.equal(overviewFormat.overviewMoney("abc", "en", "SAR"), "—");
+});

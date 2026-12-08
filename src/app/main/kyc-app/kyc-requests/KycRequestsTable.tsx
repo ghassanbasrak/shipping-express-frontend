@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
-import { Alert, Button, Dialog } from "@mui/material";
+import { Alert, Button, Dialog, useTheme } from "@mui/material";
 import { Navigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import CustomTable from "app/shared-components/custom-table/CustomTable";
@@ -36,7 +36,8 @@ export default function KycRequestsTable() {
   const { t } = useTranslation("kycApp"),
     dispatch = useAppDispatch(),
     user = useAppSelector(selectUser),
-    { userId = "all" } = useParams();
+    { userId = "all" } = useParams(),
+    direction = useTheme().direction;
   const routeKey = `${userId}/${user.role}`;
   const filters = useSelector(selectKycFilters) as GetKycRequestsApiArg;
   const [ready, setReady] = useState<string>();
@@ -172,6 +173,9 @@ export default function KycRequestsTable() {
       type: TableDataTypes.actions,
       flex: 1.3,
       minWidth: 130,
+      // A pending row has three inline buttons; wrap them instead of clipping
+      // them in the narrow column (direction-safe: gap, not space-x).
+      className: "w-full flex flex-wrap items-center justify-end gap-8 py-8",
       actions: [
         {
           title: t("REFUSE"),
@@ -222,6 +226,15 @@ export default function KycRequestsTable() {
         noDataMessage={t("NO_KYC_REQUESTS")}
         autoRowHeight
         estimatedRowHeight={110}
+        // Keep review actions on screen while the wide table scrolls on phones.
+        // The grid is read once at mount, so the key remounts it on a language switch.
+        key={direction}
+        initialState={{
+          pinnedColumns:
+            direction === "rtl"
+              ? { left: ["actions"] }
+              : { right: ["actions"] },
+        }}
         onChangePagination={({ page, pageSize }) => {
           if (pageSize !== filters.pageSize) dispatch(setKycPageSize(pageSize));
           else dispatch(setKycPage(page));

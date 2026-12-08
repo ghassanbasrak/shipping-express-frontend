@@ -82,7 +82,6 @@ export type SetKycStatusApiArg = {
 export const {
   useGetMyKycQuery,
   useGetKycRequestsQuery,
-  useLazyGetKycRequestsQuery,
   useGetKycUserQuery,
   useCreateKycMutation,
   useSetKycStatusMutation,
