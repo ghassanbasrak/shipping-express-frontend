@@ -9,6 +9,8 @@ import {
   OverviewEmpty,
 } from "app/shared-components/overview/Overview";
 import { overviewCount } from "app/shared-components/overview/Utils";
+import { useGetKycRequestsQuery } from "src/app/main/kyc-app/KycApi";
+import { canViewKycRequests, kycStatus } from "src/app/main/kyc-app/Utils";
 import { useGetDashboardAlertsQuery } from "../../DashboardApi";
 import {
   dashboardScopeLabel,
@@ -52,6 +54,17 @@ export default function AttentionPanel({ period }: { period: string }) {
       { refetchOnMountOrArgChange: true },
     ),
     alerts = query.currentData === undefined ? null : mapDashboardAlerts(query.currentData),
+    // Pending KYC requests come from the requests list (status filter, one row,
+    // total only). They are not period-scoped. Administrator-only, like review.
+    canReviewKyc = canViewKycRequests(user),
+    kycPending = useGetKycRequestsQuery(
+      { page: 0, pageSize: 1, statusFilter: kycStatus.pending },
+      { skip: !canReviewKyc, refetchOnMountOrArgChange: true },
+    ),
+    kycPendingCount =
+      typeof kycPending.currentData?.total === "number"
+        ? kycPending.currentData.total
+        : null,
     // Links point only at existing routes. The shipments and payments lists do
     // not read filter query parameters, so the links open the plain lists.
     // There is no support-ticket or SLA route/endpoint in this frontend or in
@@ -62,6 +75,7 @@ export default function AttentionPanel({ period }: { period: string }) {
       to?: string;
       linkTitle?: string;
       hint?: string;
+      count?: number | null;
     }[] = [
       {
         key: "urgent_support_tickets",
@@ -84,12 +98,21 @@ export default function AttentionPanel({ period }: { period: string }) {
           : undefined,
         linkTitle: "OPEN_PAYMENTS",
       },
-      // Not part of the documented response: shown only when the backend sends it.
-      ...(alerts && alerts.values.merchants_need_approval !== null
+      // The alerts response does not document this key: use it only if sent,
+      // otherwise the pending KYC requests (administrators).
+      ...((alerts && alerts.values.merchants_need_approval !== null) ||
+      canReviewKyc
         ? [
             {
               key: "merchants_need_approval" as const,
               title: "MERCHANTS_AWAITING_APPROVAL",
+              to: canReviewKyc
+                ? `/kyc-requests/all?status=${kycStatus.pending}`
+                : undefined,
+              linkTitle: "OPEN_KYC_REQUESTS",
+              hint: "KYC_PENDING_ALL_PERIODS",
+              count:
+                alerts?.values.merchants_need_approval ?? kycPendingCount,
             },
           ]
         : []),
@@ -108,8 +131,8 @@ export default function AttentionPanel({ period }: { period: string }) {
       {alerts?.state === "unexpected" ? (
         <OverviewEmpty tone="warning">{t("UNEXPECTED_RESPONSE")}</OverviewEmpty>
       ) : (
-        items.map(({ key, title, to, linkTitle, hint }) => {
-          const count = alerts?.values[key] ?? null,
+        items.map(({ key, title, to, linkTitle, hint, count: given }) => {
+          const count = given !== undefined ? given : (alerts?.values[key] ?? null),
             severity = severityOf(key, count),
             color = severityColor[severity];
           return (

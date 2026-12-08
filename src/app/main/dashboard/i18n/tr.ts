@@ -63,6 +63,8 @@ const locale = {
   DELAYED_SHIPMENTS: "Geciken gönderiler",
   PENDING_PAYMENTS: "Bekleyen ödemeler",
   MERCHANTS_AWAITING_APPROVAL: "Onay bekleyen satıcılar",
+  OPEN_KYC_REQUESTS: "KYC taleplerini aç",
+  KYC_PENDING_ALL_PERIODS: "Seçilen döneme bakılmaksızın tüm bekleyen talepleri sayar.",
   ATTENTION_HINT:
     "Sayılar seçilen operasyon dönemi için tüm şirketleri kapsar. Uyarı servisinde şirket filtresi yoktur.",
   RECENT_ACTIVITY: "Son etkinlik",

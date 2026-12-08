@@ -21,6 +21,7 @@ export const kycAppSlice = createSlice({
         payload: {
           ...kycInitialState,
           userIdFilter: options?.userIdFilter || "all",
+          statusFilter: options?.statusFilter || "all",
         },
       }),
     },

@@ -48,7 +48,7 @@ Backend work / verification needed:
 
 ## 4. Consolidated backend dependencies (slides 2 and 3)
 
-Evidence column: "spec" = the OpenAPI embedded in `https://api.v1.dev.e5hh6.ashamcoexpress.com/docs` (fetched 2026-12-08); "code" = frontend source; "live" = a real dev-backend response. **No "live" evidence exists yet: live verification is pending (see section 5).**
+Evidence column: "spec" = the OpenAPI embedded in `https://api.v1.dev.e5hh6.ashamcoexpress.com/docs` (fetched 2026-12-08); "code" = frontend source; "live" = a real dev-backend response. Live results from 2026-12-08 are in section 6 (items L1-L8).
 
 | # | Slide | Dependency | Needed from backend | Evidence |
 |---|---|---|---|---|
@@ -64,11 +64,11 @@ Evidence column: "spec" = the OpenAPI embedded in `https://api.v1.dev.e5hh6.asha
 | B10 | 2 | Audit log completeness | Confirm every edit (including permission changes) writes a log; document `GET /v1/logs` response and the `dateFrom`/`dateTo` params the frontend sends. | spec: `GET /v1/logs` response undocumented |
 | B11 | 2 | Registration approval board | A merchant approval status plus approve/reject endpoints, if the "admin approval board" is wanted beyond KYC. | spec: none exists |
 | B12 | 3 | Dashboard response schemas | 200 schemas for `total-summary`, `active-summary`, `top-performance`, `recent-activity`, `process-flow`, `revenue/summary`. | spec: `total-summary` and `process-flow` list only a generic 200 |
-| B13 | 3 | Counter mismatch | Confirm `total-summary` keys/period semantics so a zero total cannot coexist with non-zero revenue. Could not reproduce without live access. | live: pending |
+| B13 | 3 | Counter mismatch | Confirm `total-summary` keys/period semantics so a zero total cannot coexist with non-zero revenue. Not reproduced live with identical periods (section 6). | live: shipments 6 = revenue counters consistent |
 | B14 | 3 | `process-flow` shape | Confirm single `type` vs the keyed `{local,international,cod}` shape and that stages are mutually exclusive. | spec: only `type` query documented |
 | B15 | 3 | Per-carrier analytics | One aggregated endpoint for delivered/returned/canceled rate per carrier (the report page currently issues one request per carrier, up to 100). | code: `shipment-reports-app` |
 | B16 | 3 | Needs-attention detail | List/link endpoints for delayed shipments (SLA), urgent support tickets, merchants awaiting approval; `companyId` filter. Spec returns three integer counters only. | spec: `/v1/admin/dashboard/alerts` |
-| B17 | 3 | `top-performance` `companyId` | Confirm it is honoured when sent. | spec lists the param; live: pending |
+| B17 | 3 | `top-performance` `companyId` | Honoured when sent (empty list for a carrier with no sales). | live: confirmed |
 | B18 | 3 | WMS reads and summary | Document the GET forms the frontend already uses (`warehouses`, `storage/supply-requests[/admin]` lists; the spec has only `GET /v1/warehouses/{id}` plus POST/PATCH) and add a summary endpoint (pending inbound, stocked units). | spec path list |
 
 ## 5. Product decisions needed (not backend, not frontend-blocking)
@@ -79,14 +79,62 @@ Evidence column: "spec" = the OpenAPI embedded in `https://api.v1.dev.e5hh6.asha
 - **Support-ticket destination.** No support workspace exists; urgent tickets stay a count with no link.
 - **Meaning of "net commission".** Frontend shows the summary's `profits`; confirm with B8.
 
-## 6. Live verification: PENDING
+## 6. Live verification (2026-12-08, dev backend, test accounts)
 
-Not performed. Both supplied dev accounts were rejected by `POST /v1/auth-sessions/login` (`400 E_INVALID_CREDENTIALS`) on 2026-12-08, with no retries. Until it is run, none of the following is live-verified: KYC submit/review/approve/reject, withdrawal gating against real data, isolation from `isAuthorized`, dashboard counters, merchant performance, recent activity, alerts, carrier report, WMS card. The dev portal (`dev.portal.ashamcoexpress.com`) bundle uses the same API host, and the app sends exactly `{ email, password }` to `POST v1/auth-sessions/login`, so the rejection is the same one a browser sign-in would get.
+Run against `https://api.v1.dev.e5hh6.ashamcoexpress.com` with three dedicated test accounts (administrator, merchant, affiliate). Credentials, tokens, ids, contact data and document URLs are deliberately not recorded here. Documents were synthetic placeholders (no real files). No withdrawal or financial transaction was created. **The KYC lifecycle was stopped at the approval step because approval changed the merchant's `isAuthorized` flag (L1).** The frontend was exercised against live data in a second pass (section 8).
 
-**Prerequisite:** one valid administrator test account and one valid merchant test account on dev (confirm the accounts exist and are active; the supplied pairs return `E_INVALID_CREDENTIALS`). Then, read-only first:
-1. Sign in as the administrator and `GET` the endpoints in B12–B18 (`v1/shipments/admin/shipments/total-summary`, `.../process-flow`, `v1/admin/revenue/summary`, `v1/admin/merchants/top-performance`, `v1/admin/dashboard/alerts`, `v1/admin/dashboard/recent-activity`, `v1/warehouses/admin`, `v1/storage/supply-requests/admin`) with the same period, then compare keys and the shipment-versus-revenue counters.
-2. As the merchant: submit one `authorization` request, approve then reject a second one as the administrator (test accounts only), and confirm the withdrawal gate, the carrier `isAuthorized` flag staying untouched, and whether `POST v1/requests` with `type=withdrew` is rejected server-side (B1).
-3. Record the real responses in this document and update `migration-status.json`.
+### Findings that changed the picture
+
+- **L1, confirmed, needs a backend/product decision: approving an `authorization` request sets `user.isAuthorized = true`.** Before: `false` for admin, merchant and affiliate. After submit, reject and resubmit: still `false`. Immediately after the administrator approved: merchant `true`, others `false`. KYC approval therefore also flips the carrier-authorization flag (`isAuthorizationRequired` flow). This contradicts the project rule that the two are independent. The frontend does not read `isAuthorized` for KYC (it uses the approved request), so KYC state stays correct, but carrier authorization is now granted as a side effect.
+- **Security findings (password hash in `GET /v1/users/me`, over-exposed referred-merchant record for affiliates)** are documented separately, outside this repository's commits (a local, git-ignored `docs/backend-security-findings.md` meant for the backend team through a private channel), and were not investigated further.
+- **L4, confirmed bug: `GET /v1/requests?type=authorization&search=` matches nothing** for a request's name, CR number or note (three searches against a known request returned 0). The frontend's KYC review search box therefore cannot find requests live.
+- **L5, confirmed gap: duplicate pending submissions are accepted.** A merchant with a pending `authorization` request can POST another (201, a second pending request). Resubmission after rejection works (201).
+- **L6, documentation gap/unexpected shape: `process-flow` with a single `type` returns a flat stage object** (`{order,processing,delivered,canceled,returned[,refundedToCustomer]}`), without `type` it returns `{local,international,cod}`. The legacy parameter name `types` is silently ignored (returns all); an invalid `type` returns `422 E_INVALID_QUERY_STRING`. The frontend mapper already accepts both shapes and sends `type`.
+- **L7, confirmed inconsistency: `process-flow` ignores `companyId` for the COD block.** With a carrier that has no local shipments, local/international were zero while COD `refundedToCustomer` stayed `1`. `total-summary` and `revenue/summary` honour `companyId` (both 0 for that carrier); `top-performance` with `companyId` returns an empty list.
+- **L8, documentation gap: `POST /v1/users/affiliates/summary` ignores `affiliateId`.** Sending another account's id returned the caller's own numbers (no cross-affiliate leak, but the parameter is meaningless). `GET /v1/affiliate-transactions?userId=` is likewise scoped to the caller. `profits` was `2` with `pendingProfits` `0`; whether `profits` is net commission still needs a backend answer.
+
+### Dashboard counters (administrator, identical periods, no filters)
+
+Same request time (2026-12-08 18:33 UTC), same `period` for every endpoint, no carrier filter:
+
+| period | shipments `total` | `revenue` (SAR) | `activeMerchants` | `process-flow` sum |
+|---|---|---|---|---|
+| day, week | 0 | 0 | 0 | 0 |
+| month, quarter, year | 6 | 200 | 3 | 5 local + 1 COD refunded = 6 |
+
+`top-performance` (month, orders) summed to 6 orders and 200 in sales, equal to the two counters. Under identical periods there is **no counter mismatch**; the audit's mismatch is most likely different periods or filters between cards. Caveats: `change` shows `100` (month) and `-100` (week) with a zero previous/current baseline (percentage over zero), and the sample is only 6 shipments, so this does not prove larger datasets agree. `alerts` returned three zero counters; `recent-activity` honours `time_filter` (today: all zero; last_month: `new_merchants` 2). `warehouses/admin` and `storage/supply-requests/admin` returned raw arrays with data.
+
+### Role-based access
+
+Merchant and affiliate calls to every administrator dashboard/WMS endpoint (`revenue/summary`, `top-performance`, `total-summary`, `alerts`, `warehouses/admin`, `supply-requests/admin`) returned `403 E_FORBIDDEN`. The merchant also got `403` on `GET /v1/users?role=user|admin`. The affiliate got `200` with scoped results (own referral only) on `GET /v1/users`.
+
+### KYC request isolation and review authority
+
+Baseline: the test merchant had zero authorization requests (nothing existed to preserve or reset).
+- A merchant-submitted `authorization` request is stored with owner = the merchant, status `pending`, supported fields only; no IBAN or national-address fields.
+- The merchant sees only its own requests; the affiliate saw 0, also when passing the merchant's `userId`; the administrator sees all, with populated `user` and `updatedBy`.
+- Merchant `PATCH /v1/requests/:id {status:"approved"}` and affiliate `PATCH` both returned `403 E_FORBIDDEN`; the request stayed `pending`.
+- Administrator rejection with `notes` kept the notes, set `updatedBy`, and left `isAuthorized` unchanged; the merchant sees the rejected request.
+- Administrator approval of the resubmission succeeded (200) and set `isAuthorized` (L1). Testing stopped there.
+
+**State left on the dev backend (not reverted, awaiting a decision):** the test merchant has three authorization requests (rejected, approved, and one pending duplicate from the B5 probe) and `isAuthorized = true`.
+
+### Still not live-verified
+
+- **B1 server-side withdrawal enforcement.** Not tested on purpose (it would create a withdrawal request). Only the frontend gate exists.
+- The frontend against live data (alert, gate, review table, dashboards, reports, en/ar desktop/mobile).
+- Re-review of an already-final request, reviewer `notes` on approval, and the carrier-authorization effect of rejecting after approval (cut by the stop).
+- iPhone/WebKit browser tests (see section 7).
+
+### Backend requirements by type (from live evidence)
+
+| Type | Items |
+|---|---|
+| Confirmed bugs | L4 (request `search` matches nothing), L7 (`process-flow` COD ignores `companyId`) |
+| Confirmed behaviour to decide | L1 (KYC approval sets `isAuthorized`), L5 (duplicate pending submissions accepted; B5) |
+| Missing features | B1 (withdrawal enforcement, still unverified), B2, B4, B11, B15, B16, B18 summary endpoint, B20 |
+| Documentation gaps | L6, L8, B6, B7, B12 (now with real shapes above), B14 (resolved by L6), B17 (resolved: honoured), B3 |
+| Product decisions | L1 intent, affiliate customer visibility (section 5), net-commission meaning (L8/B8), B13 (see counter table: not reproduced) |
 
 ## 7. Final frontend verification (2026-12-08, commits 96524c5 and 6c8e1d7)
 
@@ -112,5 +160,45 @@ Independent review of 96524c5: no unrelated hunks, no `user.isAuthorized` use fo
 ### Added backend requirements
 | # | Slide | Dependency | Needed from backend | Evidence |
 |---|---|---|---|---|
-| B19 | both | Dev QA accounts | Two valid, active test accounts (administrator, merchant) on dev, and confirmation of how test accounts are provisioned | live: both supplied pairs returned `400 E_INVALID_CREDENTIALS`; dev portal bundle uses the same API host |
+| B19 | both | Dev QA accounts | Two valid, active test accounts (administrator, merchant) on dev, and confirmation of how test accounts are provisioned | live: the first two supplied pairs returned `400 E_INVALID_CREDENTIALS`; three later test accounts worked (resolved; keep provisioning documented) |
 | B20 | 2 | Current KYC status | A way to read a merchant's latest authorization status without paging (status/latest filter, or a `GET` for the current account) | code: `KycApi.ts` `getMyKyc` (`pageSize: 50`, no ordering) |
+
+## 8. Frontend against the dev backend (2026-12-08, Playwright) and requirement status
+
+**Method.** A production build of this branch (default API host = dev) was served locally and driven with Playwright through the real sign-in for the administrator, merchant and affiliate test accounts. 60 page loads (3 roles x en/ar x desktop 1440 / phone 390) plus interaction runs. Every non-GET request except sign-in and the two read-style POSTs (`v1/users/affiliates/summary`, `v1/users/statistics`) was blocked and logged: **no write reached the backend, no withdrawal or financial transaction was created, and existing KYC records were not changed.** Result: no page errors, no horizontal overflow, no 4xx/5xx from the API on any loaded page. The only console noise was the third-party requests the harness aborts and the MUI X Pro "missing license key" notice/watermark on data grids (needs a license key in the deployment; not changed here).
+
+**What the live run found and fixed in the frontend (this pass).**
+- Needs attention had no "merchants awaiting approval" item (the alerts endpoint does not send it). It now shows the pending authorization requests count from `GET /v1/requests?type=authorization&status=pending` (administrator only, not period-scoped, labelled as such) with a link that opens `/kyc-requests/all?status=pending` already filtered. Live: count 1, link opens one pending row, en/ar.
+- On phones (Arabic) the new row squeezed its title into a word-per-line column; rows now wrap with the title on its own line.
+- In Arabic the signed growth value rendered as `100%+`; the sign is now kept first with left-to-right marks.
+
+**Dashboard counters, same period and filters (verified live).** Total shipments 6, active merchants 3, revenue SAR 200, growth +100% for month/quarter/year; zeros for day and week; top-performance sums to the same 6 orders / 200; recent activity (`time_filter=month`) 6 orders. All nine period values (`day, week, month, quarter, year, today, yesterday, last_week, last_month`) are accepted by every dashboard endpoint, so the UI's legacy aliases are valid. Selecting a carrier sends `companyId` to total, active merchants, revenue, growth, ranking and local/international stages; the COD stage request correctly omits it and the card says "All carriers".
+
+**Requirement status.**
+
+| # | Requirement (slide) | Status | Evidence / blocker |
+|---|---|---|---|
+| 2.1 | Quick OTP activation | Requires a product decision | Contact-verification policy (2026-11-16) kept; no change |
+| 2.2 | KYC dialog: account types, required documents, IBAN certificate and national short address visible but disabled | Fully working, live-verified (UI) | Opened on an unapproved account, en/ar desktop/phone; fields disabled, nothing submitted. Submit/validation covered by local Playwright |
+| 2.3 | IBAN certificate / national short address sent to the server | Blocked by backend | `POST /v1/requests` (`type=authorization`) must accept `ibanCertificateUrl` and `nationalAddress` (names to confirm) and return them on `GET /v1/requests` |
+| 2.4 | Verification alert: none, approved | Fully working, live-verified | Unapproved account sees "Verification required for withdrawals" + Verify; approved merchant sees none |
+| 2.5 | Alert/status for pending and rejected; rejection feedback; resubmission UI | Implemented, not live-verified | Verified only with local Playwright on demo data (pending keeps gate, rejected offers Verify again). Live API stores rejection notes and accepts resubmission (section 6), but the single test merchant is approved and its records must stay unchanged |
+| 2.6 | Admin KYC review list, filters, approve/reject dialogs | Fully working for list/filter/deep link, live-verified; decisions local | List shows pending/approved/rejected rows live. Approve/reject decisions were exercised live at API level (section 6) and with local Playwright; not repeated through the UI to leave records unchanged. Text search is blocked by backend: `GET /v1/requests?type=authorization&search=` matches no field (L4) |
+| 2.7 | Merchant profile KYC integration | Fully working, live-verified | "Verification (KYC): Approved" on the merchant profile as administrator |
+| 2.8 | COD withdrawal gate | Frontend: fully working, live-verified. Server enforcement: blocked by backend | Unapproved account: list button opens Verify, direct `/withdraw-requests/all/new` shows the gate with no form, no POST sent. Approved merchant reaches the form. Backend must reject `POST /v1/requests` with `type=withdrew` or `walletCharge` for a merchant without an approved authorization request (distinguishable error type); not tested, because it would create a withdrawal |
+| 2.9 | KYC approval must not change carrier authorization | Blocked by backend / product decision | Live: approval sets `user.isAuthorized` (L1) |
+| 2.10 | Affiliate dashboard: referral link, merchants count, executed shipments, net commission | Fully working, live-verified (UI) | Info tab shows customers 1, net commission 2.00 SAR, total/delivered shipments 1, referral link. Whether `profits` is net commission still needs backend confirmation (B8) |
+| 2.11 | Affiliate must not see merchants' data | Requires a product decision (UI); API over-exposure is a separate security item | Customers tab lists referred merchants' names and prices and allows price editing (decision recorded in section 5); API payload over-exposure is recorded in the separate security note (see section 6) |
+| 2.12 | Admin permission presets (operations manager, accountant, technical support, warehouse keeper) | Fully working, live-verified (UI); saving not exercised | Presets render in the staff editor live (en/ar). Applying only edits the form. Saving was not run because that would change a staff account. Warehouse keeper stays disabled: blocked by backend, needs a grantable warehouse/storage feature in the staff feature enum |
+| 2.13 | Audit log for every edit | Blocked by backend | `/logs` renders live but is empty (`GET /v1/logs` total 0) after KYC rejections and approvals: `PATCH /v1/requests/:id` (and staff permission changes) must write log entries |
+| 2.14 | Public registration gateway replacing "coming soon", linked to the approval board | Implemented, not live-verified; partly outside this repo | The "coming soon" page is on the separate public site. In this repo sign-up and affiliate sign-up exist (not submitted live: creates accounts) and feed the KYC review. A merchant approval board beyond KYC needs `GET/PATCH` endpoints (B11) |
+| 3.1 | Shipments vs revenue counters | Fully working, live-verified | Consistent under identical period and filters (6 shipments = 6 ranked orders, 200 = 200); cards label scope and period |
+| 3.2 | Needs attention | Fully working where APIs exist, live-verified | Delayed shipments, pending payments from alerts; merchants awaiting approval from the requests list. Urgent support tickets: no ticket endpoint or workspace exists (product decision + backend list endpoint); delayed-shipment link opens the plain shipments list because `GET /v1/shipments` has no delayed/SLA filter (backend) |
+| 3.3 | Merchant performance and recent activity | Fully working, live-verified | Ranking rows and activity values match the API for the same period; activity honours `time_filter` |
+| 3.4 | Date ranges | Fully working, live-verified | Day/week/month/quarter/year plus legacy aliases; day shows zeros; revenue period independent and labelled |
+| 3.5 | Company/carrier filters | Fully working, live-verified | `companyId` reaches every endpoint that honours it; COD stages stay all-carrier and say so. Backend: `process-flow` with `type=cod` must honour `companyId` (L7) |
+| 3.6 | Carrier reports with delivered/returned/canceled rates | Fully working for local/international, live-verified | Per-carrier rows (e.g. 5 total, 2 delivered 40%). COD is deliberately excluded until L7 is fixed so per-carrier COD never repeats the same numbers. Backend nicety: one aggregated per-carrier endpoint (B15) |
+| 3.7 | WMS summary card | Fully working, live-verified | UI 3 pending inbound, 564 units over 9 lines equals the sums computed from the raw `supply-requests/admin` and `products/admin` responses. A server summary endpoint would avoid downloading full lists (B18) |
+| 3.8 | Report headings not tied to data ("Reports & Marketing") | Fully working | Carrier shipment reports page is live and reachable from the menu |
+
+**Not verified anywhere:** iPhone/WebKit browser tests (host lacks `libavif13`); B1 server enforcement (by design); KYC pending/rejected/resubmit states against the live backend (records must stay unchanged).

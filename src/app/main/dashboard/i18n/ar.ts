@@ -61,6 +61,8 @@ const locale = {
   DELAYED_SHIPMENTS: "شحنات متأخرة",
   PENDING_PAYMENTS: "دفعات معلقة",
   MERCHANTS_AWAITING_APPROVAL: "تجار بانتظار الموافقة",
+  OPEN_KYC_REQUESTS: "فتح طلبات التوثيق",
+  KYC_PENDING_ALL_PERIODS: "يشمل جميع الطلبات المعلقة بغض النظر عن الفترة المحددة.",
   ATTENTION_HINT: "تشمل الأعداد جميع شركات الشحن خلال فترة العمليات المحددة. لا يدعم مسار التنبيهات التصفية حسب الشركة.",
   RECENT_ACTIVITY: "النشاط الأخير",
   ORDERS_RECEIVED: "الطلبات المستلمة",

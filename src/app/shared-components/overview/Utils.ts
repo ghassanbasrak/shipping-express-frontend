@@ -19,9 +19,11 @@ export const overviewCount = (value: unknown, language = "en") => {
 };
 export const overviewPercent = (value: unknown, language = "en") => {
   const n = overviewNumber(value);
-  return n === null
-    ? "—"
-    : `${n > 0 ? "+" : ""}${new Intl.NumberFormat(language, { maximumFractionDigits: 1 }).format(n)}%`;
+  if (n === null) return "—";
+  const text = `${n > 0 ? "+" : ""}${new Intl.NumberFormat(language, { maximumFractionDigits: 1 }).format(n)}%`;
+  // In an RTL paragraph the leading sign drifts to the far end ("100%+").
+  // Left-to-right marks keep the signed value in reading order.
+  return language.startsWith("ar") ? `\u200E${text}\u200E` : text;
 };
 export const overviewRate = (value: unknown, language = "en") => {
   const n = overviewNumber(value);

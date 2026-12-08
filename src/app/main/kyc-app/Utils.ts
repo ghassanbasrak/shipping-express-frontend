@@ -8,6 +8,11 @@ export const kycStatus = {
   approved: "approved",
   rejected: "rejected",
 } as const;
+/** Maps a `?status=` deep link to a list filter; anything unknown means "all". */
+export const toKycStatusFilter = (value?: string | null): string =>
+  (Object.values(kycStatus) as string[]).includes(value ?? "")
+    ? (value as string)
+    : "all";
 export const kycUserTypes = {
   individual: "individual",
   company: "company",

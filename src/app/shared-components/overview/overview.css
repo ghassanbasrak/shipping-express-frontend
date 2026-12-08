@@ -769,6 +769,17 @@
   }
 }
 @media (max-width: 600px) {
+  .ov-attention-row {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .ov-attention-label {
+    flex: 1 1 100%;
+  }
+  .ov-attention-actions {
+    width: 100%;
+    justify-content: space-between;
+  }
   .ov-container {
     padding: 20px 16px;
     gap: 18px;

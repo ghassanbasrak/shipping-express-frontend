@@ -196,6 +196,16 @@ test("money never joins the code and amount with a no-break space", () => {
   for (const language of ["en", "ar"])
     assert.equal(/ /.test(overviewFormat.overviewMoney(4170, language, "SAR")), false, language);
 });
+test("signed percentages keep the sign first in Arabic and are unchanged in English", () => {
+  assert.equal(overviewFormat.overviewPercent(100, "en"), "+100%");
+  assert.equal(overviewFormat.overviewPercent(-2, "en"), "-2%");
+  assert.equal(overviewFormat.overviewPercent(0, "en"), "0%");
+  const ar = overviewFormat.overviewPercent(100, "ar");
+  assert.equal(ar.startsWith("\u200E"), true);
+  assert.equal(ar.endsWith("\u200E"), true);
+  assert.equal(ar.includes("+"), true);
+  assert.equal(overviewFormat.overviewPercent(undefined, "ar"), "—");
+});
 test("money without a currency is never relabeled, and invalid values stay a dash", () => {
   assert.equal(/[A-Za-z]{3}/.test(overviewFormat.overviewMoney(1200, "ar")), false);
   assert.equal(overviewFormat.overviewMoney(undefined, "ar", "SAR"), "—");

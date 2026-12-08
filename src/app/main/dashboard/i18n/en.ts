@@ -61,6 +61,8 @@ const locale = {
   DELAYED_SHIPMENTS: "Delayed shipments",
   PENDING_PAYMENTS: "Pending payments",
   MERCHANTS_AWAITING_APPROVAL: "Merchants awaiting approval",
+  OPEN_KYC_REQUESTS: "Open KYC requests",
+  KYC_PENDING_ALL_PERIODS: "Counts every pending request, regardless of the selected period.",
   ATTENTION_HINT: "Counts cover all carriers for the selected operations period. The alerts endpoint has no carrier filter.",
   RECENT_ACTIVITY: "Recent activity",
   ORDERS_RECEIVED: "Orders received",

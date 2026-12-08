@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import { Alert, Button, Dialog, useTheme } from "@mui/material";
-import { Navigate, useParams } from "react-router-dom";
+import { Navigate, useParams, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import CustomTable from "app/shared-components/custom-table/CustomTable";
 import {
@@ -19,6 +19,7 @@ import {
   canViewMerchantProfile,
   kycStatus,
   toKycStatusColor,
+  toKycStatusFilter,
   toKycStatusTitle,
   toKycUserTypeTitle,
 } from "../Utils";
@@ -37,6 +38,9 @@ export default function KycRequestsTable() {
     dispatch = useAppDispatch(),
     user = useAppSelector(selectUser),
     { userId = "all" } = useParams(),
+    [searchParams] = useSearchParams(),
+    // Deep links (Needs Attention) may open the list pre-filtered; unknown values are ignored.
+    initialStatus = toKycStatusFilter(searchParams.get("status")),
     direction = useTheme().direction;
   const routeKey = `${userId}/${user.role}`;
   const filters = useSelector(selectKycFilters) as GetKycRequestsApiArg;
@@ -50,7 +54,9 @@ export default function KycRequestsTable() {
   const [documents, setDocuments] = useState<IKycRequest>();
   const canView = canViewKycRequests(user);
   useEffect(() => {
-    dispatch(newKycInstance({ userIdFilter: userId }));
+    dispatch(
+      newKycInstance({ userIdFilter: userId, statusFilter: initialStatus }),
+    );
     setReady(routeKey);
     setDecision(undefined);
     setDocuments(undefined);

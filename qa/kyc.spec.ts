@@ -208,6 +208,29 @@ test("administrator approves a pending verification and the merchant can then op
   await expect(page.getByTestId("kyc-gate")).toHaveCount(0);
 });
 
+test("administrator sees pending verifications in Needs attention and the link opens only the pending requests", async ({
+  page,
+}) => {
+  const base = {
+    type: "authorization",
+    userId: "demo-merchant",
+    userType: "individual",
+    createdAt: new Date().toISOString(),
+  };
+  await openAs(page, "admin", "/dashboard", {
+    unverified: true,
+    seed: [
+      { ...base, id: "qa-kyc-attn-pending", status: "pending" },
+      { ...base, id: "qa-kyc-attn-approved", status: "approved" },
+    ],
+  });
+  await expect(page.getByTestId("attention-merchants_need_approval")).toHaveText("1");
+  await page.getByTestId("attention-row-merchants_need_approval").getByRole("link").click();
+  await expect(page).toHaveURL(/\/kyc-requests\/all\?status=pending$/);
+  await expect(page.locator('[role="row"][data-id]')).toHaveCount(1);
+  await expect(page.locator('[role="row"][data-id="qa-kyc-attn-pending"]')).toBeVisible();
+});
+
 test("administrator rejection keeps the merchant blocked and offers to verify again", async ({
   page,
 }) => {

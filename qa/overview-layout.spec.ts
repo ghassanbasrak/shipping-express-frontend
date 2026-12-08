@@ -40,3 +40,20 @@ test("revenue amount and currency code never split inside a word on any screen",
   expect(box.x).toBeGreaterThanOrEqual(cardBox.x - 1);
   expect(box.x + box.width).toBeLessThanOrEqual(cardBox.x + cardBox.width + 1);
 });
+
+test("Needs attention rows give the label the full line on phones so words never stack", async ({
+  page,
+}) => {
+  await page.goto("/home", { waitUntil: "domcontentloaded" });
+  const row = page.getByTestId("attention-row-merchants_need_approval");
+  await expect(row).toBeVisible();
+  const viewport = page.viewportSize()!;
+  test.skip(viewport.width > 600, "Stacked layout applies to phone widths only");
+  const label = row.locator(".ov-attention-label");
+  const rowBox = (await row.boundingBox())!;
+  const labelBox = (await label.boundingBox())!;
+  expect(labelBox.width).toBeGreaterThanOrEqual(rowBox.width - 2);
+  // The title is not squeezed into a narrow column (more than ~3 lines tall).
+  const title = label.locator("span > span").first();
+  expect((await title.boundingBox())!.height).toBeLessThan(60);
+});

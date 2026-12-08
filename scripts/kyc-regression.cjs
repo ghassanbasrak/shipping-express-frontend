@@ -106,6 +106,13 @@ test("only administrators can review, and only pending submissions", () => {
   assert.equal(utils.canReviewKyc({ role: "employee" }, "pending"), false);
   assert.equal(utils.canReviewKyc({ role: "user" }, "pending"), false);
 });
+test("a status deep link opens the list filtered, and unknown values mean all", () => {
+  assert.equal(utils.toKycStatusFilter("pending"), "pending");
+  assert.equal(utils.toKycStatusFilter("approved"), "approved");
+  assert.equal(utils.toKycStatusFilter("rejected"), "rejected");
+  for (const value of [undefined, null, "", "all", "PENDING", "bogus", "pending,approved"])
+    assert.equal(utils.toKycStatusFilter(value), "all", String(value));
+});
 test("only merchants are gated by KYC", () => {
   assert.equal(utils.requiresKyc({ role: "user" }), true);
   assert.equal(utils.requiresKyc({ role: "admin" }), false);
