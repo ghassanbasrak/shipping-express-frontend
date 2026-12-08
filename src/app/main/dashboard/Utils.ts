@@ -1,13 +1,13 @@
 import { tokens } from "src/brand/tokens";
 import type { User } from "src/app/auth/user";
 import { hasOperationPermission } from "src/app/auth/permissions";
-import type {
-  GetTopMerchantsResponse,
-  GetDashboardAlertsResponse,
-  DashboardAlerts,
-} from "./DashboardApi";
 export const canViewDashboard = (user: User) =>
   user.role === "admin" && hasOperationPermission("dashboard", "view", user);
+/**
+ * Deprecated rolling aliases still accepted by every dashboard endpoint
+ * (OpenAPI: "Deprecated aliases: today, yesterday, last_week, last_month").
+ * They are kept as a labelled legacy option so "yesterday" stays reachable.
+ */
 export const dashboardPeriods = {
   today: "today",
   yesterday: "yesterday",
@@ -21,6 +21,14 @@ export const revenuePeriods = {
   quarter: "quarter",
   year: "year",
 } as const;
+/**
+ * Operations selector: the spec's calendar periods (to date, Asia/Riyadh)
+ * first, then the legacy aliases. Revenue keeps calendar periods only.
+ */
+export const dashboardOperationPeriodOptions = [
+  ...Object.values(revenuePeriods),
+  ...Object.values(dashboardPeriods),
+] as string[];
 export const dashboardFlowTypes = {
   local: "local",
   international: "international",
@@ -31,14 +39,20 @@ export const dashboardMerchantSort = {
   sales: "sales",
   growth: "growth",
 } as const;
+/**
+ * Values accepted by the `status` query of total-summary (OpenAPI enum).
+ * "all" means the parameter is omitted. `order`/`refundedToCustomer` are
+ * process-flow stage names, not shipment statuses, and are not offered here.
+ */
 export const dashboardShipmentStatuses = {
   all: "all",
-  order: "order",
+  pending: "pending",
+  failed: "failed",
   processing: "processing",
   delivered: "delivered",
-  canceled: "canceled",
   returned: "returned",
-  refundedToCustomer: "refundedToCustomer",
+  canceled: "canceled",
+  cancelRequest: "cancelRequest",
 } as const;
 export const toDashboardPeriodTitle = (value: string) =>
   ({
@@ -71,15 +85,20 @@ export const toDashboardStageTitle = (value: string) =>
     refundedToCustomer: "REFUNDED_TO_CUSTOMER",
     all: "ALL_STATUSES",
   })[value] || value;
+export const toDashboardStatusTitle = (value: string) =>
+  ({
+    all: "ALL_STATUSES",
+    pending: "STATUS_PENDING",
+    failed: "STATUS_FAILED",
+    processing: "PROCESSING",
+    delivered: "DELIVERED",
+    returned: "RETURNED",
+    canceled: "CANCELED",
+    cancelRequest: "STATUS_CANCEL_REQUEST",
+  })[value] || value;
 export const toDashboardSortTitle = (value: string) =>
   ({ orders: "ORDERS_COUNT", sales: "REPORTED_SALES", growth: "GROWTH" })[
     value
   ] || value;
-export const dashboardMerchantRows = (response?: GetTopMerchantsResponse) =>
-  Array.isArray(response) ? response : response?.data || [];
-export const dashboardAlerts = (
-  response?: GetDashboardAlertsResponse,
-): DashboardAlerts =>
-  response && "data" in response
-    ? response.data || {}
-    : ((response || {}) as DashboardAlerts);
+export const dashboardScopeLabel = (...parts: (string | undefined)[]) =>
+  parts.filter(Boolean).join(" · ");

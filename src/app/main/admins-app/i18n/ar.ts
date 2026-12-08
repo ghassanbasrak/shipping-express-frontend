@@ -85,6 +85,22 @@ const locale = {
   EMPLOYEE_MESSAGE:
     "موظف بصلاحيات التشغيل باستثناء المشرفين والكوبونات وخطط الدفع وشركات الشحن والتطبيقات",
   ADMIN_PERMISSIONS: "صلاحيات المدير/الموظف",
+  PERMISSION_PRESETS: "قوالب صلاحيات سريعة",
+  PERMISSION_PRESETS_HINT:
+    "تطبيق القالب يستبدل الصلاحيات أدناه بمجموعة بداية. لا يتم حفظ أي شيء حتى تضغط حفظ، ويمكنك تعديل كل خيار بعد ذلك.",
+  PRESET_OPERATIONS_MANAGER: "مدير العمليات",
+  PRESET_OPERATIONS_MANAGER_DESCRIPTION:
+    "الشحنات (كاملة)، جهات الشحن، طلبات الإلغاء ومستحقات التجار (مراجعة)، التجار والكوبونات (عرض فقط)",
+  PRESET_ACCOUNTANT: "المحاسب",
+  PRESET_ACCOUNTANT_DESCRIPTION:
+    "سجلات المحفظة والدفع عند الاستلام (عرض وإنشاء وتعديل)، المدفوعات (عرض)، طلبات السحب والتحويلات البنكية ومستحقات التجار (مراجعة)، إحصائيات التجار (عرض)، بدون صلاحية حذف",
+  PRESET_TECHNICAL_SUPPORT: "الدعم الفني",
+  PRESET_TECHNICAL_SUPPORT_DESCRIPTION:
+    "الشحنات والتجار وطلبات الإلغاء (عرض فقط)، جهات الشحن (عرض وتعديل)",
+  PRESET_WAREHOUSE_KEEPER: "أمين المستودع",
+  PRESET_WAREHOUSE_KEEPER_DESCRIPTION: "إدارة التخزين والمستودعات",
+  PRESET_WAREHOUSE_KEEPER_UNAVAILABLE:
+    "غير متاح: إدارة المستودعات والتخزين مقتصرة على المدير ولا توجد صلاحية قابلة للمنح.",
   NO_FEATURES: "لا يوجد ميزات",
   ACCESS_OPTIONS: "خيارات الوصول",
   CREATE_ACCESS: "هل لدى العضو صلاحية إنشاء هذه الميزة؟",

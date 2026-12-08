@@ -13,6 +13,7 @@ export type DemoOperationsDb = {
   logs: DemoRow[];
   affiliateTransactions: DemoRow[];
   operationsVersion: number;
+  kycVersion?: number;
 };
 type Db = DemoDbForExtras & DemoOperationsDb;
 type Reply = [number, any];
@@ -486,6 +487,24 @@ export function ensureDemoOperations(
     );
     base.operationsVersion = 1;
   }
+  if (!base.kycVersion) {
+    // Existing demo merchants are already verified so withdrawal flows stay usable;
+    // QA removes these records to exercise the unverified path.
+    base.requests.push(
+      ...["demo-merchant", "demo-affiliate"].map((userId) => ({
+        id: `demo-kyc-${userId}`,
+        type: "authorization",
+        status: "approved",
+        userId,
+        userType: "company",
+        crNumber: "1010000000",
+        taxNumber: "300000000000003",
+        updatedById: "demo-admin",
+        createdAt: new Date(Date.now() - 30 * 86400000).toISOString(),
+      })),
+    );
+    base.kycVersion = 1;
+  }
 }
 
 function eligible(db: Db, userId: string) {
@@ -881,6 +900,59 @@ export async function handleDemoOperations(
     }
     const operationTypes = ["cancelShipment", "withdrew", "walletCharge"];
     const existing = db.requests.find((r) => r.id === id);
+    if (
+      method === "get" &&
+      !id &&
+      (Array.isArray(p.type) ? p.type : [p.type]).includes("authorization")
+    )
+      return [
+        200,
+        paginate(
+          filtered(db.requests.filter(allowed), {
+            ...p,
+            userId: owner(p.userId),
+          }).map((r) => requestView(db, r)),
+          p,
+        ),
+      ];
+    if (method === "post" && !id && data.type === "authorization") {
+      if (staff()) return error("Merchant access required", 403);
+      const userId = getDemoUser().id;
+      if (
+        db.requests.some(
+          (r) =>
+            r.userId === userId &&
+            r.type === "authorization" &&
+            ["pending", "approved"].includes(r.status),
+        )
+      )
+        return error("Verification already submitted", 409);
+      const row: DemoRow = {
+        ...data,
+        id: uid(),
+        userId,
+        status: "pending",
+        createdAt: now(),
+      };
+      db.requests.unshift(row);
+      save();
+      return [201, requestView(db, row)];
+    }
+    if (method === "patch" && existing?.type === "authorization") {
+      if (getDemoUser().role !== "admin")
+        return error("Administrator access required", 403);
+      if (existing.status !== "pending")
+        return error("Request already reviewed", 409);
+      if (!["approved", "rejected"].includes(data.status))
+        return error("Invalid decision");
+      Object.assign(existing, data, {
+        id: existing.id,
+        updatedById: getDemoUser().id,
+        updatedAt: now(),
+      });
+      save();
+      return [200, requestView(db, existing)];
+    }
     if (method === "get") {
       if (id && existing && operationTypes.includes(existing.type))
         return allowed(existing)

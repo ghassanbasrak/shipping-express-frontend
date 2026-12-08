@@ -256,6 +256,7 @@ const locale = {
   COPY: "نسخ",
   PROFITS_BALANCE: "رصيد الأرباح",
   PEDNING_PROFITS: "الأرباح المعلقة",
+  NET_COMMISSION: "صافي العمولة",
   CUSTOMER_TOTAL_SHIPMENTS: "إجمالي الشحنات",
   CUSTOMER_DELIVERED_SHIPMENTS: "الشحنات المستلمة",
   CUSTOMER_PENDING_SHIPMENTS: "الشحنات المعلقة",

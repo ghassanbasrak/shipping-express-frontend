@@ -11,6 +11,7 @@ import NavbarWrapperLayout1 from "./components/NavbarWrapperLayout1";
 import ToolbarLayout1 from "./components/ToolbarLayout1";
 import FuseMessage from "@fuse/core/FuseMessage";
 import RightSideLayout1 from "./components/RightSideLayout1";
+import KycAlert from "src/app/main/kyc-app/shared-components/KycAlert";
 
 const FuseDialog = lazy(() => import("@fuse/core/FuseDialog/FuseDialog"));
 
@@ -73,6 +74,8 @@ function Layout1(props: Layout1Props) {
               className={config.toolbar.style === "fixed" ? "sticky top-0" : ""}
             />
           )}
+
+          {config.toolbar.display && <KycAlert />}
 
           <div className="relative z-10 flex min-h-0 flex-auto flex-col">
             <FuseSuspense>{useRoutes(routes)}</FuseSuspense>

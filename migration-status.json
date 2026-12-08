@@ -2334,5 +2334,107 @@
     ],
     "migrationInventory": "No changes to feature inventory, retirements or permissions.",
     "report": "reports/qa-20261201/uiux-fixes.txt"
+  },
+  "merchantKycAndAuditSlides20261208": {
+    "source": "Ashamco Express Audit - waybills & WMS, Version 1 (slides 2-3)",
+    "branch": "feat/kyc-onboarding-audit",
+    "kyc": {
+      "status": "implemented (frontend), backend enforcement pending",
+      "feature": "src/app/main/kyc-app",
+      "contract": "POST/GET v1/requests type=authorization; PATCH v1/requests/:id status approved|rejected",
+      "approvedMeans": "approved authorization request (user.isAuthorized stays carrier-only)",
+      "gate": "merchant withdrawals only (/withdraw-requests/all/new and entry points); affiliate withdrawals and top-ups unchanged",
+      "adminReview": "/kyc-requests/:userId, administrator-only until a staff grant exists",
+      "disabledUntilBackend": [
+        "IBAN certificate",
+        "national short address"
+      ]
+    },
+    "dashboard": {
+      "status": "implemented, live response shapes unverified",
+      "items": [
+        "calendar periods and scope labels",
+        "alert rows",
+        "merchant activity mappers",
+        "/shipment-reports",
+        "WMS card"
+      ],
+      "navigationItemDisabled": true
+    },
+    "slide2Other": {
+      "adminPresets": "implemented (warehouse keeper disabled)",
+      "auditLogTypes": "implemented",
+      "affiliateNetCommission": "implemented",
+      "affiliateCustomersTab": "unchanged, needs product decision",
+      "publicRegistrationGate": "no coming-soon notice in repo; approval board needs backend",
+      "otpAndContactLinking": "unchanged, conflict with audit open"
+    },
+    "validation": {
+      "date": "2026-12-08",
+      "typecheck": "npm run typecheck: clean",
+      "build": "npm run build: passed (vite build to a temp dir)",
+      "unit": [
+        "npm run test:kyc: 23/23 (includes demo-mode data: upload acceptance test)",
+        "npm run test:admin-presets: 11/11",
+        "npm run test:dashboard-mappers: 20/20",
+        "npm run test:home-dashboard-api: 13/13"
+      ],
+      "browser": "npm run test:kyc:browser (desktop-en, desktop-ar): 18/18 after fixing demo upload URL validation; an earlier run failed 2 (company submission) because safeHttpUrl rejected the demo data: URL",
+      "fullQa": {
+        "command": "npm run test:qa",
+        "result": "320 passed, 166 failed of 486 (19.0m, 1 worker)",
+        "failureBreakdown": {
+          "webkitNotInstalled": "162 failures: all iphone-en/iphone-ar tests; browserType.launch cannot find webkit-2104 (environment, not run)",
+          "ledgerPdfDownload": "4 failures: records.spec.ts 'merchant downloads a readable ledger PDF' in desktop/android en/ar; download event times out"
+        },
+        "developComparison": "The ledger PDF test fails identically on develop b90e5e0 (built in a separate worktree, branch qa/ specs copied in; desktop-en and desktop-ar both time out). qa/ and playwright.qa.config.ts are untracked, so develop has no QA suite of its own. No regression found among the tests that ran; iphone projects are unverified."
+      },
+      "screenshots": "28 captures (admin dashboard, shipment reports, KYC review, permission list, merchant KYC alert, KYC dialog, withdrawal blocked) in en/ar x desktop(1440)/mobile(360): correct dir, no horizontal page overflow, no page errors. Stored in untracked test-results/slides23-screenshots. Demo data only.",
+      "visualNotes": [
+        "Arabic mobile: SAR amount wraps onto two lines in the revenue card (cosmetic, not fixed)",
+        "Carrier report on mobile scrolls horizontally inside its card; a mobile-only scroll hint was added",
+        "KYC review grid action cell is clipped at the left edge in RTL desktop (shared table component, not changed)",
+        "/admins screenshot is the staff list, not the editor, so permission presets were not visually captured"
+      ],
+      "preExistingFailures": [
+        "navigation-regression, overviews-regression, feature-retirement-regression fail on origin/develop b90e5e0 as well",
+        "test:demo fails on retired products/payment-plans fixtures",
+        "records.spec.ts ledger PDF download fails on develop"
+      ],
+      "liveBackend": "PENDING. Dev login rejected both supplied accounts with 400 E_INVALID_CREDENTIALS on 2026-12-08; no retries. KYC lifecycle, withdrawal gating, isAuthorized isolation, dashboard counters, performance, activity, alerts, carrier report and WMS card are NOT live-verified."
+    },
+    "handoff": "docs/backend-kyc-audit-handoff.md (sections 4-6 list backend dependencies B1-B18, product decisions and the pending live verification plan)",
+    "overallStatus": "frontend implemented and locally verified; NOT complete: live dev-backend verification pending, backend and product dependencies open",
+    "requirements": {
+      "implementedAndLiveVerified": [],
+      "implementedNotLiveVerified": [
+        "KYC submit dialog, persistent KycAlert, withdrawal gate (/withdraw-requests/all/new and entry points)",
+        "KYC admin review list, approve and reject, KYC row on merchant profile",
+        "KYC isolation from user.isAuthorized (unit-tested)",
+        "Dashboard calendar-period defaults, scope labels, status enum, tolerant mappers",
+        "WMS card, /shipment-reports carrier rates, companyId on ranking",
+        "Admin permission presets (click to apply), logs type filter, affiliate net commission card"
+      ],
+      "partiallyImplemented": [
+        "KYC documents: IBAN certificate and national short address shown disabled, never submitted",
+        "Admin RBAC: warehouse-keeper preset disabled (no grantable feature)",
+        "Needs-attention: counters only, no list/link for SLA or support tickets"
+      ],
+      "blockedByBackend": [
+        "Server-side withdrawal rejection for unapproved merchants",
+        "IBAN certificate and national address request fields",
+        "KYC staff review grant",
+        "Documented response schemas for dashboard endpoints and requests",
+        "Per-carrier aggregate and WMS summary endpoints",
+        "Audit-log completeness for every edit",
+        "Merchant registration approval board"
+      ],
+      "requiresProductDecision": [
+        "OTP-first quick activation versus current contact-verification policy",
+        "Affiliate Customers tab showing referred-merchant data and price editing",
+        "Public coming-soon registration gate (separate public site)",
+        "Support-ticket destination"
+      ]
+    }
   }
 }

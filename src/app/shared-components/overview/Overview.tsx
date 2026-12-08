@@ -378,8 +378,21 @@ export function QuickAction({
     </Link>
   );
 }
-export function OverviewEmpty({ children }: { children: ReactNode }) {
-  return <div className="ov-empty">{children}</div>;
+export function OverviewEmpty({
+  children,
+  tone,
+}: {
+  children: ReactNode;
+  tone?: "warning";
+}) {
+  return (
+    <div
+      className={`ov-empty${tone ? ` ov-empty-${tone}` : ""}`}
+      role={tone === "warning" ? "alert" : undefined}
+    >
+      {children}
+    </div>
+  );
 }
 
 export function OverviewSelect({

@@ -62,7 +62,7 @@ export function hasPagePermission(pathname: string, user: User | null) {
   if (!first || publicPaths.includes(first) || !user.features?.length)
     return true;
   if (
-    ["countries", "states", "cities", "logs"].includes(first) &&
+    ["countries", "states", "cities", "logs", "kyc-requests", "shipment-reports"].includes(first) &&
     user.role === "admin"
   )
     return true;

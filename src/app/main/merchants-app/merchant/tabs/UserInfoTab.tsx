@@ -22,12 +22,15 @@ import {
 import MerchantActionDialog, {
   MerchantAction,
 } from "../../shared-components/MerchantActionDialog";
+import useKycWithdrawalAction from "../../../kyc-app/hooks/useKycWithdrawalAction";
+import KycMerchantStatus from "../../../kyc-app/shared-components/KycMerchantStatus";
 import "../profile.css";
 function ProfileIcon({ children }: { children: string }) {
   return <FuseSvgIcon size={21}>{children}</FuseSvgIcon>;
 }
 export default function UserInfoTab({ merchant }: { merchant: IMerchant }) {
   useRefreshAccountOnEntry();
+  const kyc = useKycWithdrawalAction();
   const { t, i18n } = useTranslation("merchantsApp"),
     user = useAppSelector(selectUser),
     self = user.role === "user",
@@ -168,18 +171,22 @@ export default function UserInfoTab({ merchant }: { merchant: IMerchant }) {
           </div>
           <p className="mp-description mt-8">{t("COD_DESCRIPTION")}</p>
           {self && (
-            <Button
-              component={Link}
-              to="/withdraw-requests/all/new"
-              variant="outlined"
-              color="primary"
-              className="rounded-8 mt-20"
-              startIcon={
-                <ProfileIcon>heroicons-outline:external-link</ProfileIcon>
-              }
-            >
-              {t("ADD_WITHDRAW_REQUEST")}
-            </Button>
+            <>
+              <Button
+                {...(kyc.allowed
+                  ? { component: Link, to: "/withdraw-requests/all/new" }
+                  : { onClick: kyc.onBlockedClick })}
+                variant="outlined"
+                color="primary"
+                className="rounded-8 mt-20"
+                startIcon={
+                  <ProfileIcon>heroicons-outline:external-link</ProfileIcon>
+                }
+              >
+                {t("ADD_WITHDRAW_REQUEST")}
+              </Button>
+              {kyc.dialog}
+            </>
           )}
         </Paper>
       </div>
@@ -306,6 +313,7 @@ export default function UserInfoTab({ merchant }: { merchant: IMerchant }) {
                     <strong>{t(value ? "YES" : "NO")}</strong>
                   </div>
                 ))}
+                <KycMerchantStatus merchantId={merchant.id} />
               </div>
             )}
           </Paper>

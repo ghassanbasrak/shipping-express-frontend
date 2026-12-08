@@ -32,6 +32,12 @@ const features = {
     "Manage application access and integration settings.",
     "إدارة وصول التطبيقات وإعدادات التكامل.",
   ],
+  "kyc-requests-app": [
+    "shield-check",
+    "ACCOUNTS",
+    "Review merchant verification documents before withdrawals are enabled.",
+    "مراجعة مستندات توثيق التجار قبل تفعيل السحب.",
+  ],
   "bank-transfers-app": [
     "library",
     "PAYMENTS",
@@ -139,6 +145,12 @@ const features = {
     "OPERATIONS",
     "Review operations and financial performance.",
     "مراجعة العمليات والأداء المالي.",
+  ],
+  "shipment-reports-app": [
+    "chart-pie",
+    "REPORTS",
+    "Compare delivered, returned and canceled shipments per carrier.",
+    "مقارنة الشحنات المسلّمة والمرتجعة والملغاة لكل شركة شحن.",
   ],
   "home-app": [
     "home",

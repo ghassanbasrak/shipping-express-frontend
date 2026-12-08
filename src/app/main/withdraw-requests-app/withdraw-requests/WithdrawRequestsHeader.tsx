@@ -17,6 +17,7 @@ import { FilterTypes } from "app/shared-components/filter-icon/Utils";
 import { useAppDispatch, useAppSelector } from "app/store/hooks";
 import { selectUser } from "src/app/auth/user/store/userSlice";
 import { canViewWithdrawRequests } from "../Utils";
+import useKycWithdrawalAction from "../../kyc-app/hooks/useKycWithdrawalAction";
 import { Link } from "react-router-dom";
 import {
   GetWithdrawRequestsApiArg,
@@ -36,6 +37,7 @@ import {
 } from "../store/withdrawRequestsSlice";
 export default function WithdrawRequestsHeader() {
   useRefreshAccountOnEntry();
+  const kyc = useKycWithdrawalAction();
   const { t } = useTranslation("withdrawRequestsApp"),
     dispatch = useAppDispatch(),
     user = useAppSelector(selectUser);
@@ -87,13 +89,15 @@ export default function WithdrawRequestsHeader() {
               <Button
                 className="rounded-[10px] shadow-none whitespace-nowrap min-h-44"
                 color="primary"
-                component={Link}
-                to="/withdraw-requests/all/new"
+                {...(kyc.allowed
+                  ? { component: Link, to: "/withdraw-requests/all/new" }
+                  : { onClick: kyc.onBlockedClick })}
                 variant="contained"
                 data-testid="add-withdraw-request"
               >
                 {t("ADD_WITHDRAW_REQUEST")}
               </Button>
+              {kyc.dialog}
             </>
           )}
         </div>

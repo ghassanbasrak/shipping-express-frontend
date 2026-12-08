@@ -23,6 +23,12 @@ export const overviewPercent = (value: unknown, language = "en") => {
     ? "—"
     : `${n > 0 ? "+" : ""}${new Intl.NumberFormat(language, { maximumFractionDigits: 1 }).format(n)}%`;
 };
+export const overviewRate = (value: unknown, language = "en") => {
+  const n = overviewNumber(value);
+  return n === null
+    ? "—"
+    : `${new Intl.NumberFormat(language, { maximumFractionDigits: 1 }).format(n)}%`;
+};
 export const overviewMoney = (
   value: unknown,
   language = "en",

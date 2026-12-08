@@ -25,8 +25,10 @@ import HomeApi, {
   useGetHomeAccountQuery,
 } from "../HomeApi";
 import RecentShipments from "./widgets/RecentShipments";
+import useKycWithdrawalAction from "../../kyc-app/hooks/useKycWithdrawalAction";
 import CarrierOptions from "./widgets/CarrierOptions";
 export default function MerchantHome() {
+  const kyc = useKycWithdrawalAction();
   const { t, i18n } = useTranslation("homeApp"),
     user = useAppSelector(selectUser),
     dispatch = useAppDispatch(),
@@ -167,9 +169,23 @@ export default function MerchantHome() {
               {overviewMoney(own?.codBalance, i18n.language, currency)}
             </div>
             <p className="ov-wallet-note">{t("COD_BALANCE_HINT")}</p>
-            <OverviewLink to="/withdraw-requests/all/new">
-              {t("REQUEST_WITHDRAWAL")}
-            </OverviewLink>
+            {kyc.allowed ? (
+              <OverviewLink to="/withdraw-requests/all/new">
+                {t("REQUEST_WITHDRAWAL")}
+              </OverviewLink>
+            ) : (
+              <Button
+                color="primary"
+                variant="outlined"
+                size="small"
+                className="ov-text-link"
+                onClick={kyc.onBlockedClick}
+                data-testid="home-request-withdrawal-kyc"
+              >
+                {t("REQUEST_WITHDRAWAL")}
+              </Button>
+            )}
+            {kyc.dialog}
             <OverviewLink to="/transactions/all/cod">
               {t("COD_LEDGER")}
             </OverviewLink>

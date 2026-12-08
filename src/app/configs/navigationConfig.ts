@@ -262,6 +262,16 @@ const navigationConfig: FuseNavItemType[] = [
         auth: authRoles.staff,
       },
       {
+        id: "shipment-reports",
+        title: "Carrier shipment reports",
+        translate: "SHIPMENT_REPORTS",
+        type: "item",
+        icon: "heroicons-outline:chart-pie",
+        url: "/shipment-reports",
+        auth: authRoles.admin,
+        end: true,
+      },
+      {
         id: "coupons",
         title: "Coupons",
         translate: "COUPONS",
@@ -427,6 +437,16 @@ const navigationConfig: FuseNavItemType[] = [
       //   url: "/applications",
       //   auth: authRoles.staff,
       // },
+      {
+        id: "kyc-requests",
+        title: "Merchant Verification",
+        translate: "KYC_REQUESTS",
+        type: "item",
+        icon: "heroicons-outline:shield-check",
+        url: "/kyc-requests/all",
+        auth: authRoles.admin,
+        end: true,
+      },
       {
         id: "logs",
         title: "Logs",

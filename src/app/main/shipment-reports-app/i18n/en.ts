@@ -1,0 +1,41 @@
+const locale = {
+  SHIPMENT_REPORTS: "Carrier shipment reports",
+  REFRESH: "Refresh",
+  PERIOD: "Period",
+  SHIPMENT_TYPE: "Shipment type",
+  TYPE_ALL: "Local + international",
+  PERIOD_NOTE:
+    "Calendar period to date (Asia/Riyadh). One request is sent per active carrier.",
+  CARRIER: "Carrier",
+  TOTAL: "Reported total",
+  DELIVERED: "Delivered",
+  RETURNED: "Returned",
+  CANCELED: "Canceled",
+  STATUS: "Status",
+  LOADING: "Loading…",
+  LOAD_FAILED: "This carrier could not be loaded.",
+  REFRESH_FAILED: "Refresh failed. Last successful data is shown.",
+  UNEXPECTED_RESPONSE:
+    "The server returned an unexpected response for this carrier. No value is shown.",
+  RETRY: "Retry",
+  READY: "Ready",
+  NO_SHIPMENTS: "No shipments",
+  RATE_UNAVAILABLE: "Rate unavailable: there are no reported shipments.",
+  SCROLL_HINT: "Swipe the table sideways to see all columns.",
+  RATE_NOTE:
+    "Rate = count ÷ reported total. The total is the sum of the order, processing, delivered, canceled and returned stage counts for the selected period and type, which assumes those stages do not overlap. COD overlaps local and international and is not added.",
+  NO_CARRIERS: "No active shipping companies were found.",
+  CARRIERS_FAILED: "Shipping companies could not be loaded.",
+  RETRY_CARRIERS: "Retry carriers",
+  CARRIERS_TRUNCATED:
+    "Only the first {{count}} shipping companies are shown.",
+  DAY: "Day to date",
+  WEEK: "Week to date",
+  MONTH: "Month to date",
+  QUARTER: "Quarter to date",
+  YEAR: "Year to date",
+  LOCAL: "Local",
+  INTERNATIONAL: "International",
+  COD: "Cash on delivery",
+};
+export default locale;

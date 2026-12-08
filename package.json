@@ -278,7 +278,10 @@
     "test:cod-operations:browser": "npm run build && node scripts/cod-operations-browser-smoke.cjs",
     "brand:generate": "node scripts/generate-brand-tokens.cjs",
     "test:frontend-qa": "node scripts/frontend-qa-regression.cjs",
-    "test:contact-verification": "node scripts/contact-verification-regression.cjs"
+    "test:contact-verification": "node scripts/contact-verification-regression.cjs",
+    "test:kyc": "node --test scripts/kyc-regression.cjs",
+    "test:admin-presets": "node --test scripts/admin-presets-regression.cjs",
+    "test:dashboard-mappers": "node --test scripts/dashboard-mappers-regression.cjs"
   },
   "engines": {
     "node": ">=18.0.0",

@@ -266,6 +266,7 @@ const locale = {
   COPY: "Copy",
   PROFITS_BALANCE: "Profits Balance",
   PEDNING_PROFITS: "Pending Profits",
+  NET_COMMISSION: "Net commission",
   CUSTOMER_TOTAL_SHIPMENTS: "Total Shipments",
   CUSTOMER_DELIVERED_SHIPMENTS: "Delivered Shipments",
   CUSTOMER_PENDING_SHIPMENTS: "Pending Shipments",

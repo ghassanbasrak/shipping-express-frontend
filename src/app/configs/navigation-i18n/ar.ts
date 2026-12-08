@@ -27,6 +27,7 @@ const locale = {
   PAYMENTS: "الدفعات الإلكترونية",
   WITHDRAW_REQUESTS: "طلبات السحب",
   LOGS: "السجلات",
+  KYC_REQUESTS: "توثيق التجار",
   CANCEL_SHIPMENT_REQUESTS: "طلبات إلغاء الشحنات",
   MERCHANT_DUES: "مستحقات التجار",
 
@@ -38,6 +39,7 @@ const locale = {
   TRANSACTION_REPORTS: "التقارير المالية",
 
   MERCHANT_STATISTICS: "ملخص حسابات التاجر",
+  SHIPMENT_REPORTS: "تقارير الشحنات حسب الشركة",
 
   AFFILIATE_WITHDRAW_REQUESTS: "طلبات سحب المسوقين",
   BANK_TRANSFERS: "التحويلات البنكية",
