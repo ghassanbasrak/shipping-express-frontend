@@ -2374,12 +2374,12 @@
       "typecheck": "npm run typecheck: clean",
       "build": "npm run build: passed (vite build to a temp dir)",
       "unit": [
-        "npm run test:kyc: 23/23 (includes demo-mode data: upload acceptance test)",
+        "npm run test:kyc: 23/23 (full production/demo document-URL matrix)",
         "npm run test:admin-presets: 11/11",
-        "npm run test:dashboard-mappers: 20/20",
+        "npm run test:dashboard-mappers: 23/23 (includes en/ar money formatting)",
         "npm run test:home-dashboard-api: 13/13"
       ],
-      "browser": "npm run test:kyc:browser (desktop-en, desktop-ar): 18/18 after fixing demo upload URL validation; an earlier run failed 2 (company submission) because safeHttpUrl rejected the demo data: URL",
+      "browser": "Clean checkout of 6c8e1d7 (fresh worktree): demo build + committed qa/ specs (kyc.spec.ts, overview-layout.spec.ts) 44/44 on desktop-en, desktop-ar, android-en, android-ar. iPhone/WebKit projects NOT run: WebKit 2104 is installed but the host lacks libavif13 (sudo apt-get install libavif13).",
       "fullQa": {
         "command": "npm run test:qa",
         "result": "320 passed, 166 failed of 486 (19.0m, 1 worker)",
@@ -2389,21 +2389,24 @@
         },
         "developComparison": "The ledger PDF test fails identically on develop b90e5e0 (built in a separate worktree, branch qa/ specs copied in; desktop-en and desktop-ar both time out). qa/ and playwright.qa.config.ts are untracked, so develop has no QA suite of its own. No regression found among the tests that ran; iphone projects are unverified."
       },
-      "screenshots": "28 captures (admin dashboard, shipment reports, KYC review, permission list, merchant KYC alert, KYC dialog, withdrawal blocked) in en/ar x desktop(1440)/mobile(360): correct dir, no horizontal page overflow, no page errors. Stored in untracked test-results/slides23-screenshots. Demo data only.",
+      "screenshots": "28 captures of the KYC/dashboard screens plus 8 of the permission presets editor (/admins/demo-employee, before and after applying a preset), en/ar x desktop(1440)/phone(360): correct direction, no horizontal page overflow, no page errors. Untracked test-results/slides23-screenshots. Demo data only.",
       "visualNotes": [
-        "Arabic mobile: SAR amount wraps onto two lines in the revenue card (cosmetic, not fixed)",
-        "Carrier report on mobile scrolls horizontally inside its card; a mobile-only scroll hint was added",
-        "KYC review grid action cell is clipped at the left edge in RTL desktop (shared table component, not changed)",
-        "/admins screenshot is the staff list, not the editor, so permission presets were not visually captured"
+        "Fixed: Arabic phone revenue card no longer splits the SAR code (ordinary space instead of no-break space); test failed before, passes after",
+        "Fixed: KYC review actions wrap, and the actions column is pinned (right in LTR, left in RTL, shown at the start edge in Arabic); on a pending row View documents is in the More menu",
+        "Carrier report on phones scrolls horizontally inside its card; a mobile-only scroll hint was added",
+        "Permission presets: three enabled templates and a disabled Warehouse keeper with its reason, readable in all four layouts"
       ],
       "preExistingFailures": [
         "navigation-regression, overviews-regression, feature-retirement-regression fail on origin/develop b90e5e0 as well",
         "test:demo fails on retired products/payment-plans fixtures",
         "records.spec.ts ledger PDF download fails on develop"
       ],
-      "liveBackend": "PENDING. Dev login rejected both supplied accounts with 400 E_INVALID_CREDENTIALS on 2026-12-08; no retries. KYC lifecycle, withdrawal gating, isAuthorized isolation, dashboard counters, performance, activity, alerts, carrier report and WMS card are NOT live-verified."
+      "liveBackend": "PENDING. Dev login rejected both supplied accounts with 400 E_INVALID_CREDENTIALS on 2026-12-08; no retries. KYC lifecycle, withdrawal gating, isAuthorized isolation, dashboard counters, performance, activity, alerts, carrier report and WMS card are NOT live-verified.",
+      "cleanCheckout": "6c8e1d7 reproduced in a fresh git worktree: typecheck, 4 unit scripts, demo build and 44 browser tests all pass. qa-live/ and the other 6 local qa specs are untracked and not part of the commit.",
+      "productionBundleCheck": "Demo-only upload allowlist (data: base64 pdf/image) present in the demo bundle, absent from npm run build output; production accepts only http(s) document URLs.",
+      "independentReview": "dev-toolkit code-reviewer on 96524c5: no unrelated hunks, no isAuthorized use for KYC, no withdrawal-gate bypass; 5 low findings handled (evidence reproducibility, demo data: check, N+1/WMS list scale documented, dead exports removed). Architecture-guidance review not run."
     },
-    "handoff": "docs/backend-kyc-audit-handoff.md (sections 4-6 list backend dependencies B1-B18, product decisions and the pending live verification plan)",
+    "handoff": "docs/backend-kyc-audit-handoff.md (sections 4-7: backend dependencies B1-B20, product decisions, live verification procedure, final results)",
     "overallStatus": "frontend implemented and locally verified; NOT complete: live dev-backend verification pending, backend and product dependencies open",
     "requirements": {
       "implementedAndLiveVerified": [],
@@ -2435,6 +2438,17 @@
         "Public coming-soon registration gate (separate public site)",
         "Support-ticket destination"
       ]
-    }
+    },
+    "commits": [
+      "96524c5 feat(kyc,dashboard): merchant KYC and admin audit follow-ups (slides 2-3)",
+      "6c8e1d7 fix(kyc,overview): mobile/RTL layout fixes, stricter demo upload rule, browser tests"
+    ],
+    "knownLimitations": [
+      "iPhone/WebKit QA projects unverified until libavif13 is installed on the host",
+      "useKycStatus keeps the gate open if a refetch fails after a cached approval (UI only; server enforcement B1 is the control)",
+      "Merchant KYC status read is the first 50 authorization requests with no status filter (backend ask B20)",
+      "/shipment-reports issues one process-flow request per carrier (up to 100) and the WMS card downloads full lists (backend asks B15, B18)"
+    ],
+    "liveBackend": "PENDING. Dev login rejected both supplied accounts with 400 E_INVALID_CREDENTIALS on 2026-12-08 (same API host as dev.portal.ashamcoexpress.com; app sends exactly {email, password}); no retries. KYC lifecycle, withdrawal gating, isAuthorized isolation, dashboard counters, performance, activity, alerts, carrier report and WMS card are NOT live-verified. See B19 in the handoff doc."
   }
 }

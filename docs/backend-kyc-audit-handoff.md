@@ -81,4 +81,36 @@ Evidence column: "spec" = the OpenAPI embedded in `https://api.v1.dev.e5hh6.asha
 
 ## 6. Live verification: PENDING
 
-Not performed. Both supplied dev accounts were rejected by `POST /v1/auth-sessions/login` (`400 E_INVALID_CREDENTIALS`) on 2026-12-08, with no retries. Until it is run, none of the following is live-verified: KYC submit/review/approve/reject, withdrawal gating against real data, isolation from `isAuthorized`, dashboard counters, merchant performance, recent activity, alerts, carrier report, WMS card. Run `npm run test:e2e:dev` style live checks with `E2E_ADMIN_EMAIL`/`E2E_ADMIN_PASSWORD` and `E2E_EMAIL`/`E2E_PASSWORD` exported, plus read-only calls to the endpoints in B12–B18, and record real responses here.
+Not performed. Both supplied dev accounts were rejected by `POST /v1/auth-sessions/login` (`400 E_INVALID_CREDENTIALS`) on 2026-12-08, with no retries. Until it is run, none of the following is live-verified: KYC submit/review/approve/reject, withdrawal gating against real data, isolation from `isAuthorized`, dashboard counters, merchant performance, recent activity, alerts, carrier report, WMS card. The dev portal (`dev.portal.ashamcoexpress.com`) bundle uses the same API host, and the app sends exactly `{ email, password }` to `POST v1/auth-sessions/login`, so the rejection is the same one a browser sign-in would get.
+
+**Prerequisite:** one valid administrator test account and one valid merchant test account on dev (confirm the accounts exist and are active; the supplied pairs return `E_INVALID_CREDENTIALS`). Then, read-only first:
+1. Sign in as the administrator and `GET` the endpoints in B12–B18 (`v1/shipments/admin/shipments/total-summary`, `.../process-flow`, `v1/admin/revenue/summary`, `v1/admin/merchants/top-performance`, `v1/admin/dashboard/alerts`, `v1/admin/dashboard/recent-activity`, `v1/warehouses/admin`, `v1/storage/supply-requests/admin`) with the same period, then compare keys and the shipment-versus-revenue counters.
+2. As the merchant: submit one `authorization` request, approve then reject a second one as the administrator (test accounts only), and confirm the withdrawal gate, the carrier `isAuthorized` flag staying untouched, and whether `POST v1/requests` with `type=withdrew` is rejected server-side (B1).
+3. Record the real responses in this document and update `migration-status.json`.
+
+## 7. Final frontend verification (2026-12-08, commits 96524c5 and 6c8e1d7)
+
+Reproduced from a clean checkout of 6c8e1d7 (fresh worktree, repo `node_modules`): `npm run typecheck` clean; `test:kyc` 23, `test:admin-presets` 11, `test:dashboard-mappers` 23, `test:home-dashboard-api` 13, all passing; demo build; Playwright `qa/` (2 committed specs) 44/44 on desktop-en, desktop-ar, android-en, android-ar.
+
+Full QA with the 8-spec local suite (before this pass): 320 passed, 166 failed of 486. 162 are iphone-en/iphone-ar tests that never ran, 4 are the ledger PDF download timeouts. The PDF test fails identically on develop b90e5e0 (built in a separate worktree), so it is not a regression.
+
+**WebKit (iPhone projects): browser installed, tests still not run.** Playwright WebKit 2104 downloaded, but the host lacks a system library (`libavif13`). Run `sudo apt-get install libavif13` (or `sudo npx playwright install-deps webkit`) and then `npx playwright test -c playwright.qa.config.ts --project=iphone-en --project=iphone-ar`. Until then iPhone/WebKit behaviour is unverified, including the two new specs.
+
+Fixes in this pass (each test failed before the fix and passes after):
+- KYC review actions were clipped or off-screen on phones and in RTL. They now wrap, and the actions column is pinned (right in LTR, left in RTL, which MUI X mirrors to the start edge, so Arabic shows it on the right). For a pending row the third action (View documents) sits in the row's More menu, as in the shared table.
+- Arabic phone cards split "SAR" across lines because Intl joins code and amount with a no-break space. It is now an ordinary space (wraps between amount and code).
+- The demo-only upload relaxation is limited to `data:(application/pdf|image/png|jpeg|webp|gif);base64`. The allowlist string appears once in the demo bundle and zero times in a production bundle (checked with `npm run build`). Production still accepts only http(s).
+
+Independent review of 96524c5: no unrelated hunks, no `user.isAuthorized` use for KYC, no withdrawal-gate bypass, review is administrator-only in routes and checks. Its five low findings were: unreproducible evidence in the status file (fixed by committing the specs, config and scripts), the loose demo `data:` check (fixed), up to 100 parallel `process-flow` requests on `/shipment-reports` and full-list downloads on the WMS card (documented as B15 and B18), and two dead exports (removed). An architecture-guidance review was not run.
+
+### Known limitations and follow-ups (frontend)
+- `useKycStatus` reports an error only when no cached data exists, so a failed refetch after a cached "approved" keeps the gate open. This is UI only; server enforcement (B1) is the real control.
+- The merchant status read asks for the first 50 authorization requests with no status filter or ordering (`kyc-app/KycApi.ts`). A merchant with more than 50 could have an approved request missed. See B20.
+- Applying an admin permission preset removes every grant the preset omits from the form (documented in the UI; nothing is saved until Save).
+- Scope of evidence: the `/admins` permission presets UI was captured only in the demo build (editor `/admins/demo-employee`, en/ar, desktop/phone, all four layouts readable, no overflow).
+
+### Added backend requirements
+| # | Slide | Dependency | Needed from backend | Evidence |
+|---|---|---|---|---|
+| B19 | both | Dev QA accounts | Two valid, active test accounts (administrator, merchant) on dev, and confirmation of how test accounts are provisioned | live: both supplied pairs returned `400 E_INVALID_CREDENTIALS`; dev portal bundle uses the same API host |
+| B20 | 2 | Current KYC status | A way to read a merchant's latest authorization status without paging (status/latest filter, or a `GET` for the current account) | code: `KycApi.ts` `getMyKyc` (`pageSize: 50`, no ordering) |
