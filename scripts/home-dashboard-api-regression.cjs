@@ -50,7 +50,7 @@ async function main() {
     [dashboard, "getDashboardShipmentsTotal", { period: "last_week", status: "delivered" }, "v1/shipments/admin/shipments/total-summary", { period: "last_week", status: "delivered" }],
     [dashboard, "getDashboardRevenue", { period: "month" }, "v1/admin/revenue/summary", { period: "month" }],
     [dashboard, "getDashboardGrowth", { period: "yesterday" }, "v1/admin/revenue/growth", { period: "yesterday" }],
-    [dashboard, "getDashboardFlow", { period: "today", types: ["local", "international"], companyId: "carrier-1" }, "v1/shipments/admin/shipments/process-flow", { period: "today", companyId: "carrier-1", types: "local,international" }],
+    [dashboard, "getDashboardFlow", { period: "today", type: "local", companyId: "carrier-1" }, "v1/shipments/admin/shipments/process-flow", { period: "today", companyId: "carrier-1", type: "local" }],
     [dashboard, "getDashboardTopMerchants", { period: "today", sortBy: "orders", limit: 5 }, "v1/admin/merchants/top-performance", { period: "today", sortBy: "orders", limit: 5 }],
     [dashboard, "getDashboardAlerts", { period: "today" }, "v1/admin/dashboard/alerts", { period: "today" }],
     [dashboard, "getDashboardActivity", { time_filter: "last_month" }, "v1/admin/dashboard/recent-activity", { time_filter: "last_month" }],

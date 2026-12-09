@@ -20,6 +20,7 @@ import {
   overviewMoney,
   overviewPercent,
 } from "app/shared-components/overview/Utils";
+import { canManageStorage } from "../../storage-app/Utils";
 import { useGetShippingCompaniesQuery } from "../../shipping-companies-app/ShippingCompaniesApi";
 import IShippingCompany from "../../shipping-companies-app/models/IShippingCompany";
 import DashboardApi, {
@@ -29,21 +30,24 @@ import DashboardApi, {
   useGetDashboardGrowthQuery,
 } from "../DashboardApi";
 import {
-  dashboardPeriods,
+  dashboardOperationPeriodOptions,
   revenuePeriods,
   dashboardShipmentStatuses,
+  dashboardScopeLabel,
   toDashboardPeriodTitle,
-  toDashboardStageTitle,
+  toDashboardStatusTitle,
 } from "../Utils";
+import { dashboardMetricKeys, mapDashboardMetric } from "../responseMappers";
 import ShipmentStages from "./widgets/ShipmentStages";
 import MerchantPerformance from "./widgets/MerchantPerformance";
 import AttentionPanel from "./widgets/AttentionPanel";
 import ActivityPanel from "./widgets/ActivityPanel";
+import WmsSummary from "./widgets/WmsSummary";
 export default function DashboardContent() {
   const { t, i18n } = useTranslation("dashboard"),
     user = useAppSelector(selectUser),
     dispatch = useAppDispatch(),
-    [period, setPeriod] = useState("last_week"),
+    [period, setPeriod] = useState("month"),
     [revenuePeriod, setRevenuePeriod] = useState("month"),
     [carrier, setCarrier] = useState<IShippingCompany | null>(null),
     [status, setStatus] = useState("all"),
@@ -58,12 +62,51 @@ export default function DashboardContent() {
       { ...common, status },
       options,
     ),
-    growth = useGetDashboardGrowthQuery(common, options),
+    // Growth is a revenue metric: it follows the revenue period, not the
+    // operations period, so it can never contradict the revenue card.
+    growth = useGetDashboardGrowthQuery(
+      { period: revenuePeriod, companyId: carrier?.id },
+      options,
+    ),
     revenue = useGetDashboardRevenueQuery(
       { period: revenuePeriod, companyId: carrier?.id },
       options,
     ),
-    scope = `${t(toDashboardPeriodTitle(period))} · ${carrier?.name || t("ALL_CARRIERS")}`,
+    carrierName = carrier?.name || t("ALL_CARRIERS"),
+    // Two independent periods: label every card with the one it really uses.
+    operationsScope = dashboardScopeLabel(
+      t("SCOPE_OPERATIONS"),
+      t(toDashboardPeriodTitle(period)),
+      carrierName,
+    ),
+    revenueScope = dashboardScopeLabel(
+      t("SCOPE_REVENUE"),
+      t(toDashboardPeriodTitle(revenuePeriod)),
+      carrierName,
+    ),
+    activeMerchantsMetric = mapDashboardMetric(
+      merchants.currentData,
+      dashboardMetricKeys.activeMerchants,
+    ),
+    shipmentsMetric = mapDashboardMetric(
+      shipments.currentData,
+      dashboardMetricKeys.shipmentsTotal,
+    ),
+    revenueMetric = mapDashboardMetric(
+      revenue.currentData,
+      dashboardMetricKeys.revenue,
+    ),
+    growthMetric = mapDashboardMetric(
+      growth.currentData,
+      dashboardMetricKeys.growth,
+    ),
+    unexpected = (
+      metric: { state: string },
+      query: { currentData?: unknown },
+    ) =>
+      query.currentData !== undefined && metric.state === "unexpected"
+        ? t("UNEXPECTED_RESPONSE")
+        : undefined,
     carrierOptions = carriers.currentData?.results || [],
     allOptions =
       carrier && !carrierOptions.some((c) => c.id === carrier.id)
@@ -103,7 +146,7 @@ export default function DashboardContent() {
             value={period}
             onChange={setPeriod}
             testId="dashboard-period"
-            options={Object.values(dashboardPeriods).map((value) => ({
+            options={dashboardOperationPeriodOptions.map((value) => ({
               value,
               label: t(toDashboardPeriodTitle(value)),
             }))}
@@ -159,57 +202,71 @@ export default function DashboardContent() {
       <div className="ov-metrics">
         <MetricCard
           title={t("ACTIVE_MERCHANTS")}
-          value={overviewCount(
-            merchants.currentData?.activeMerchants,
-            i18n.language,
-          )}
-          change={merchants.currentData?.activeMerchantsChange}
+          value={overviewCount(activeMerchantsMetric.value, i18n.language)}
+          change={activeMerchantsMetric.change}
           icon="groups"
-          scope={scope}
+          scope={operationsScope}
           query={merchants}
+          note={unexpected(activeMerchantsMetric, merchants)}
           testId="metric-active-merchants"
         />
         <MetricCard
           title={t("TOTAL_SHIPMENTS")}
-          value={overviewCount(shipments.currentData?.total, i18n.language)}
-          change={shipments.currentData?.change}
+          value={overviewCount(shipmentsMetric.value, i18n.language)}
+          change={shipmentsMetric.change}
           icon="local_shipping"
           accent={tokens.color.chart[1]}
-          scope={scope}
+          scope={operationsScope}
           query={shipments}
           testId="metric-total-shipments"
-          note={t(toDashboardStageTitle(status))}
+          note={
+            unexpected(shipmentsMetric, shipments) ||
+            t(toDashboardStatusTitle(status))
+          }
         />
         <MetricCard
           title={t("REPORTED_REVENUE")}
           value={overviewMoney(
-            revenue.currentData?.revenue,
+            revenueMetric.value,
             i18n.language,
-            revenue.currentData?.currency,
+            revenueMetric.currency,
           )}
-          change={revenue.currentData?.change}
+          change={revenueMetric.change}
           icon="payments"
           accent={tokens.color.chart[5]}
-          scope={`${t(toDashboardPeriodTitle(revenuePeriod))} · ${carrier?.name || t("ALL_CARRIERS")}`}
+          scope={revenueScope}
           query={revenue}
           note={
-            revenue.currentData && !revenue.currentData.currency
+            unexpected(revenueMetric, revenue) ||
+            (revenueMetric.state === "ok" && !revenueMetric.currency
               ? t("CURRENCY_NOT_PROVIDED")
-              : undefined
+              : undefined)
           }
           testId="metric-revenue"
         />
         <MetricCard
           title={t("REVENUE_GROWTH")}
-          value={overviewPercent(growth.currentData?.growth, i18n.language)}
+          value={overviewPercent(growthMetric.value, i18n.language)}
           icon="trending_up"
           accent={tokens.color.chart[0]}
-          scope={`${t(toDashboardPeriodTitle(growth.currentData?.period || period))} · ${carrier?.name || t("ALL_CARRIERS")}`}
+          scope={dashboardScopeLabel(
+            t("SCOPE_REVENUE"),
+            t(toDashboardPeriodTitle(growthMetric.period || revenuePeriod)),
+            carrierName,
+          )}
           query={growth}
-          note={t("REPORTED_PERCENTAGE")}
+          note={unexpected(growthMetric, growth) || t("REPORTED_PERCENTAGE")}
           testId="metric-growth"
         />
       </div>
+      {period !== revenuePeriod && (
+        <p className="ov-subtle-note" data-testid="dashboard-period-mismatch">
+          {t("PERIODS_DIFFER", {
+            operations: t(toDashboardPeriodTitle(period)),
+            revenue: t(toDashboardPeriodTitle(revenuePeriod)),
+          })}
+        </p>
+      )}
       <div className="ov-inline-controls">
         <OverviewSelect
           label={t("SHIPMENT_METRIC_STATUS")}
@@ -218,7 +275,7 @@ export default function DashboardContent() {
           testId="dashboard-shipment-status"
           options={Object.values(dashboardShipmentStatuses).map((value) => ({
             value,
-            label: t(toDashboardStageTitle(value)),
+            label: t(toDashboardStatusTitle(value)),
           }))}
         />
         <span className="ov-toolbar-note">{t("STATUS_ONLY_TOTAL")}</span>
@@ -231,7 +288,12 @@ export default function DashboardContent() {
         />
         <AttentionPanel period={period} />
       </div>
-      <MerchantPerformance period={period} />
+      <MerchantPerformance
+        period={period}
+        companyId={carrier?.id}
+        companyName={carrier?.name}
+      />
+      {canManageStorage(user) && <WmsSummary />}
       <div className="ov-grid-equal">
         <ActivityPanel period={period} />
         <section className="ov-section">

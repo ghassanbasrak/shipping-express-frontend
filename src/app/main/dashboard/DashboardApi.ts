@@ -59,7 +59,10 @@ const DashboardApi = api.enhanceEndpoints({ addTagTypes }).injectEndpoints({
         url: "v1/shipments/admin/shipments/process-flow",
         params: {
           period: f.period,
-          types: f.types.join(","),
+          // OpenAPI: `type` (single enum local|international|cod). The source
+          // code sent `types`; the live backend behaviour for an unknown query
+          // key is unverified, so the documented name is used. Omitted = all.
+          ...(f.type ? { type: f.type } : {}),
           ...(f.companyId ? { companyId: f.companyId } : {}),
         },
       }),
@@ -71,7 +74,13 @@ const DashboardApi = api.enhanceEndpoints({ addTagTypes }).injectEndpoints({
     >({
       query: (f) => ({
         url: "v1/admin/merchants/top-performance",
-        params: { period: f.period, sortBy: f.sortBy, limit: f.limit },
+        params: {
+          period: f.period,
+          sortBy: f.sortBy,
+          limit: f.limit,
+          // companyId is listed by the OpenAPI document for this endpoint.
+          ...(f.companyId ? { companyId: f.companyId } : {}),
+        },
       }),
       providesTags: ["DashboardOverview"],
     }),
@@ -99,11 +108,14 @@ const DashboardApi = api.enhanceEndpoints({ addTagTypes }).injectEndpoints({
 });
 export type DashboardFilters = { period: string; companyId?: string };
 export type DashboardShipmentFilters = DashboardFilters & { status?: string };
-export type DashboardFlowFilters = DashboardFilters & { types: string[] };
+export type DashboardFlowFilters = DashboardFilters & {
+  type?: "local" | "international" | "cod";
+};
 export type TopMerchantFilters = {
   period: string;
   sortBy: string;
   limit: number;
+  companyId?: string;
 };
 export type GetActiveMerchantsResponse = {
   activeMerchants?: number | string | null;
@@ -127,9 +139,11 @@ export type GetShipmentFlowResponse = {
   international?: IShipmentFlow;
   cod?: IShipmentFlow;
 };
+// Untyped by the OpenAPI document; read through responseMappers.ts.
 export type GetTopMerchantsResponse =
   | IDashboardMerchant[]
-  | { data?: IDashboardMerchant[] };
+  | { data?: IDashboardMerchant[] }
+  | Record<string, unknown>;
 export type DashboardAlerts = {
   urgent_support_tickets?: number | string | null;
   shipments_delayed?: number | string | null;

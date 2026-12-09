@@ -6,6 +6,9 @@ export const logsType = {
   shipment: "shipment",
   user: "user",
   request: "request",
+  subscription: "subscription",
+  notification: "notification",
+  coupon: "coupon",
 } as const;
 export const toLogsTypeTitle = (type: string) =>
   ({
@@ -14,6 +17,9 @@ export const toLogsTypeTitle = (type: string) =>
     shipment: "SHIPMENT",
     user: "USER",
     request: "REQUEST",
+    subscription: "SUBSCRIPTION",
+    notification: "NOTIFICATION",
+    coupon: "COUPON",
   })[type] || "SHIPMENT";
 export const toLogsTypeColor = (type: string) =>
   ({
@@ -22,6 +28,9 @@ export const toLogsTypeColor = (type: string) =>
     shipment: "bg-status-error-bg text-status-error-fg",
     user: "bg-status-info-bg text-status-info-fg",
     request: "bg-status-error-bg text-status-error-fg",
+    subscription: "bg-status-success-bg text-status-success-fg",
+    notification: "bg-status-info-bg text-status-info-fg",
+    coupon: "bg-status-success-bg text-status-success-fg",
   })[type] || "bg-status-info-bg text-status-info-fg";
 export const canViewLogs = (user: User) => user?.role === "admin";
 export const logSnapshots = (log: ILog): ILogData[] => {

@@ -25,6 +25,7 @@ import ShipmentUsersAppConfig from "../main/shipment-users-app/ShipmentUsersAppC
 import ApplicationsAppConfig from "../main/applications-app/ApplicationsAppConfig";
 
 import BankTransfersAppConfig from "../main/bank-transfers-app/BankTransfersAppConfig";
+import KycAppConfig from "../main/kyc-app/KycAppConfig";
 
 import AffiliateWithdrawRequestsAppConfig from "../main/affiliate-withdraw-requests-app/AffiliateWithdrawRequestsAppConfig";
 
@@ -46,12 +47,14 @@ import PaymentAppConfig from "../main/payment-app/PaymentAppConfig";
 import MerchantsAppConfig from "../main/merchants-app/MerchantsAppConfig";
 import AffiliateMerchantsAppConfig from "../main/affiliate-merchants-app/AffiliateMerchantsAppConfig";
 import DashboardPageConfig from "../main/dashboard/DashboardPageConfig";
+import ShipmentReportsAppConfig from "../main/shipment-reports-app/ShipmentReportsAppConfig";
 import StorageSubscriptionsAppConfig from "../main/storage-subscriptions-app/StorageSubscriptionsAppConfig";
 import StorageAppConfig from "../main/storage-app/StorageAppConfig";
 const routeConfigs: FuseRouteConfigsType = [
   StorageAppConfig,
   StorageSubscriptionsAppConfig,
   DashboardPageConfig,
+  ShipmentReportsAppConfig,
   AffiliateMerchantsAppConfig,
   ...CommonConfigs,
   ...AuthAppConfigs,
@@ -78,6 +81,7 @@ const routeConfigs: FuseRouteConfigsType = [
   ApplicationsAppConfig,
   BankTransfersAppConfig,
   AffiliateWithdrawRequestsAppConfig,
+  KycAppConfig,
 ];
 
 /**

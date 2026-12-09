@@ -259,6 +259,37 @@
   background: var(--ov-bg);
   border-radius: 12px;
 }
+.ov-empty-warning {
+  color: var(--ax-warning, #8a570d);
+  border: 1px dashed var(--ax-warning, #8a570d);
+}
+.ov-attention-status {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.ov-attention-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.ov-attention-row small {
+  color: var(--ov-muted);
+  font-size: 11px;
+}
+.ov-attention-label > span:last-child {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
 .ov-skeleton {
   display: grid;
   gap: 10px;
@@ -738,6 +769,17 @@
   }
 }
 @media (max-width: 600px) {
+  .ov-attention-row {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .ov-attention-label {
+    flex: 1 1 100%;
+  }
+  .ov-attention-actions {
+    width: 100%;
+    justify-content: space-between;
+  }
   .ov-container {
     padding: 20px 16px;
     gap: 18px;

@@ -53,6 +53,160 @@ export const featureTypes = {
   alerts: "alerts",
   applications: "applications",
 };
+export type AdminPermissionAction = "view" | "create" | "update" | "delete";
+
+export const adminPermissionPresetIds = {
+  operationsManager: "operations-manager",
+  accountant: "accountant",
+  technicalSupport: "technical-support",
+  warehouseKeeper: "warehouse-keeper",
+} as const;
+
+export type AdminPermissionPresetId =
+  (typeof adminPermissionPresetIds)[keyof typeof adminPermissionPresetIds];
+
+export interface IAdminPermissionPreset {
+  id: AdminPermissionPresetId;
+  /** i18n keys (adminsApp namespace). */
+  titleKey: string;
+  descriptionKey: string;
+  grants: readonly {
+    feature: string;
+    actions: readonly AdminPermissionAction[];
+  }[];
+  /** When set the preset cannot be applied and the key explains why. */
+  unavailableReasonKey?: string;
+}
+
+/**
+ * One-click permission presets for the staff permission editor.
+ *
+ * Presets are applied only on an explicit user click (never on load, refetch
+ * or as role defaults), only set the existing per-feature flags, remain
+ * editable afterwards and are saved through the normal role/features PATCH.
+ * Every feature below is in featureTypes (editor) and in the backend PATCH
+ * users `features` enum. "view" is always implied by any other action.
+ *
+ * - operations manager: runs the shipment workflow. Shipments full CRUD
+ *   (delete is required for returned status), contacts create/update,
+ *   cancellation requests review (view+update), merchant dues settle
+ *   (view+update, no delete), merchants and coupons read-only.
+ * - accountant: finance reviewer. Wallet/COD ledgers view+create+update
+ *   (adjustments), payments read-only history, withdraw/bank-transfer review
+ *   and merchant dues view+update, statistics view. No delete anywhere.
+ * - technical support: diagnostics. Read-only on shipments, merchants and
+ *   cancellation requests; contacts view+update to fix sender/receiver data.
+ * - warehouse keeper: storage administration is administrator-only in the
+ *   backend, so there is no grantable feature; the preset is shown disabled.
+ */
+export const adminPermissionPresets: readonly IAdminPermissionPreset[] = [
+  {
+    id: adminPermissionPresetIds.operationsManager,
+    titleKey: "PRESET_OPERATIONS_MANAGER",
+    descriptionKey: "PRESET_OPERATIONS_MANAGER_DESCRIPTION",
+    grants: [
+      {
+        feature: featureTypes.shipments,
+        actions: ["view", "create", "update", "delete"],
+      },
+      {
+        feature: featureTypes.shipmentUsers,
+        actions: ["view", "create", "update"],
+      },
+      { feature: featureTypes.merchants, actions: ["view"] },
+      {
+        feature: featureTypes.cancelShipmentRequests,
+        actions: ["view", "update"],
+      },
+      { feature: featureTypes.merchantDues, actions: ["view", "update"] },
+      { feature: featureTypes.coupons, actions: ["view"] },
+    ],
+  },
+  {
+    id: adminPermissionPresetIds.accountant,
+    titleKey: "PRESET_ACCOUNTANT",
+    descriptionKey: "PRESET_ACCOUNTANT_DESCRIPTION",
+    grants: [
+      {
+        feature: featureTypes.transactions,
+        actions: ["view", "create", "update"],
+      },
+      {
+        feature: featureTypes.codTransactions,
+        actions: ["view", "create", "update"],
+      },
+      { feature: featureTypes.payments, actions: ["view"] },
+      { feature: featureTypes.withdrawRequests, actions: ["view", "update"] },
+      { feature: featureTypes.bankTransfers, actions: ["view", "update"] },
+      { feature: featureTypes.merchantDues, actions: ["view", "update"] },
+      { feature: featureTypes.merchantStatistics, actions: ["view"] },
+    ],
+  },
+  {
+    id: adminPermissionPresetIds.technicalSupport,
+    titleKey: "PRESET_TECHNICAL_SUPPORT",
+    descriptionKey: "PRESET_TECHNICAL_SUPPORT_DESCRIPTION",
+    grants: [
+      { feature: featureTypes.shipments, actions: ["view"] },
+      { feature: featureTypes.shipmentUsers, actions: ["view", "update"] },
+      { feature: featureTypes.merchants, actions: ["view"] },
+      { feature: featureTypes.cancelShipmentRequests, actions: ["view"] },
+    ],
+  },
+  {
+    id: adminPermissionPresetIds.warehouseKeeper,
+    titleKey: "PRESET_WAREHOUSE_KEEPER",
+    descriptionKey: "PRESET_WAREHOUSE_KEEPER_DESCRIPTION",
+    grants: [],
+    unavailableReasonKey: "PRESET_WAREHOUSE_KEEPER_UNAVAILABLE",
+  },
+];
+
+const presetFlags = (actions: readonly AdminPermissionAction[]) => ({
+  accessView: actions.length > 0,
+  accessCreate: actions.includes("create"),
+  accessUpdate: actions.includes("update"),
+  accessDelete: actions.includes("delete"),
+});
+
+/**
+ * Pure: returns the feature grants after applying a preset to the form's
+ * current grants. Never mutates its input.
+ * - features in the preset get exactly the preset flags (existing id/_id kept
+ *   so the PATCH updates the same nested rows);
+ * - editor-known features not in the preset are removed (the preset defines
+ *   the role);
+ * - grants for feature IDs the editor does not know (future backend features)
+ *   are preserved untouched;
+ * - unknown or unavailable presets return an unchanged copy.
+ */
+export const applyAdminPermissionPreset = (
+  presetId: string,
+  currentFeatures: readonly IAdminFeature[] = [],
+): IAdminFeature[] => {
+  const copy = currentFeatures.map((row) => ({ ...row }));
+  const preset = adminPermissionPresets.find((item) => item.id === presetId);
+  if (!preset || preset.unavailableReasonKey) return copy;
+  const known = new Set<string>(Object.values(featureTypes));
+  const granted = new Map(preset.grants.map((g) => [g.feature, g.actions]));
+  const used = new Set<string>();
+  const result: IAdminFeature[] = [];
+  for (const row of copy) {
+    if (!known.has(row.feature)) {
+      result.push(row);
+      continue;
+    }
+    const actions = granted.get(row.feature);
+    if (!actions || used.has(row.feature)) continue;
+    used.add(row.feature);
+    result.push({ ...row, ...presetFlags(actions) });
+  }
+  for (const [feature, actions] of granted)
+    if (!used.has(feature))
+      result.push({ feature, ...presetFlags(actions) });
+  return result;
+};
+
 export const toFeaturesTypeTitle = (feature: string) => {
   switch (feature) {
     case featureTypes.shipments:

@@ -19,9 +19,17 @@ export const overviewCount = (value: unknown, language = "en") => {
 };
 export const overviewPercent = (value: unknown, language = "en") => {
   const n = overviewNumber(value);
+  if (n === null) return "—";
+  const text = `${n > 0 ? "+" : ""}${new Intl.NumberFormat(language, { maximumFractionDigits: 1 }).format(n)}%`;
+  // In an RTL paragraph the leading sign drifts to the far end ("100%+").
+  // Left-to-right marks keep the signed value in reading order.
+  return language.startsWith("ar") ? `\u200E${text}\u200E` : text;
+};
+export const overviewRate = (value: unknown, language = "en") => {
+  const n = overviewNumber(value);
   return n === null
     ? "—"
-    : `${n > 0 ? "+" : ""}${new Intl.NumberFormat(language, { maximumFractionDigits: 1 }).format(n)}%`;
+    : `${new Intl.NumberFormat(language, { maximumFractionDigits: 1 }).format(n)}%`;
 };
 export const overviewMoney = (
   value: unknown,
@@ -33,12 +41,17 @@ export const overviewMoney = (
   const code = currency?.trim().toUpperCase();
   if (code && /^[A-Z]{3}$/.test(code))
     try {
+      // Intl joins code and amount with a no-break space, which makes one
+      // unbreakable token that cards split mid-code on narrow RTL screens.
+      // An ordinary space lets the line wrap between the code and the amount.
       return new Intl.NumberFormat(language, {
         style: "currency",
         currency: code,
         currencyDisplay: "code",
         maximumFractionDigits: 2,
-      }).format(n);
+      })
+        .format(n)
+        .replace(/ /g, " ");
     } catch {}
   return new Intl.NumberFormat(language, {
     minimumFractionDigits: 2,

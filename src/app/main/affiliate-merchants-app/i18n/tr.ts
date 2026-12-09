@@ -1,4 +1,5 @@
 const locale = {
+  NET_COMMISSION: "Net komisyon",
   EDIT_CUSTOMER_PRICES_MESSAGE:
     "Her kargo şirketi için taban maliyetin üzerindeki kârı belirleyin. Taban fiyat için sıfır girin.",
   VERIFY_ACCOUNT: "Hesabı doğrula",

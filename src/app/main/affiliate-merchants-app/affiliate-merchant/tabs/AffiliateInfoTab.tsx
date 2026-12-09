@@ -73,6 +73,15 @@ export default function AffiliateInfoTab({
       true,
       canViewAffiliateTransactions(user) ? "transactions" : undefined,
     ],
+    // Net commission = the summary's own `profits` figure (POST
+    // v1/users/affiliates/summary). No distinct net field exists, and pending
+    // profits are a separate card, so nothing is added or subtracted here.
+    [
+      "NET_COMMISSION",
+      data?.profits,
+      true,
+      canViewAffiliateTransactions(user) ? "transactions" : undefined,
+    ],
     ["CUSTOMER_TOTAL_SHIPMENTS", data?.shipments?.total, false, undefined],
     [
       "CUSTOMER_DELIVERED_SHIPMENTS",

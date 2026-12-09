@@ -27,6 +27,7 @@ const locale = {
   PAYMENTS: "Payments",
   WITHDRAW_REQUESTS: "Withdrawal Requests",
   LOGS: "Logs",
+  KYC_REQUESTS: "Merchant Verification",
   CANCEL_SHIPMENT_REQUESTS: "Shipment Cancellation Requests",
   MERCHANT_DUES: "Merchant COD Dues",
 
@@ -38,6 +39,7 @@ const locale = {
   TRANSACTION_REPORTS: "Transaction Reports",
 
   MERCHANT_STATISTICS: "Merchant Statistics",
+  SHIPMENT_REPORTS: "Carrier shipment reports",
 
   AFFILIATE_WITHDRAW_REQUESTS: "Affiliate Withdraw Requests",
   BANK_TRANSFERS: "Bank Transfers",
