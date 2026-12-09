@@ -587,10 +587,10 @@ async function main() {
   );
   await reset("/delete-my-account");
   await until(
-    "document.body.innerText.includes('info@ashamcoex.com')",
-    "account deletion compatibility",
+    "Boolean(document.getElementById('delete-account-reason')) && Boolean(document.getElementById('auth-username'))",
+    "account deletion request form",
   );
-  console.log("PASS Account deletion support page");
+  console.log("PASS Account deletion form compatibility route");
   await login("verify@example.test");
   await until(
     "location.pathname==='/verify-account' && Boolean(document.querySelector('input[type=file]'))",

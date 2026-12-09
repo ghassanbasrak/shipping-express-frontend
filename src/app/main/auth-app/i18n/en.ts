@@ -101,8 +101,13 @@ export default {
   WELCOME: "Welcome",
   SUPPORT: "Contact support",
   DELETE_ACCOUNT: "Account deletion",
-  DELETE_CONTACT:
-    "To request account deletion, contact support at info@ashamcoex.com.",
+  DELETE_ACCOUNT_SUBTITLE:
+    "Complete your account information and tell us why you want to delete your account. All fields are required.",
+  DELETE_USERNAME: "Username (email or phone number)",
+  DELETE_NAME: "Full name",
+  DELETE_REASON: "Reason for account deletion",
+  SEND_DELETE_REQUEST: "Send request",
+  DELETE_THANKS: "Thank you!",
   RESET_INVALID: "This password reset link is incomplete. Request a new link.",
   AFFILIATE_CODE: "Referral code",
 };

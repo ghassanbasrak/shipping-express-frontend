@@ -99,7 +99,13 @@ export default {
   WELCOME: "مرحباً",
   SUPPORT: "التواصل مع الدعم",
   DELETE_ACCOUNT: "حذف الحساب",
-  DELETE_CONTACT: "لطلب حذف الحساب، تواصل مع الدعم عبر info@ashamcoex.com.",
+  DELETE_ACCOUNT_SUBTITLE:
+    "أكمل معلومات حسابك ووضّح سبب رغبتك في حذفه. جميع الحقول مطلوبة.",
+  DELETE_USERNAME: "اسم المستخدم (البريد الإلكتروني أو رقم الهاتف)",
+  DELETE_NAME: "الاسم الكامل",
+  DELETE_REASON: "سبب طلب حذف الحساب",
+  SEND_DELETE_REQUEST: "إرسال الطلب",
+  DELETE_THANKS: "شكراً لك!",
   RESET_INVALID: "رابط إعادة التعيين غير مكتمل. اطلب رابطاً جديداً.",
   AFFILIATE_CODE: "رمز الإحالة",
 };
