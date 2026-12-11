@@ -1,4 +1,22 @@
 const locale = {
+  INVALID_SHORT_ADDRESS: "Enter four English letters followed by four digits, e.g. RAGI2929.",
+  SHORT_ADDRESS_FORMAT: "Four English letters then four digits, e.g. RAGI2929. Format check only.",
+  PDF_PREVIOUS: "Previous page",
+  PDF_NEXT: "Next page",
+  PDF_PAGE: "Page",
+  PDF_ZOOM_IN: "Zoom in",
+  PDF_ZOOM_OUT: "Zoom out",
+  PDF_FIT: "Fit width",
+  PDF_LOADING: "Loading PDF",
+  ORIGINAL_CARRIER_LABEL: "Original carrier label",
+  PUBLIC_TRACKING_TITLE: "Track your shipment",
+  PUBLIC_TRACKING_SUBTITLE: "Your shipment status with Ashamco Express",
+  PUBLIC_TRACKING_LOADING: "Loading shipment status",
+  PUBLIC_TRACKING_UNAVAILABLE: "Shipment status is unavailable. Check your tracking link or try again.",
+  PUBLIC_TRACKING_UPDATED: "Last updated (Riyadh time)",
+
+  DELAYED_SHIPMENTS: "Pending shipments older than 7 days",
+
   CANCELLATION_REASON: "Cancellation reason",
   CANCELLATION_REASON_REQUIRED:
     "Enter the reason for cancelling this shipment.",

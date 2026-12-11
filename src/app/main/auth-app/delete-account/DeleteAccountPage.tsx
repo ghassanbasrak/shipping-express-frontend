@@ -87,14 +87,16 @@ export default function DeleteAccountPage() {
       product
     >
       <AuthForm
-        schema={z.object({
-          username: v.required,
-          name: v.required,
-          email: v.email,
-          phoneCountry: v.phoneCountry,
-          phone: v.phone,
-          text: v.required,
-        })}
+        schema={z
+          .object({
+            username: v.required,
+            name: v.required,
+            email: v.email,
+            phoneCountry: v.phoneCountry,
+            phone: v.phone,
+            text: v.required,
+          })
+          .superRefine(v.validatePhone)}
         defaults={{
           username: "",
           name: "",

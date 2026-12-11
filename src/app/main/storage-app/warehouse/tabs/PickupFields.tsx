@@ -186,6 +186,7 @@ export default function PickupFields({ disabled }: { disabled: boolean }) {
         <StorageField
           name="pickup.nationalAddress"
           label={t("NATIONAL_ADDRESS")}
+          helper={t("SHORT_ADDRESS_FORMAT")}
           required
           disabled={disabled}
         />

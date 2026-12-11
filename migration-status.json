@@ -2450,5 +2450,226 @@
       "/shipment-reports issues one process-flow request per carrier (up to 100) and the WMS card downloads full lists (backend asks B15, B18)"
     ],
     "liveBackend": "PARTIAL (2026-12-08, dev backend, 3 test accounts; credentials/tokens/ids not recorded). API behaviour verified: dashboard counters consistent under identical periods (6 shipments = 6 top-performance orders; 200 revenue = 200 sales); admin-only dashboard/WMS endpoints return 403 to merchant and affiliate; merchant cannot approve (403) and affiliate cannot see or approve KYC requests; rejection notes stored; resubmission after rejection works. STOPPED at KYC approval because it changed user.isAuthorized false->true (L1). Confirmed backend bugs: password hash in GET /users/me (L2), referred-merchant record incl. password exposed to affiliates (L3), authorization-request search matches nothing (L4), process-flow COD block ignores companyId (L7); duplicate pending submissions accepted (L5). NOT verified: B1 server-side withdrawal enforcement (deliberately no withdrawal created), the frontend rendered against live data, iPhone/WebKit. Test merchant left with 3 authorization requests (rejected, approved, pending duplicate) and isAuthorized=true. Second pass 2026-12-08: frontend driven with Playwright against dev (3 roles x en/ar x desktop/phone, 60 loads, writes blocked, no page errors or API failures); results and per-requirement status in docs/backend-kyc-audit-handoff.md sections 6 and 8; security findings kept in a separate, uncommitted note."
+  },
+  "kycDashboardBackendFollowup20261210": {
+    "date": "2026-12-10",
+    "status": "implemented and tested locally; deployment verification pending",
+    "inventoryChanged": false,
+    "report": "docs/kyc-dashboard-implementation-20261210.md",
+    "backendTestsPassed": 38,
+    "frontendChecksPassed": 103,
+    "browser": "Embedded browser only; Arabic desktop; real updated feature routes against isolated MongoDB; fixture auth/lock. No live changes.",
+    "validation": {
+      "backendCompile": "passed",
+      "frontendTypecheck": "passed",
+      "frontendBuild": "passed"
+    },
+    "remaining": [
+      "Deploy backend before frontend uses current KYC endpoint",
+      "Verify deployed S3 upload/download",
+      "Carrier-specific SLA policy is separate",
+      "Historical duplicate requests and carrier flags are not migrated"
+    ],
+    "otherAreas": "No feature migrations or other audit sections changed."
+  },
+  "uniformWaybill20261210": {
+    "date": "2026-12-10",
+    "status": "saved-waybill deployment verified for Ymama; initial preview timing and published QR route remain",
+    "inventoryChanged": false,
+    "report": "docs/uniform-waybill-20261210.md",
+    "completed": [
+      "Uniform Arabic-first 100 x 150 mm single and bulk PDFs",
+      "Carrier logos from database records only",
+      "Read-only owner/staff PDF endpoint and privacy-limited public QR tracking"
+    ],
+    "validation": {
+      "backendTestsPassed": 26,
+      "shipmentRegressionChecksPassed": 44,
+      "backendCompile": "passed",
+      "frontendTypecheck": "passed",
+      "frontendBuild": "passed",
+      "carrierSamples": "5 actual database-logo URLs; barcode and QR decoded at 203 dpi",
+      "browser": "Embedded browser only; isolated fixture; single preview/download, bulk download and guest tracking passed; no live writes"
+    },
+    "remaining": [
+      "Publish frontend /track route at the configured portal origin, or correct the intended frontend origin",
+      "Other carriers and live multi-piece coverage remain limited to eligible records"
+    ],
+    "otherAreas": "Other features, previous partial work and exclusions remain unchanged.",
+    "liveVerification": {
+      "date": "2026-12-10",
+      "browser": "Embedded browser at localhost:3000; administrator and merchant; Arabic",
+      "passed": [
+        "One single Ymama download",
+        "100 x 150 mm PDF, both logos, barcode and QR decoding at 203 dpi",
+        "Local public tracking while signed out"
+      ],
+      "failed": [
+        "Other administrator and merchant single PDF attempts",
+        "Two-shipment administrator bulk download",
+        "Printed portal QR URL opens application 404"
+      ],
+      "blocked": [
+        "iMile: no shipments; saved route pickup/delivery cities rejected",
+        "SMSA, DHL, Aramex: disabled, no shipments"
+      ],
+      "changes": "No implementation fixes, bookings, payments or account changes during retest",
+      "freshBookings": {
+        "account": "user@ashamco.com",
+        "shipments": [
+          {
+            "trackingNumber": "YME100570356779",
+            "id": "6b1a81cd44927db4fbcf986b",
+            "description": "QA-WAYBILL-20261210-01",
+            "cod": 0,
+            "shippingPrice": 24
+          },
+          {
+            "trackingNumber": "YME100570357705",
+            "id": "6b1a822b44927db4fbcf99ff",
+            "description": "QA-WAYBILL-20261210-02",
+            "cod": 25,
+            "shippingPrice": 33
+          }
+        ],
+        "booking": "both passed and visible; left active for review",
+        "singlePdf": "first new shipment failed",
+        "bulkPdf": "two new shipments failed; no PDF delivered",
+        "browser": "embedded localhost:3000; shipment list kept open"
+      }
+    },
+    "timeoutFix": {
+      "date": "2026-12-10",
+      "observedLiveError": "HTTP500 Navigation timeout of 20000 ms exceeded",
+      "backend": "Replace networkidle0 with DOM readiness plus bounded Node-side logo/font checks; keep page JavaScript and TLS protections unchanged",
+      "frontend": "Translate legacy/new renderer timeouts and decode RTK/Axios JSON Blob errors",
+      "validation": {
+        "backendTestsPassed": 20,
+        "frontendRegressionChecksPassed": 46,
+        "backendBuild": "passed",
+        "frontendTypecheck": "passed",
+        "frontendBuild": "passed",
+        "realLogo": "3 repeated current-Chromium renders passed; visual and 203 dpi barcode/QR checks passed",
+        "browser": "Arabic timeout explanation verified in embedded localhost:3000 against old deployed API"
+      },
+      "deployment": "Backend redeployed and verified on localhost:3000 against live API"
+    },
+    "postDeploymentRetest": {
+      "date": "2026-12-10",
+      "browser": "Embedded localhost:3000; existing merchant session",
+      "shipments": [
+        "YME100570356779",
+        "YME100570357705"
+      ],
+      "singleDownloads": "both passed",
+      "bulkDownload": "passed; two pages matching selected shipments",
+      "appearance": "logos, Arabic, exact 100x150 mm passed; bulk pages pixel-identical to singles",
+      "cod": "0 and 25 SAR correctly shown",
+      "scanning": "Code128 and QR decoded at 203 dpi on all pages",
+      "trackingLocal": "both passed with correct active status",
+      "trackingPublished": "both redirect to frontend error/404",
+      "changes": "No implementation changes, new bookings or financial actions during retest"
+    },
+    "savedWaybillUpdate": {
+      "date": "2026-12-10",
+      "reference": "carrier trackingNumber, then closeInvoiceNumber, then shipment ID; per-piece AWB",
+      "storage": "creation-time S3 upload; labelUrl + waybillVersion; originalLabelUrl preserved; locked on-demand generation and saved S3 reads",
+      "qr": "carrier trackingUrl, else backend ASHAMCO_EXPRESS_DASHBOARD_URL public tracking route",
+      "viewer": "shared react-pdf viewer; bundled worker; pagination, zoom, fit-width; native action commented; original URL fallback",
+      "validation": {
+        "backendTestsPassed": 52,
+        "backendCompile": "passed",
+        "frontendTypecheck": "passed",
+        "frontendBuild": "passed",
+        "shipmentRegressionChecksPassed": 46,
+        "browser": "Embedded localhost:3000 native-URL preview, zoom, fit-width and download passed; isolated two-page next/previous passed",
+        "pdf": "Synthetic updated PDF visually inspected; real Ymama logo, 100x150 mm, Code128 and carrier-URL QR decoded at 203 dpi"
+      },
+      "deployment": "Backend redeployed; merchant/admin single/bulk and creation-time saved PDF verified through embedded localhost:3000."
+    },
+    "savedWaybillDeploymentRetest": {
+      "date": "2026-12-10",
+      "browser": "Embedded localhost:3000; Arabic; registered merchant and administrator",
+      "passed": [
+        "Existing records generate missing PDFs and expose saved S3 URLs",
+        "Merchant single and repeated two-page bulk downloads",
+        "Administrator single and three-page bulk downloads",
+        "New SAR24 booking automatically stores its uniform PDF before any on-demand request for that record",
+        "AWB header, logos, Arabic, exact 100x150 mm, COD values, 203 dpi Code128/QR decoding",
+        "Arabic PDF viewer zoom, fit-width, download; native button hidden",
+        "Cached merchant/admin new-shipment files have identical SHA-256; admin bulk pages pixel-identical to singles"
+      ],
+      "newShipment": {
+        "trackingNumber": "YME100570473474",
+        "id": "6b1abc2cb877fb38024282a6",
+        "description": "QA-WAYBILL-SAVED-20261210-03",
+        "shippingPrice": 24,
+        "cod": 0,
+        "status": "left active for review"
+      },
+      "remaining": [
+        "Initial preview can briefly use the native carrier PDF until refreshed list receives the generated URL",
+        "Printed portal QR still opens application 404; localhost route works"
+      ],
+      "limitations": "Ymama only; carrier trackingUrl priority, missing-AWB fallbacks and live multi-piece/mixed-carrier not exercised",
+      "changes": "Retest and documentation only; no source fixes"
+    }
+  },
+  "phoneVolume20261211": {
+    "date": "2026-12-11",
+    "inventoryChanged": false,
+    "report": "docs/phone-volume-20261211.md",
+    "completed": [
+      "Preserved mui-phone-input design; normalized Saudi phones and applied mobile validation to editable forms",
+      "Preserved international country changes, national zeros and complete cross-country pastes",
+      "Aligned frontend estimates, backend carrier review and new waybill volumetric calculations to 5000"
+    ],
+    "validation": {
+      "phoneChecks": 18,
+      "contactChecks": 20,
+      "shipmentChecks": 47,
+      "storageChecks": 33,
+      "authChecks": 16,
+      "backendTests": 44,
+      "backendCompile": "passed",
+      "frontendTypecheck": "passed",
+      "frontendBuild": "passed",
+      "browser": "Actual package verified in a temporary embedded localhost harness; no live writes"
+    },
+    "deployment": "Backend redeployment required; existing saved PDFs remain unchanged",
+    "otherAreas": "All other feature progress, partial work and exclusions unchanged"
+  },
+  "auditAddress20261210": {
+    "date": "2026-12-10",
+    "inventoryChanged": false,
+    "report": "docs/audit-address-20261210.md",
+    "completed": [
+      "Shared four-letter/four-digit short-address format, normalization and Arabic/English guidance",
+      "Merchant-owned duplicate-contact prevention on create/update, including concurrency and translated HTTP409",
+      "Structured contact shortCode compatibility with legacy inline street data"
+    ],
+    "pending": [
+      "Deploy backend and retest positive/duplicate contact submission",
+      "A16 phone input changes await user confirmation; CustomPhoneNumber and phoneValue unchanged",
+      "A23 broader address-component/history cleanup remains separate",
+      "A24 original slide /5000 clarified; no divisor or weight changes"
+    ],
+    "geographyVerification": {
+      "browser": "Embedded localhost:3000; administrator; live API; read/export only",
+      "A19": "Not resolved: 34 Saudi region records with duplicates/city-like regions",
+      "A20": "Incomplete: 7128 Saudi city rows; 5916 empty postal-code fields; 193 repeated displayed name/region groups requiring review; not every homonym can be merged automatically"
+    },
+    "validation": {
+      "backendTests": 58,
+      "contactsChecks": 19,
+      "shipmentChecks": 46,
+      "storageChecks": 33,
+      "kycChecks": 25,
+      "backendCompile": "passed",
+      "frontendTypecheck": "passed",
+      "frontendBuild": "passed",
+      "browser": "Malformed national code blocked with inline Arabic error and submit summary; draft restored without saving"
+    },
+    "otherAreas": "All other feature progress, partial work and exclusions unchanged"
   }
 }

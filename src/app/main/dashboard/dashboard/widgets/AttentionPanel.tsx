@@ -11,11 +11,11 @@ import {
 import { overviewCount } from "app/shared-components/overview/Utils";
 import { useGetKycRequestsQuery } from "src/app/main/kyc-app/KycApi";
 import { canViewKycRequests, kycStatus } from "src/app/main/kyc-app/Utils";
-import { useGetDashboardAlertsQuery } from "../../DashboardApi";
 import {
-  dashboardScopeLabel,
-  toDashboardPeriodTitle,
-} from "../../Utils";
+  type DashboardAlerts,
+  useGetDashboardAlertsQuery,
+} from "../../DashboardApi";
+import { dashboardScopeLabel, toDashboardPeriodTitle } from "../../Utils";
 import {
   mapDashboardAlerts,
   type DashboardAlertKey,
@@ -53,7 +53,10 @@ export default function AttentionPanel({ period }: { period: string }) {
       { period },
       { refetchOnMountOrArgChange: true },
     ),
-    alerts = query.currentData === undefined ? null : mapDashboardAlerts(query.currentData),
+    alerts =
+      query.currentData === undefined
+        ? null
+        : mapDashboardAlerts(query.currentData),
     // Pending KYC requests come from the requests list (status filter, one row,
     // total only). They are not period-scoped. Administrator-only, like review.
     canReviewKyc = canViewKycRequests(user),
@@ -65,10 +68,19 @@ export default function AttentionPanel({ period }: { period: string }) {
       typeof kycPending.currentData?.total === "number"
         ? kycPending.currentData.total
         : null,
-    // Links point only at existing routes. The shipments and payments lists do
-    // not read filter query parameters, so the links open the plain lists.
-    // There is no support-ticket or SLA route/endpoint in this frontend or in
-    // the API specification: urgent tickets are shown as a count without a link.
+    // Use server-returned period bounds so the drilldown matches the alert count.
+    rawAlerts =
+      query.currentData &&
+      ("data" in query.currentData
+        ? query.currentData.data
+        : query.currentData),
+    delayFilters = (rawAlerts as DashboardAlerts | undefined)
+      ?.delayedShipmentsFilter,
+    delaySearch = new URLSearchParams({
+      isDelayed: "true",
+      ...(delayFilters?.dateFrom ? { dateFrom: delayFilters.dateFrom } : {}),
+      ...(delayFilters?.dateTo ? { dateTo: delayFilters.dateTo } : {}),
+    }).toString(),
     items: {
       key: DashboardAlertKey;
       title: string;
@@ -86,7 +98,7 @@ export default function AttentionPanel({ period }: { period: string }) {
         key: "shipments_delayed",
         title: "DELAYED_SHIPMENTS",
         to: hasOperationPermission("shipments", "view", user)
-          ? "/shipments/all/all"
+          ? `/shipments/all/all?${delaySearch}`
           : undefined,
         linkTitle: "OPEN_SHIPMENTS",
       },
@@ -111,8 +123,7 @@ export default function AttentionPanel({ period }: { period: string }) {
                 : undefined,
               linkTitle: "OPEN_KYC_REQUESTS",
               hint: "KYC_PENDING_ALL_PERIODS",
-              count:
-                alerts?.values.merchants_need_approval ?? kycPendingCount,
+              count: alerts?.values.merchants_need_approval ?? kycPendingCount,
             },
           ]
         : []),
@@ -132,7 +143,8 @@ export default function AttentionPanel({ period }: { period: string }) {
         <OverviewEmpty tone="warning">{t("UNEXPECTED_RESPONSE")}</OverviewEmpty>
       ) : (
         items.map(({ key, title, to, linkTitle, hint, count: given }) => {
-          const count = given !== undefined ? given : (alerts?.values[key] ?? null),
+          const count =
+              given !== undefined ? given : alerts?.values[key] ?? null,
             severity = severityOf(key, count),
             color = severityColor[severity];
           return (

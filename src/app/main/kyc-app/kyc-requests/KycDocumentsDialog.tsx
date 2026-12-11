@@ -21,6 +21,7 @@ export default function KycDocumentsDialog({
   const { t } = useTranslation("kycApp");
   const rows = [
     ["NAME", request.name],
+    ["NATIONAL_SHORT_ADDRESS", request.nationalShortAddress],
     ["CR_NUMBER", request.crNumber],
     ["TAX_NUMBER", request.taxNumber],
     ["NOTES", request.notes],

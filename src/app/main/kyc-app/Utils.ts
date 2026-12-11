@@ -56,6 +56,7 @@ export const safeHttpUrl = (value?: string | null): string | undefined => {
 
 /** Document links an administrator can open for a submission. */
 export const kycDocumentKeys = [
+  "ibanCertificateUrl",
   "identityUrl",
   "crUrl",
   "taxCertificateUrl",
@@ -63,6 +64,7 @@ export const kycDocumentKeys = [
 ] as const;
 export const toKycDocumentTitle = (key: string) =>
   ({
+    ibanCertificateUrl: "IBAN_CERTIFICATE",
     identityUrl: "IDENTITY_DOCUMENT",
     crUrl: "CR_DOCUMENT",
     taxCertificateUrl: "TAX_CERTIFICATE",

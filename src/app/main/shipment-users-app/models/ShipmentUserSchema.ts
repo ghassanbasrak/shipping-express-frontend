@@ -4,6 +4,8 @@ import {
   requiredStringValidation,
   optionalStringValidation,
   requiredEnumValidation,
+  nationalShortAddressValidation,
+  isValidSaudiMobile,
 } from "src/app/main/utils/validations";
 import IShipmentUser, { IShipmentUserAddress } from "./IShipmentUser";
 import { shipmentUserTypes } from "../Utils";
@@ -42,8 +44,11 @@ export const shipmentUserSchema = (t: TFunction) =>
           cityId: optionalStringValidation(),
           street: optionalStringValidation(),
           zipCode: optionalStringValidation(),
-          nationalAddress: optionalStringValidation(),
+          nationalAddress: nationalShortAddressValidation({ error: t("INVALID_SHORT_ADDRESS") }).optional().nullable(),
         })
         .passthrough(),
     })
-    .passthrough();
+    .passthrough().superRefine((value, ctx) => {
+      if (!isValidSaudiMobile(value.phone, value.phoneCountry))
+        ctx.addIssue({ code: "custom", path: ["phone"], message: t("INVALID_PHONE") });
+    });

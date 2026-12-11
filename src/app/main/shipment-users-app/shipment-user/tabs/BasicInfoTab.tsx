@@ -87,8 +87,9 @@ export default function BasicInfoTab({
             disabled={disabled}
             label={t("NATIONAL_ADDRESS")}
             placeholder={t("NATIONAL_ADDRESS_PLACEHOLDER")}
+            inputProps={{ dir: "ltr", autoCapitalize: "characters" }}
             error={!!fieldState.error}
-            helperText={fieldState.error?.message}
+            helperText={fieldState.error?.message || t("SHORT_ADDRESS_FORMAT")}
           />
         )}
       />

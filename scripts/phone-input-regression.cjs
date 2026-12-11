@@ -65,7 +65,7 @@ check('Country-only change never discards stored digits or zeros',()=>{
 });
 check('Arabic digits normalize before package masking',()=>{
  const p=input({name:'phone'},''), event={currentTarget:new HTMLInputElement('+٩٦٦ ٠٥١٢٣٤٥٦٧٨')};
- p.inputProps.onInputCapture(event);assert.equal(event.currentTarget.value,'+966 0512345678');
+ p.inputProps.onInputCapture(event);assert.equal(event.currentTarget.value,'+966 512345678');
  assert.equal(phoneExports.phoneDigits('۰۵۱۲۳۴۵۶۷۸'),'0512345678');
 });
 check('Serialized phone retains all digits on a new prefix',()=>{
@@ -89,5 +89,38 @@ check('Reselecting the current country also retains national digits',()=>{
 check('ASCII entry does not overwrite the browser value tracker',()=>{
  const p=input({name:'phone'},'');const target={get value(){return '+966 5';},set value(_){throw new Error('ordinary input must not be assigned');}};
  p.inputProps.onInputCapture({currentTarget:target});
+});
+check('Saudi local and international entry produce the same canonical stored value',()=>{
+ for(const raw of ['0555123456','+966555123456','+966-0555123456','٠٥٥٥١٢٣٤٥٦']) {
+  assert.equal(phoneExports.splitPhoneValue(raw).number,'555123456');
+  const p=input({name:'phone'},'');const event={currentTarget:new HTMLInputElement(raw)};
+  p.inputProps.onInputCapture(event);
+  assert.equal(phoneExports.phoneDigits(event.currentTarget.value),'966555123456');
+ }
+ const p=input({name:'phone'},'');p.onChange({countryCode:966,areaCode:'055',phoneNumber:'5123456'});
+ assert.equal(lastValue,'+966-555123456');
+});
+check('Loaded Saudi values normalize without changing international leading zeros',()=>{
+ values={phoneCountry:'+966'};input({name:'phone',codeName:'phoneCountry'},'0555123456');
+ assert.equal(codeWrite[0],'phone');assert.equal(codeWrite[1],'555123456');
+ assert.equal(phoneExports.nationalPhoneDigits('02012345678','+44'),'02012345678');
+ assert.equal(phoneExports.phoneInputValue('+44 02012345678','+44'),'+44 02012345678');
+ assert.equal(phoneExports.splitPhoneValue('+39-0123456789').number,'0123456789');
+});
+check('Displayed dial codes override package metadata without losing international zeros',()=>{
+ const p=input({name:'phone'},'');
+ p.onChange({countryCode:390,phoneNumber:'612345678'},{target:{value:'+39 0612345678'}});
+ assert.equal(lastValue,'+390612345678');
+ p.onChange({countryCode:96,phoneNumber:'6412345678'},{target:{value:'+96 6412345678'}});
+ assert.equal(lastValue,'+966-412345678');
+});
+check('Invalid Saudi local entry stays Saudi for validation',()=>{
+ assert.equal(phoneExports.phoneInputValue('0412345678','+966'),'+9660412345678');
+});
+check('Pasting between country masks preserves the complete entered number',()=>{
+ const p=input({name:'phone'},'+12025550123');
+ p.inputProps.onInputCapture({currentTarget:new HTMLInputElement('+966555123456')});
+ p.onChange({countryCode:966,phoneNumber:'55512345'},{target:{value:'+96655512345'}});
+ assert.equal(lastValue,'+966-555123456');
 });
 console.log(checks+' phone-input checks passed');

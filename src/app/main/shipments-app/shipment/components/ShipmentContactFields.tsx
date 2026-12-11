@@ -264,6 +264,7 @@ export default function ShipmentContactFields({
         <ShipmentField
           name={`${path}${prefix}NationalAddress`}
           label={t("NATIONAL_ADDRESS")}
+          helper={t("SHORT_ADDRESS_FORMAT")}
           icon="heroicons-outline:identification"
           required
           disabled={disabled}

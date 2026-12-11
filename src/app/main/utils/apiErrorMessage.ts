@@ -1,6 +1,25 @@
 import i18n from "i18next";
 
 const messages: Record<string, string> = {
+  "An identical contact already exists for this account": "جهة الاتصال هذه موجودة بالفعل في حسابك. اخترها من الجهات المحفوظة أو عدّلها بدلاً من إضافتها مرة أخرى.",
+  "National short address must contain four letters and four digits": "أدخل العنوان الوطني المختصر بصيغة 4 أحرف إنجليزية ثم 4 أرقام، مثل RAGI2929.",
+  "National short address fields do not match": "العنوان الوطني المختصر لا يطابق الرمز الموجود ضمن عنوان الشارع. صحح العنوان ثم أعد المحاولة.",
+  "Waybill assets could not be loaded in time. Please try again.": "تأخر تحميل شعار البوليصة أو خطوطها. أعد المحاولة، وإذا تكرر الخطأ فتواصل مع الدعم.",
+  "Waybill rendering timed out. Please try again.": "تأخر إنشاء البوليصة على الخادم. أعد المحاولة، وإذا تكرر الخطأ فتواصل مع الدعم.",
+  "Shipping company logo could not be loaded": "تعذر تحميل شعار شركة الشحن. يرجى التحقق من رابط الشعار والمحاولة مجدداً.",
+  "Shipping company logo is missing": "أضف شعار شركة الشحن قبل طباعة البوليصة.",
+  "Upload the shipping company logo using the media uploader": "رابط شعار شركة الشحن غير مدعوم. أعد رفع الشعار من إعدادات شركة الشحن.",
+  "Shipment address details are unavailable": "بيانات عنوان الشحنة غير متوفرة لطباعة البوليصة.",
+  "Shipment COD amount is unavailable": "مبلغ التحصيل غير متوفر. راجع بيانات الشحنة قبل الطباعة.",
+  "Shipment tracking number cannot be printed as a barcode": "تعذر طباعة رقم التتبع كرمز شريطي. راجع رقم التتبع المسجل.",
+  "You already have a pending KYC request":
+    "لديك طلب تحقق من الهوية قيد المراجعة بالفعل.",
+  "Your KYC is already approved": "تم اعتماد التحقق من هويتك بالفعل.",
+  "Only pending KYC requests can be reviewed":
+    "يمكن مراجعة طلبات التحقق المعلقة فقط. حدّث القائمة.",
+  "Only merchants can submit KYC requests": "تقديم طلب التحقق متاح للتجار فقط.",
+  "KYC approval is required before withdrawing COD funds":
+    "يجب اعتماد التحقق من هوية التاجر قبل سحب مستحقات الدفع عند الاستلام.",
   "Reason does not match transaction type":
     "سبب تعديل الرصيد غير متوافق مع نوع العملية.",
   "Adjustment reason does not match transaction direction":
@@ -83,7 +102,11 @@ const technical =
 export function localizeErrorText(message: unknown, fallback: string): string {
   if (typeof message !== "string" || !message.trim() || technical.test(message))
     return fallback;
-  const text = message.trim();
+  // Older deployed renderers return the raw Puppeteer timeout in a JSON Blob.
+  const text = message.trim().replace(
+    /^Navigation timeout of \d+ ms exceeded$/,
+    "Waybill rendering timed out. Please try again.",
+  );
   if (!i18n.language?.startsWith("ar"))
     return text.length <= 500 ? text : fallback;
   if (messages[text]) return messages[text];

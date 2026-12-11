@@ -1,4 +1,5 @@
 import { getApiErrorMessage } from "src/app/main/utils/apiErrorMessage";
+import { isValidSaudiMobile } from "src/app/main/utils/validations";
 import { useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { FormProvider } from "app/shared-components/form-validation/FormProvider";
@@ -48,6 +49,12 @@ export default function ContactVerificationForm({
                 z
                   .string()
                   .regex(/^\+[1-9]\d{0,3}-?[1-9]\d{4,14}$/, t("INVALID_PHONE")),
+              )
+              .refine(
+                (value) =>
+                  !value.startsWith("+966") ||
+                  isValidSaudiMobile(value.replace(/^\+966-?/, "")),
+                t("INVALID_PHONE"),
               )
           : validation(t).email,
         code: challenge.sent

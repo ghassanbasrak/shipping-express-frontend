@@ -6,6 +6,8 @@ import {
   optionalStringValidation,
   requiredNumberValidation,
   optionalBooleanValidation,
+  nationalShortAddressValidation,
+  isValidSaudiMobile,
 } from "../../utils/validations";
 const name = (t: (key: string) => string) =>
   requiredStringValidation({ error: t("REQUIRED") })
@@ -20,13 +22,14 @@ export const warehouseSchema = (t: (key: string) => string) =>
     mapAddress: optionalStringValidation(),
     information: optionalStringValidation(),
     pickup: z.object({
-      phone: name(t).regex(/^\+\d{1,4}-\d{6,10}$/, t("INVALID_PICKUP_PHONE")),
+      phone: name(t).regex(/^\+\d{1,4}-\d{6,10}$/, t("INVALID_PICKUP_PHONE"))
+        .refine(value => !value.startsWith("+966-") || isValidSaudiMobile(value.slice(5)), t("INVALID_PICKUP_PHONE")),
       email: z.union([z.literal(""), z.string().email()]).optional(),
       countryId: name(t),
       stateId: name(t),
       cityId: name(t),
       street: name(t).max(45),
-      nationalAddress: name(t),
+      nationalAddress: nationalShortAddressValidation({ required: true, requiredError: t("REQUIRED"), error: t("INVALID_SHORT_ADDRESS") }),
       zipCode: optionalStringValidation(),
     }),
   });

@@ -18,7 +18,9 @@ export default function SignInPhonePage() {
       product
     >
       <AuthForm
-        schema={z.object({ phoneCountry: v.phoneCountry, phone: v.phone })}
+        schema={z
+          .object({ phoneCountry: v.phoneCountry, phone: v.phone })
+          .superRefine(v.validatePhone)}
         defaults={{ phoneCountry: "+966", phone: "" }}
         submit={t("SEND_CODE")}
         onSubmit={async ({ phoneCountry, phone }) => {

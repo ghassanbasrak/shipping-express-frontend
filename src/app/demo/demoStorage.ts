@@ -96,7 +96,7 @@ export function ensureDemoStorage(
           stateId: state?.id || "",
           cityId: city?.id || "",
           street: "Warehouse pickup street",
-          nationalAddress: "WH1234",
+          nationalAddress: "WHSR1234",
           zipCode: city?.postalCode || "",
         },
         name: "Riyadh warehouse / مستودع الرياض",

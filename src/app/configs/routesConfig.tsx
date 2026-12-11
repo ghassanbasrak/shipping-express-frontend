@@ -34,6 +34,7 @@ import MerchantStatisticsAppConfig from "../main/merchant-statistics-app/Merchan
 import TransactionsAppConfig from "../main/transactions-app/TransactionsAppConfig";
 import TransactionReportsAppConfig from "../main/transaction-reports-app/TransactionReportsAppConfig";
 
+import PublicTrackingConfig from "../main/shipments-app/PublicTrackingConfig";
 import ShipmentsAppConfig from "../main/shipments-app/ShipmentsAppConfig";
 
 import CancelShipmentRequestsAppConfig from "../main/cancel-shipment-requests-app/CancelShipmentRequestsAppConfig";
@@ -51,6 +52,7 @@ import ShipmentReportsAppConfig from "../main/shipment-reports-app/ShipmentRepor
 import StorageSubscriptionsAppConfig from "../main/storage-subscriptions-app/StorageSubscriptionsAppConfig";
 import StorageAppConfig from "../main/storage-app/StorageAppConfig";
 const routeConfigs: FuseRouteConfigsType = [
+  PublicTrackingConfig,
   StorageAppConfig,
   StorageSubscriptionsAppConfig,
   DashboardPageConfig,

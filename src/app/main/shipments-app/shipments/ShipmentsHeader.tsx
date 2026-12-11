@@ -9,7 +9,7 @@ import {
   useGetShippingCompaniesQuery,
   useGetShippingCompanyQuery,
 } from "../../shipping-companies-app/ShippingCompaniesApi";
-import { Link, useLocation, useParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { Alert, Button, Input } from "@mui/material";
 
 import { useSelector } from "react-redux";
@@ -34,11 +34,13 @@ import {
   toShipmentPaymentStatusTitle,
 } from "../Utils";
 import {
+  newShipmentsInstance,
   selectShipmentsFilters,
   setShipmentsSearchText,
   setShipmentsShippingCompanyIdFilter,
   setShipmentsShippingTypeFilter,
   setShipmentsShipmentTypeFilter,
+  setShipmentsIsDelayedFilter,
   setShipmentsIsReturnedFilter,
   setShipmentsStatusFilters,
   setShipmentsPaymentStatusFilter,
@@ -57,6 +59,7 @@ export default function ShipmentsHeader({
     dispatch = useAppDispatch(),
     user = useAppSelector(selectUser),
     location = useLocation(),
+    navigate = useNavigate(),
     { shippingCompanyId = "all", shippingType = "all" } = useParams(),
     filters = useSelector(selectShipmentsFilters) as GetShipmentsApiArg & {
       viewType: string;
@@ -273,6 +276,15 @@ export default function ShipmentsHeader({
                 ]
               : []),
             dropdown(
+              "DELAYED_SHIPMENTS",
+              filters.isDelayedFilter,
+              setShipmentsIsDelayedFilter,
+              [
+                { label: t("YES"), value: "true" },
+                { label: t("NO"), value: "false" },
+              ],
+            ),
+            dropdown(
               "RETURNED_SHIPMENT",
               filters.isReturnedFilter,
               setShipmentsIsReturnedFilter,
@@ -309,6 +321,24 @@ export default function ShipmentsHeader({
             },
           ]}
         />
+        <Button
+          variant="outlined"
+          color="primary"
+          size="small"
+          onClick={() => {
+            dispatch(
+              newShipmentsInstance({
+                merchantIdFilter: fixedUserId || "",
+                shippingCompanyIdFilter: shippingCompanyId,
+                shippingTypeFilter: shippingType,
+              }),
+            );
+            if (location.search) navigate(location.pathname, { replace: true });
+          }}
+          data-testid="shipments-reset-filters"
+        >
+          {t("RESET_FILTERS")}
+        </Button>
       </FeatureHeaderToolbar>
       {(carrierList.isError || carrierItem.isError) && (
         <>

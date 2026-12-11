@@ -8,13 +8,11 @@ export const canViewShipmentReports = (user: User | null) =>
 
 export const shipmentReportPeriods = Object.values(revenuePeriods);
 export type CarrierReportScope = "all" | "local" | "international" | "cod";
-// "cod" is intentionally not offered: COD stages are all-carrier in the source
-// contract (dashboard COD_STAGE_SCOPE), so per-carrier rows would repeat the same
-// numbers. Re-add once the backend confirms companyId is honoured for type=cod.
 export const carrierReportScopes: CarrierReportScope[] = [
   "all",
   "local",
   "international",
+  "cod",
 ];
 export const toCarrierReportScopeTitle = (value: string) =>
   ({

@@ -7,6 +7,8 @@ import {
   requiredNumberValidation,
   optionalStringValidation,
   optionalBooleanValidation,
+  isNationalShortAddress,
+  isValidSaudiMobile,
 } from "src/app/main/utils/validations";
 import { shipmentVolumetricWeight } from "../Utils";
 import type IStorageProduct from "../../storage-app/models/IStorageProduct";
@@ -210,7 +212,7 @@ export const shipmentSchema = (
             !/[A-Za-z0-9]+/.test(get("Name") || "")
           )
             issue([...path, `${prefix}Name`], "cAN_ONLY_ENGLISH_LETTERS");
-          if (
+          if (!isValidSaudiMobile(get("Phone"), get("PhoneCountry") || "+966") ||
             !/^[0-9]{6,10}$/.test(
               (get("Phone") || "").replace(/[٠-٩]/g, (d) =>
                 String("٠١٢٣٤٥٦٧٨٩".indexOf(d)),
@@ -224,6 +226,8 @@ export const shipmentSchema = (
               ? "SENDER_NATIONAL_ADDRESS_REQUIRED"
               : "RECEIVER_NATIONAL_ADDRESS_REQUIRED",
           );
+          if (get("NationalAddress") && !isNationalShortAddress(get("NationalAddress")))
+            issue([...path, `${prefix}NationalAddress`], "INVALID_SHORT_ADDRESS");
         }
         required(
           "CountryId",

@@ -1,3 +1,4 @@
+import { getApiErrorMessage } from "src/app/main/utils/apiErrorMessage";
 import { PDFDocument } from "pdf-lib";
 export function downloadShipmentBlob(blob: Blob, name: string) {
   const url = URL.createObjectURL(blob),
@@ -19,11 +20,12 @@ export async function shipmentDocumentBlob(url: string) {
   return response.blob();
 }
 // A failed label aborts the entire merge; never silently download an incomplete batch.
-export async function mergeShipmentLabels(urls: string[]) {
+export async function mergeShipmentLabels(urls: (string | Blob)[]) {
   if (!urls.length) throw new Error("No shipment labels");
   const merged = await PDFDocument.create();
   for (const url of urls) {
-    const blob = await shipmentDocumentBlob(url),
+    const blob =
+        typeof url === "string" ? await shipmentDocumentBlob(url) : url,
       bytes = await blob.arrayBuffer();
     if (blob.type.startsWith("image/")) {
       const image = blob.type.includes("png")
@@ -98,4 +100,31 @@ export async function downloadShipmentInvoice(
     );
   }
   pdf.save(name.replace(/[<>:"/\\|?*]/g, "-") + ".pdf");
+}
+
+/** Binary downloads may return a JSON API error wrapped in an Axios Blob. */
+export async function shipmentDocumentErrorMessage(
+  error: unknown,
+  fallback: string,
+) {
+  const value = error as { data?: unknown; response?: { data?: unknown } };
+  const body = value?.data ?? value?.response?.data;
+  if (body instanceof Blob && body.size < 128 * 1024) {
+    try {
+      const decoded = JSON.parse(await body.text());
+      return getApiErrorMessage(
+        {
+          ...value,
+          data: decoded,
+          ...(value.response
+            ? { response: { ...value.response, data: decoded } }
+            : {}),
+        },
+        fallback,
+      );
+    } catch {
+      /* Non-JSON proxy errors use the translated document fallback. */
+    }
+  }
+  return getApiErrorMessage(error, fallback);
 }

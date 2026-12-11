@@ -3,17 +3,30 @@ import { Controller, useFormContext, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import MediaInput from "app/shared-components/media-input/MediaInput";
 import { MediaInputTypes } from "app/shared-components/media-input/Utils";
-import { KycForm, kycFieldsByType, kycRequiredFields } from "../models/KycSchema";
+import {
+  KycForm,
+  kycFieldsByType,
+  kycRequiredFields,
+} from "../models/KycSchema";
 import { kycUserTypes, toKycUserTypeTitle } from "../Utils";
 
-const textFields = ["name", "crNumber", "taxNumber", "notes"] as const;
+const textFields = [
+  "name",
+  "crNumber",
+  "taxNumber",
+  "nationalShortAddress",
+  "notes",
+] as const;
 const fileFields = [
+  "ibanCertificateUrl",
   "identityUrl",
   "crUrl",
   "taxCertificateUrl",
   "freelanceDocumentUrl",
 ] as const;
 const labels: Record<string, string> = {
+  ibanCertificateUrl: "IBAN_CERTIFICATE",
+  nationalShortAddress: "NATIONAL_SHORT_ADDRESS",
   name: "NAME",
   crNumber: "CR_NUMBER",
   taxNumber: "TAX_NUMBER",
@@ -23,43 +36,6 @@ const labels: Record<string, string> = {
   taxCertificateUrl: "TAX_CERTIFICATE",
   freelanceDocumentUrl: "FREELANCE_DOCUMENT",
 };
-
-/**
- * IBAN certificate and national short address are prepared for the backend but
- * stay disabled: they are not form fields, so they can never be submitted or
- * stored until the API supports them.
- */
-function PendingBackendFields() {
-  const { t } = useTranslation("kycApp");
-  return (
-    <div
-      className="mt-8 p-16 rounded-12 border border-divider space-y-16"
-      data-testid="kyc-pending-backend-fields"
-    >
-      <Typography className="font-semibold">
-        {t("AWAITING_BACKEND_TITLE")}
-      </Typography>
-      <Typography className="text-12" color="text.secondary">
-        {t("AWAITING_BACKEND_SUPPORT")}
-      </Typography>
-      <TextField
-        disabled
-        fullWidth
-        label={t("NATIONAL_SHORT_ADDRESS")}
-        value=""
-        inputProps={{ "data-testid": "kyc-national-address-disabled" }}
-      />
-      <TextField
-        disabled
-        fullWidth
-        label={t("IBAN_CERTIFICATE")}
-        value=""
-        placeholder={t("UPLOAD_UNAVAILABLE")}
-        inputProps={{ "data-testid": "kyc-iban-certificate-disabled" }}
-      />
-    </div>
-  );
-}
 
 export default function KycFormFields({
   onBusy,
@@ -77,7 +53,12 @@ export default function KycFormFields({
     formState: { errors },
   } = useFormContext<KycForm>();
   const userType = useWatch({ control, name: "userType" });
-  const visible = kycFieldsByType[userType] || [];
+  const visible = [
+    ...(kycFieldsByType[userType] || []),
+    ...(userType
+      ? (["ibanCertificateUrl", "nationalShortAddress"] as (keyof KycForm)[])
+      : []),
+  ];
   const required = kycRequiredFields[userType] || [];
   return (
     <div className="mt-16 flex flex-col gap-16">
@@ -144,7 +125,6 @@ export default function KycFormFields({
             onBusy={onBusy}
           />
         ))}
-      <PendingBackendFields />
     </div>
   );
 }

@@ -1,4 +1,8 @@
 const locale = {
+  INVALID_SHORT_ADDRESS:
+    "Enter four letters followed by four digits, e.g. RRRD2929",
+  INVALID_DOCUMENT_URL: "Attach a valid document URL",
+
   REQUIRED_FIELD: "This field is required",
   RETRY: "Retry",
   CLOSE: "Close",
@@ -44,32 +48,43 @@ const locale = {
   FREELANCE_DOCUMENT: "Freelance document",
   REJECTION_NOTES: "Rejection notes",
   AWAITING_BACKEND_TITLE: "Coming soon",
-  AWAITING_BACKEND_SUPPORT: "These items are not accepted by the server yet. They are disabled and are not sent.",
+  AWAITING_BACKEND_SUPPORT:
+    "These items are not accepted by the server yet. They are disabled and are not sent.",
   NATIONAL_SHORT_ADDRESS: "National short address",
   IBAN_CERTIFICATE: "IBAN certificate",
   UPLOAD_UNAVAILABLE: "Upload unavailable",
   KYC_DIALOG_TITLE: "Verify your account",
-  KYC_DIALOG_INTRO: "Choose your account type and provide the required documents. An administrator will review them.",
+  KYC_DIALOG_INTRO:
+    "Choose your account type and provide the required documents. An administrator will review them.",
   KYC_BUSY: "Please wait for the current upload or submission to finish",
   KYC_SUBMITTED_SUCCESSFULLY: "Verification documents submitted for review",
-  SOMETHING_WENT_WRONG_WHEN_SUBMIT_KYC: "Something went wrong when submitting the documents",
+  SOMETHING_WENT_WRONG_WHEN_SUBMIT_KYC:
+    "Something went wrong when submitting the documents",
   KYC_REQUIRED_TITLE: "Verification required for withdrawals.",
-  KYC_REQUIRED_MESSAGE: "You can keep using the platform. Verify your account to enable withdrawing funds.",
-  KYC_PENDING_MESSAGE: "Your verification documents are under review. Withdrawals will be enabled once they are approved.",
-  KYC_REJECTED_MESSAGE: "Your verification was rejected. Submit your documents again to enable withdrawals.",
+  KYC_REQUIRED_MESSAGE:
+    "You can keep using the platform. Verify your account to enable withdrawing funds.",
+  KYC_PENDING_MESSAGE:
+    "Your verification documents are under review. Withdrawals will be enabled once they are approved.",
+  KYC_REJECTED_MESSAGE:
+    "Your verification was rejected. Submit your documents again to enable withdrawals.",
   KYC_APPROVED_MESSAGE: "Your account is verified.",
   KYC_CHECK_ERROR: "We couldn't check your verification status.",
   KYC_WITHDRAW_BLOCKED: "Verify your account before requesting a withdrawal.",
-  KYC_WITHDRAW_PENDING: "Your verification is under review. Withdrawals open once it is approved.",
+  KYC_WITHDRAW_PENDING:
+    "Your verification is under review. Withdrawals open once it is approved.",
   BACK_TO_WITHDRAWALS: "Back to withdrawal requests",
   CONVERT_TO_CONFIRMED_TITLE: "Approve verification",
   CONVERT_TO_REFUSED_TITLE: "Reject verification",
-  CONVERT_TO_CONFIRMED_MESSAGE: "Approving enables withdrawals for this merchant. Review the documents first.",
-  CONVERT_TO_REFUSED_MESSAGE: "The merchant will be asked to submit their documents again.",
+  CONVERT_TO_CONFIRMED_MESSAGE:
+    "Approving enables withdrawals for this merchant. Review the documents first.",
+  CONVERT_TO_REFUSED_MESSAGE:
+    "The merchant will be asked to submit their documents again.",
   CONVERTED_TO_CONFIRMED_SUCCESSFULLY: "Verification approved",
   CONVERTED_TO_REFUSED_SUCCESSFULLY: "Verification rejected",
-  SOMETHING_WENT_WRONG_WHEN_CONVERT_TO_CONFIRMED: "Something went wrong when approving the verification",
-  SOMETHING_WENT_WRONG_WHEN_CONVERT_TO_REFUSED: "Something went wrong when rejecting the verification",
+  SOMETHING_WENT_WRONG_WHEN_CONVERT_TO_CONFIRMED:
+    "Something went wrong when approving the verification",
+  SOMETHING_WENT_WRONG_WHEN_CONVERT_TO_REFUSED:
+    "Something went wrong when rejecting the verification",
   DECISION_UNAVAILABLE: "This request can no longer be reviewed",
   KYC_STATUS: "Verification (KYC)",
   KYC_NOT_SUBMITTED: "Not submitted",

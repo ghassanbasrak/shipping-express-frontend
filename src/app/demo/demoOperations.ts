@@ -898,6 +898,22 @@ export async function handleDemoOperations(
         },
       ];
     }
+    if (method === "get" && id === "authorization" && action === "current") {
+      const own = db.requests
+        .filter(
+          (r) => r.userId === getDemoUser().id && r.type === "authorization",
+        )
+        .sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt));
+      const request =
+        own.find((r) => r.status === "approved") || own[0] || null;
+      return [
+        200,
+        {
+          status: request?.status || "none",
+          request: request ? requestView(db, request) : null,
+        },
+      ];
+    }
     const operationTypes = ["cancelShipment", "withdrew", "walletCharge"];
     const existing = db.requests.find((r) => r.id === id);
     if (

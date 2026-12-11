@@ -4,6 +4,7 @@ import {
   requiredStringValidation,
   optionalStringValidation,
   optionalNumberValidation,
+  isValidSaudiMobile,
 } from "src/app/main/utils/validations";
 import IMerchant from "./IMerchant";
 import MerchantModel from "./MerchantModel";
@@ -123,6 +124,8 @@ export const merchantSchema = (t: TFunction) =>
     })
     .passthrough()
     .superRefine((value, context) => {
+      if (value.phone && !isValidSaudiMobile(value.phone, value.phoneCountry || "+966"))
+        context.addIssue({ code: "custom", path: ["phone"], message: t("INVALID_PHONE_NUMBER") });
       if (value.taxNumber && !value.address.street)
         context.addIssue({
           code: "custom",

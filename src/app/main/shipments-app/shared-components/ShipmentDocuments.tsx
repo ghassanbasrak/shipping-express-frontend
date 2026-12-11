@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import {
   Alert,
   Button,
@@ -25,17 +25,16 @@ import { useAppSelector } from "app/store/hooks";
 import { selectUser } from "src/app/auth/user/store/userSlice";
 import Currency from "src/app/main/utils/currencyFormatter";
 import formatDate from "src/app/main/utils/dateFormatter";
-import {
-  useLazyGetShipmentLabelQuery,
-  useLazyGetShipmentQuery,
-} from "../ShipmentsApi";
+import { useLazyGetShipmentWaybillQuery } from "../ShipmentsApi";
 import IShipment from "../models/IShipment";
-import { decompressShipment, shipmentErrorMessage } from "../Utils";
+import { decompressShipment } from "../Utils";
 import {
+  shipmentDocumentErrorMessage,
   downloadShipmentBlob,
   downloadShipmentInvoice,
   shipmentDocumentBlob,
 } from "./documents";
+const PDFViewer = lazy(() => import("src/app/shared-components/PDFViewer"));
 export default function ShipmentDocuments({
   row,
   initialMode,
@@ -55,36 +54,47 @@ export default function ShipmentDocuments({
     [error, setError] = useState(""),
     [previewFailed, setPreviewFailed] = useState(false),
     invoice = useRef<HTMLDivElement>(null);
-  const [label] = useLazyGetShipmentLabelQuery(),
-    [getShipment] = useLazyGetShipmentQuery();
-  async function open(kind: string) {
+  const [getWaybill] = useLazyGetShipmentWaybillQuery();
+  const previewObjectUrl = useRef<string>();
+  const waybillBlob = useRef<Blob>();
+  const generation = useRef(0);
+  useEffect(
+    () => () => {
+      generation.current += 1;
+      if (previewObjectUrl.current)
+        URL.revokeObjectURL(previewObjectUrl.current);
+    },
+    [],
+  );
+  async function open(kind: string, refresh = false) {
+    const request = ++generation.current;
     setError("");
     setUrl("");
     setPreviewFailed(false);
     setMode(kind);
     setBusy(true);
     try {
-      let value =
-        kind === "label"
-          ? row.labelUrl
-          : kind === "image"
-            ? row.imageUrl
-            : row.invoiceUrl;
-      if (kind === "label" && !value) {
-        value = (
-          await label({
-            shipmentId: row.id,
-            trackingNumber: row.trackingNumber,
-          }).unwrap()
-        ).labelUrl;
-        if (!value) value = (await getShipment(row.id).unwrap()).labelUrl;
-        if (!value) throw new Error(t("LABEL_NOT_READY"));
+      if (previewObjectUrl.current)
+        URL.revokeObjectURL(previewObjectUrl.current);
+      previewObjectUrl.current = undefined;
+      waybillBlob.current = undefined;
+      let value = kind === "image" ? row.imageUrl : row.invoiceUrl;
+      if (kind === "label") {
+        value = row.labelUrl || row.originalLabelUrl;
+        if (!value || refresh) {
+          const blob = await getWaybill(row.id, false).unwrap();
+          if (request !== generation.current) return;
+          waybillBlob.current = blob;
+          value = URL.createObjectURL(blob);
+          previewObjectUrl.current = value;
+        }
       }
       setUrl(value || "");
     } catch (e) {
-      setError(shipmentErrorMessage(e, t("DOCUMENT_ERROR")));
+      if (request === generation.current)
+        setError(await shipmentDocumentErrorMessage(e, t("DOCUMENT_ERROR")));
     } finally {
-      setBusy(false);
+      if (request === generation.current) setBusy(false);
     }
   }
   useEffect(() => {
@@ -92,6 +102,9 @@ export default function ShipmentDocuments({
   }, [row.id, initialMode]);
   function close() {
     if (busy) return;
+    generation.current += 1;
+    if (previewObjectUrl.current) URL.revokeObjectURL(previewObjectUrl.current);
+    previewObjectUrl.current = undefined;
     setMode("");
     onClose?.();
   }
@@ -106,17 +119,31 @@ export default function ShipmentDocuments({
           `Invoice-${row.trackingNumber}`,
         );
       } else {
-        const blob = await shipmentDocumentBlob(url);
+        const blob =
+          mode === "label" && waybillBlob.current
+            ? waybillBlob.current
+            : await shipmentDocumentBlob(url);
         downloadShipmentBlob(
           blob,
           `${mode}-${row.trackingNumber}.${blob.type.startsWith("image/") ? "png" : "pdf"}`,
         );
       }
     } catch (e) {
-      setError(shipmentErrorMessage(e, t("DOCUMENT_ERROR")));
+      setError(await shipmentDocumentErrorMessage(e, t("DOCUMENT_ERROR")));
     } finally {
       setBusy(false);
     }
+  }
+  function previewError() {
+    if (
+      mode === "label" &&
+      url === row.labelUrl &&
+      row.originalLabelUrl &&
+      row.originalLabelUrl !== url
+    ) {
+      setUrl(row.originalLabelUrl);
+      waybillBlob.current = undefined;
+    } else setPreviewFailed(true);
   }
   const value = decompressShipment(row),
     products = value.products || [];
@@ -214,7 +241,7 @@ export default function ShipmentDocuments({
             <Alert
               severity="error"
               action={
-                <Button disabled={busy} onClick={() => open(mode)}>
+                <Button disabled={busy} onClick={() => open(mode, true)}>
                   {t("RETRY")}
                 </Button>
               }
@@ -232,11 +259,25 @@ export default function ShipmentDocuments({
                   onError={() => setPreviewFailed(true)}
                 />
               ) : (
-                <iframe
-                  title={t("DOCUMENT_PREVIEW")}
-                  src={url}
-                  className="w-full h-[65vh] border-0"
-                />
+                <Suspense fallback={<LinearProgress />}>
+                  <PDFViewer
+                    key={url}
+                    pdfUrl={url}
+                    onError={previewError}
+                    actions={{
+                      previous: t("PDF_PREVIOUS"),
+                      next: t("PDF_NEXT"),
+                    }}
+                    labels={{
+                      page: t("PDF_PAGE"),
+                      zoomIn: t("PDF_ZOOM_IN"),
+                      zoomOut: t("PDF_ZOOM_OUT"),
+                      fit: t("PDF_FIT"),
+                      loading: t("PDF_LOADING"),
+                      error: t("PREVIEW_FAILED"),
+                    }}
+                  />
+                </Suspense>
               )
             ) : mode === "invoice" ? (
               <div
@@ -318,10 +359,22 @@ export default function ShipmentDocuments({
               </div>
             ) : null)}
           {previewFailed && (
-            <Alert severity="warning">{t("PREVIEW_FAILED")}</Alert>
+            <Alert
+              severity="warning"
+              action={
+                <Button disabled={busy} onClick={() => open(mode, true)}>
+                  {t("RETRY")}
+                </Button>
+              }
+            >
+              {t("PREVIEW_FAILED")}
+            </Alert>
           )}
         </DialogContent>
         <DialogActions>
+          {/* Original carrier-waybill action is hidden for now; the viewer uses
+              labelUrl first and originalLabelUrl as the fallback. */}
+          {/* <Button>{t("ORIGINAL_CARRIER_LABEL")}</Button> */}
           <Button
             color="primary"
             variant="contained"

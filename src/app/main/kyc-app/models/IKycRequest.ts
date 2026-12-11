@@ -20,6 +20,8 @@ export default interface IKycRequest {
   taxCertificateUrl?: string;
   identityUrl?: string;
   freelanceDocumentUrl?: string;
+  ibanCertificateUrl?: string;
+  nationalShortAddress?: string;
   notes?: string;
   createdAt?: string;
   updatedAt?: string;

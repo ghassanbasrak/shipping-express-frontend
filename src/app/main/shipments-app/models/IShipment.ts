@@ -32,6 +32,8 @@ export default interface IShipment extends IShipmentDetails {
   pickupRefNumber?: string;
   trackingUrl?: string;
   labelUrl?: string;
+  originalLabelUrl?: string;
+  waybillVersion?: number;
   invoiceUrl?: string;
   imageUrl?: string;
   closeInvoiceNumber?: string;

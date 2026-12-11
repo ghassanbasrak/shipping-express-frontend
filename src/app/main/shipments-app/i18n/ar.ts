@@ -1,4 +1,22 @@
 const locale = {
+  INVALID_SHORT_ADDRESS: "أدخل 4 أحرف إنجليزية ثم 4 أرقام، مثل RAGI2929.",
+  SHORT_ADDRESS_FORMAT: "4 أحرف إنجليزية ثم 4 أرقام، مثل RAGI2929. التحقق هنا للصيغة فقط.",
+  PDF_PREVIOUS: "الصفحة السابقة",
+  PDF_NEXT: "الصفحة التالية",
+  PDF_PAGE: "الصفحة",
+  PDF_ZOOM_IN: "تكبير",
+  PDF_ZOOM_OUT: "تصغير",
+  PDF_FIT: "ملاءمة العرض",
+  PDF_LOADING: "جارٍ تحميل البوليصة",
+  ORIGINAL_CARRIER_LABEL: "بوليصة الناقل الأصلية",
+  PUBLIC_TRACKING_TITLE: "تتبّع شحنتك",
+  PUBLIC_TRACKING_SUBTITLE: "حالة شحنتك لدى أشامكو إكسبريس",
+  PUBLIC_TRACKING_LOADING: "جار تحميل حالة الشحنة",
+  PUBLIC_TRACKING_UNAVAILABLE: "تعذر العثور على حالة الشحنة. تحقق من رابط التتبع أو حاول مجدداً.",
+  PUBLIC_TRACKING_UPDATED: "آخر تحديث بتوقيت الرياض",
+
+  DELAYED_SHIPMENTS: "شحنات معلقة منذ أكثر من 7 أيام",
+
   CANCELLATION_REASON: "سبب إلغاء الشحنة",
   CANCELLATION_REASON_REQUIRED: "يرجى كتابة سبب إلغاء الشحنة.",
   CANCELLATION_REASON_PLACEHOLDER: "مثال: لم يعد العميل بحاجة إلى الطلب.",

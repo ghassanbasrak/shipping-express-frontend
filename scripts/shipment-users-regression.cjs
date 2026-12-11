@@ -92,6 +92,19 @@ const entity = {
 };
 const form = utils.toShipmentUserFormValues(entity);
 async function main() {
+  check("Saudi mobiles require nine national digits beginning with 5; international rules stay independent", () => {
+    for (const phone of ["455123456", "55512345", "5551234567", "0555123456"])
+      assert.equal(schema.safeParse({ ...form, phone, phoneCountry: "+966" }).success, false);
+    assert.equal(schema.safeParse({ ...form, phone: "555123456", phoneCountry: "+966" }).success, true);
+    assert.equal(schema.safeParse({ ...form, phone: "0123456789", phoneCountry: "+39" }).success, true);
+  });
+  check("short address rejects malformed values and normalizes English letters and Arabic digits", () => {
+    const valid = schema.parse({ ...form, address: { ...form.address, nationalAddress: " ragi٢٩٢٩ " } });
+    assert.equal(valid.address.nationalAddress, "RAGI2929");
+    for (const value of ["ABC123", "ABCDE1234", "ABCD12345", "1234ABCD", "AB CD1234", "راغي1234"])
+      assert.equal(schema.safeParse({ ...form, address: { ...form.address, nationalAddress: value } }).success, false);
+    assert.equal(schema.safeParse({ ...form, address: { ...form.address, nationalAddress: "" } }).success, true);
+  });
   check("entity defaults keep independent nested addresses", () => {
     const a = model.default({}),
       b = model.default({});

@@ -4,10 +4,12 @@ const locale = {
     "Welcome back, {{name}}. A clear view of your shipping operations and the work that needs attention.",
   OPEN_SHIPMENTS: "Open shipments",
   OPERATIONS_PERIOD: "Operations period",
-  OPERATIONS_SCOPE: "Total shipments, active merchants, activity, ranking, alerts and stages",
+  OPERATIONS_SCOPE:
+    "Total shipments, active merchants, activity, ranking, alerts and stages",
   CARRIER: "Shipping company",
   ALL_CARRIERS: "All carriers",
-  CARRIER_SCOPE: "Operations cards, stages and merchant ranking (alerts and activity are always all carriers)",
+  CARRIER_SCOPE:
+    "Operations cards, stages and merchant ranking (alerts and activity are always all carriers)",
   REVENUE_PERIOD: "Revenue period",
   REVENUE_SCOPE: "Revenue and revenue growth only",
   RETRY_CARRIERS: "Retry carriers",
@@ -43,7 +45,7 @@ const locale = {
   STAGE_COUNTS_HINT:
     "Stage counts are shown individually and may overlap. They are not a delivery rate.",
   COD_STAGE_SCOPE:
-    "COD stages cover all carriers. COD may also be included in local or international counts.",
+    "COD stages follow the selected carrier. COD may also be included in local or international counts.",
   MERCHANT_PERFORMANCE: "Merchant performance",
   RANK_BY: "Rank by",
   SHOW: "Show",
@@ -62,8 +64,10 @@ const locale = {
   PENDING_PAYMENTS: "Pending payments",
   MERCHANTS_AWAITING_APPROVAL: "Merchants awaiting approval",
   OPEN_KYC_REQUESTS: "Open KYC requests",
-  KYC_PENDING_ALL_PERIODS: "Counts every pending request, regardless of the selected period.",
-  ATTENTION_HINT: "Counts cover all carriers for the selected operations period. The alerts endpoint has no carrier filter.",
+  KYC_PENDING_ALL_PERIODS:
+    "Counts every pending request, regardless of the selected period.",
+  ATTENTION_HINT:
+    "Counts cover all carriers for the selected operations period. The alerts endpoint has no carrier filter.",
   RECENT_ACTIVITY: "Recent activity",
   ORDERS_RECEIVED: "Orders received",
   SHIPMENTS_DISPATCHED: "Shipments dispatched",
@@ -77,8 +81,10 @@ const locale = {
   REVIEW_WITHDRAWALS: "Review pending requests and receipts",
   SCOPE_OPERATIONS: "Operations",
   SCOPE_REVENUE: "Revenue",
-  UNEXPECTED_RESPONSE: "The server returned an unexpected response, so no value is shown. This is not a zero.",
-  PERIODS_DIFFER: "Operations cards use \"{{operations}}\" while revenue cards use \"{{revenue}}\". They are separate periods and are not directly comparable.",
+  UNEXPECTED_RESPONSE:
+    "The server returned an unexpected response, so no value is shown. This is not a zero.",
+  PERIODS_DIFFER:
+    'Operations cards use "{{operations}}" while revenue cards use "{{revenue}}". They are separate periods and are not directly comparable.',
   STATUS_PENDING: "Pending",
   STATUS_FAILED: "Failed",
   STATUS_CANCEL_REQUEST: "Cancellation requested",
@@ -86,7 +92,8 @@ const locale = {
   SEVERITY_WARNING: "Needs action",
   SEVERITY_CLEAR: "All clear",
   SEVERITY_UNAVAILABLE: "Unavailable",
-  SUPPORT_NO_WORKSPACE: "No support workspace is available in this application yet.",
+  SUPPORT_NO_WORKSPACE:
+    "No support workspace is available in this application yet.",
   OPEN_PAYMENTS: "Open payments",
   VIEW: "View",
   ROWS_SKIPPED: "{{count}} unreadable row(s) were skipped.",
@@ -99,7 +106,8 @@ const locale = {
   WMS_NO_SUPPLY_REQUESTS: "No supply requests have been submitted.",
   WMS_NO_PENDING: "No supply request is waiting for review.",
   WMS_NO_STOCK: "No inventory lines are recorded yet.",
-  WMS_INVALID_QUANTITIES: "{{count}} inventory line(s) have an unreadable quantity and are not counted.",
+  WMS_INVALID_QUANTITIES:
+    "{{count}} inventory line(s) have an unreadable quantity and are not counted.",
   WMS_STOCK_LINES: "Across {{count}} inventory line(s).",
   WMS_OPEN_SUPPLIES: "Open supply requests",
   WMS_OPEN_PRODUCTS: "Open stored products",

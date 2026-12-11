@@ -46,7 +46,7 @@ export function toShipmentUserFormValues(
     address: {
       ...address,
       street: parts[0],
-      nationalAddress: parts.slice(1).join(nationalAddressSeparator),
+      nationalAddress: address.shortCode || parts.slice(1).join(nationalAddressSeparator),
     },
   };
 }
@@ -68,6 +68,7 @@ export function toShipmentUserSaveValues(
         ? `${address.street || ""}${nationalAddressSeparator}${address.nationalAddress}`
         : address.street,
       zipCode: address.zipCode,
+      shortCode: address.nationalAddress || "",
     },
   };
   if (values.email) result.email = values.email;

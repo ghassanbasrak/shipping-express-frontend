@@ -200,6 +200,19 @@ export const optionalStringValidation = () => {
   return z.string().optional().nullable();
 };
 
+export const normalizeNationalShortAddress = (value: string) =>
+  value.trim().toUpperCase()
+    .replace(/[٠-٩]/g, digit => String(digit.charCodeAt(0) - 0x660))
+    .replace(/[۰-۹]/g, digit => String(digit.charCodeAt(0) - 0x6f0));
+export const isNationalShortAddress = (value: string) =>
+  /^[A-Z]{4}[0-9]{4}$/.test(normalizeNationalShortAddress(value));
+export const nationalShortAddressValidation = (params: {
+  error: string; required?: boolean; requiredError?: string;
+}) => z.string().transform(normalizeNationalShortAddress).superRefine((value, ctx) => {
+  if ((!value && params.required) || (value && !isNationalShortAddress(value)))
+    ctx.addIssue({ code: "custom", message: !value ? params.requiredError || params.error : params.error });
+});
+
 export const requiredStringValidation = (params?: {
   error?: string;
   minLength?: number;
@@ -405,6 +418,8 @@ export function validateEmail(string: string) {
 }
 
 export function validatePhone(string: string) {
+  const digits = string?.replace(/\D/g, "") || "";
+  if (string?.startsWith("+966")) return /^9665\d{8}$/.test(digits);
   return Boolean(
     Boolean(string) &&
       (string.startsWith("+968")
@@ -412,3 +427,7 @@ export function validatePhone(string: string) {
         : validator.isMobilePhone(string, "any")),
   );
 }
+
+/** Add Saudi mobile rules without changing existing validation for other countries. */
+export const isValidSaudiMobile = (number: string, countryCode = "+966") =>
+  countryCode !== "+966" || /^5\d{8}$/.test(number || "");

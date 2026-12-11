@@ -37,7 +37,7 @@ export default function ShipmentStages({
     query = useGetDashboardFlowQuery(
       {
         period,
-        companyId: type === "cod" ? undefined : companyId,
+        companyId,
         type,
       },
       { refetchOnMountOrArgChange: true },
@@ -54,8 +54,7 @@ export default function ShipmentStages({
       "returned",
       ...(type === "cod" ? (["refundedToCustomer"] as const) : []),
     ],
-    scope =
-      type === "cod" ? t("ALL_CARRIERS") : companyName || t("ALL_CARRIERS");
+    scope = companyName || t("ALL_CARRIERS");
   return (
     <OverviewSection
       title={t("SHIPMENT_STAGES")}
@@ -109,7 +108,9 @@ export default function ShipmentStages({
           </div>
         ))
       ) : (
-        <OverviewEmpty tone={query.currentData !== undefined ? "warning" : undefined}>
+        <OverviewEmpty
+          tone={query.currentData !== undefined ? "warning" : undefined}
+        >
           {t(
             query.currentData !== undefined
               ? "UNEXPECTED_RESPONSE"

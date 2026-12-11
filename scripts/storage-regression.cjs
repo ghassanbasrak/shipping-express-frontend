@@ -646,7 +646,7 @@ async function main() {
     const common = path.join(output, "backend-common-stub.ts");
     fs.writeFileSync(
       common,
-      'import {z} from "zod";export const objectId=z.string().regex(/^[0-9a-fA-F]{24}$/);export const page=z.any(),pageSize=z.any(),orderColumn=z.any(),orderDirection=z.any();',
+      'import {z} from "zod";export const objectId=z.string().regex(/^[0-9a-fA-F]{24}$/);export const dashboardPeriod=z.any(),page=z.any(),pageSize=z.any(),orderColumn=z.any(),orderDirection=z.any();',
     );
     const schemas = compile(
       [
@@ -670,6 +670,7 @@ async function main() {
       {
         "@app/api/validations/schema/common": common,
         "@app/utils/enums": path.join(backend, "src/utils/enums.ts"),
+        "@app/utils/national-address": path.join(backend, "src/utils/national-address.ts"),
         zod: require.resolve("zod"),
       },
     );

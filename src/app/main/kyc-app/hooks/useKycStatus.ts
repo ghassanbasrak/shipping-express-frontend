@@ -2,7 +2,7 @@ import { useAppSelector } from "app/store/hooks";
 import { selectUser } from "src/app/auth/user/store/userSlice";
 import { requiresContactVerification } from "src/app/auth/permissions";
 import { useGetMyKycQuery } from "../KycApi";
-import { KycState, requiresKyc, resolveKycState } from "../Utils";
+import { KycState, requiresKyc } from "../Utils";
 
 export type KycStatus = "inactive" | "loading" | "error" | KycState;
 
@@ -27,7 +27,7 @@ export default function useKycStatus(options?: { fresh?: boolean }) {
   if (active) {
     if (query.isError && !query.currentData) status = "error";
     else if (!query.currentData) status = "loading";
-    else status = resolveKycState(query.currentData.results, user.id);
+    else status = query.currentData.status;
   }
   return {
     status,

@@ -1,4 +1,7 @@
 const locale = {
+  INVALID_SHORT_ADDRESS: "Dört harf ve ardından dört rakam girin, ör. RRRD2929",
+  INVALID_DOCUMENT_URL: "Geçerli bir belge bağlantısı ekleyin",
+
   REQUIRED_FIELD: "Bu alan zorunludur",
   RETRY: "Tekrar dene",
   CLOSE: "Kapat",
@@ -44,32 +47,43 @@ const locale = {
   FREELANCE_DOCUMENT: "Serbest çalışma belgesi",
   REJECTION_NOTES: "Ret notları",
   AWAITING_BACKEND_TITLE: "Yakında",
-  AWAITING_BACKEND_SUPPORT: "Bu bilgiler henüz sunucu tarafından desteklenmiyor. Devre dışıdır ve gönderilmez.",
+  AWAITING_BACKEND_SUPPORT:
+    "Bu bilgiler henüz sunucu tarafından desteklenmiyor. Devre dışıdır ve gönderilmez.",
   NATIONAL_SHORT_ADDRESS: "Ulusal kısa adres",
   IBAN_CERTIFICATE: "IBAN belgesi",
   UPLOAD_UNAVAILABLE: "Yükleme kullanılamıyor",
   KYC_DIALOG_TITLE: "Hesabınızı doğrulayın",
-  KYC_DIALOG_INTRO: "Hesap türünüzü seçin ve gerekli belgeleri ekleyin. Bir yönetici bunları inceleyecektir.",
+  KYC_DIALOG_INTRO:
+    "Hesap türünüzü seçin ve gerekli belgeleri ekleyin. Bir yönetici bunları inceleyecektir.",
   KYC_BUSY: "Lütfen mevcut yükleme veya gönderimin bitmesini bekleyin",
   KYC_SUBMITTED_SUCCESSFULLY: "Doğrulama belgeleri incelemeye gönderildi",
-  SOMETHING_WENT_WRONG_WHEN_SUBMIT_KYC: "Belgeler gönderilirken bir hata oluştu",
+  SOMETHING_WENT_WRONG_WHEN_SUBMIT_KYC:
+    "Belgeler gönderilirken bir hata oluştu",
   KYC_REQUIRED_TITLE: "Para çekmek için doğrulama gerekli.",
-  KYC_REQUIRED_MESSAGE: "Platformu kullanmaya devam edebilirsiniz. Para çekmeyi etkinleştirmek için hesabınızı doğrulayın.",
-  KYC_PENDING_MESSAGE: "Doğrulama belgeleriniz inceleniyor. Onaylandığında para çekme etkinleşecek.",
-  KYC_REJECTED_MESSAGE: "Doğrulamanız reddedildi. Para çekmeyi etkinleştirmek için belgelerinizi tekrar gönderin.",
+  KYC_REQUIRED_MESSAGE:
+    "Platformu kullanmaya devam edebilirsiniz. Para çekmeyi etkinleştirmek için hesabınızı doğrulayın.",
+  KYC_PENDING_MESSAGE:
+    "Doğrulama belgeleriniz inceleniyor. Onaylandığında para çekme etkinleşecek.",
+  KYC_REJECTED_MESSAGE:
+    "Doğrulamanız reddedildi. Para çekmeyi etkinleştirmek için belgelerinizi tekrar gönderin.",
   KYC_APPROVED_MESSAGE: "Hesabınız doğrulandı.",
   KYC_CHECK_ERROR: "Doğrulama durumunuz kontrol edilemedi.",
   KYC_WITHDRAW_BLOCKED: "Para çekme talebinden önce hesabınızı doğrulayın.",
-  KYC_WITHDRAW_PENDING: "Doğrulamanız inceleniyor. Onaylandığında para çekme açılacak.",
+  KYC_WITHDRAW_PENDING:
+    "Doğrulamanız inceleniyor. Onaylandığında para çekme açılacak.",
   BACK_TO_WITHDRAWALS: "Para çekme taleplerine dön",
   CONVERT_TO_CONFIRMED_TITLE: "Doğrulamayı onayla",
   CONVERT_TO_REFUSED_TITLE: "Doğrulamayı reddet",
-  CONVERT_TO_CONFIRMED_MESSAGE: "Onay, bu satıcı için para çekmeyi etkinleştirir. Önce belgeleri inceleyin.",
-  CONVERT_TO_REFUSED_MESSAGE: "Satıcıdan belgelerini tekrar göndermesi istenecek.",
+  CONVERT_TO_CONFIRMED_MESSAGE:
+    "Onay, bu satıcı için para çekmeyi etkinleştirir. Önce belgeleri inceleyin.",
+  CONVERT_TO_REFUSED_MESSAGE:
+    "Satıcıdan belgelerini tekrar göndermesi istenecek.",
   CONVERTED_TO_CONFIRMED_SUCCESSFULLY: "Doğrulama onaylandı",
   CONVERTED_TO_REFUSED_SUCCESSFULLY: "Doğrulama reddedildi",
-  SOMETHING_WENT_WRONG_WHEN_CONVERT_TO_CONFIRMED: "Doğrulama onaylanırken bir hata oluştu",
-  SOMETHING_WENT_WRONG_WHEN_CONVERT_TO_REFUSED: "Doğrulama reddedilirken bir hata oluştu",
+  SOMETHING_WENT_WRONG_WHEN_CONVERT_TO_CONFIRMED:
+    "Doğrulama onaylanırken bir hata oluştu",
+  SOMETHING_WENT_WRONG_WHEN_CONVERT_TO_REFUSED:
+    "Doğrulama reddedilirken bir hata oluştu",
   DECISION_UNAVAILABLE: "Bu talep artık incelenemez",
   KYC_STATUS: "Doğrulama (KYC)",
   KYC_NOT_SUBMITTED: "Gönderilmedi",

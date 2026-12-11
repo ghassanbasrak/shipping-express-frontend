@@ -1,3 +1,5 @@
+> Update — 2026-12-10: the eight KYC/dashboard items selected by the user have now been implemented locally in the backend and frontend. See [implementation and test results](kyc-dashboard-implementation-20261210.md). Deployed browser retest is now recorded in that report, with partial/unverified checks explicitly separated. The older findings below are historical evidence, not the current implementation status.
+
 # Backend handoff: merchant KYC and audit slides 2–3 (2026-12-08)
 
 Source: "Ashamco Express Audit – waybills & WMS, Version 1", slides 2 (Onboarding & KYC) and 3 (Admin dashboards).

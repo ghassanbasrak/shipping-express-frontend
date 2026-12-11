@@ -1,4 +1,5 @@
 import { getApiErrorMessage } from "src/app/main/utils/apiErrorMessage";
+import { isValidSaudiMobile } from "src/app/main/utils/validations";
 import { ReactNode, useEffect, useState } from "react";
 import {
   Controller,
@@ -386,6 +387,20 @@ export function validation(t: (key: string) => string) {
       .string()
       .transform(digits)
       .pipe(z.string().regex(/^[1-9]\d{4,14}$/, t("INVALID_PHONE"))),
+    validatePhone: (
+      values: { phone?: string; phoneCountry?: string },
+      ctx: z.RefinementCtx,
+    ) => {
+      if (
+        values.phone &&
+        !isValidSaudiMobile(values.phone, values.phoneCountry || "+966")
+      )
+        ctx.addIssue({
+          code: "custom",
+          path: ["phone"],
+          message: t("INVALID_PHONE"),
+        });
+    },
     code: z
       .string()
       .transform(digits)

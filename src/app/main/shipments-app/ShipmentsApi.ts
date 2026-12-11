@@ -30,6 +30,9 @@ const ShipmentsApi = api.enhanceEndpoints({ addTagTypes }).injectEndpoints({
           filters.shippingCompanyIdFilter !== "all"
             ? { shippingCompanyId: filters.shippingCompanyIdFilter }
             : {}),
+          ...(filters.isDelayedFilter && filters.isDelayedFilter !== "all"
+            ? { isDelayed: filters.isDelayedFilter }
+            : {}),
           ...(filters.isReturnedFilter && filters.isReturnedFilter !== "all"
             ? { isReturned: filters.isReturnedFilter }
             : {}),
@@ -212,6 +215,21 @@ const ShipmentsApi = api.enhanceEndpoints({ addTagTypes }).injectEndpoints({
       invalidatesTags: (_, error, id) =>
         error ? [] : ["Shipments", { type: "Shipment", id }],
     }),
+    getShipmentWaybill: build.query<Blob, string>({
+      query: (id) => ({
+        url: `v1/shipments/${id}/waybill`,
+        responseType: "blob",
+      }),
+      keepUnusedDataFor: 0,
+    }),
+    getPublicShipmentTracking: build.query<
+      PublicShipmentTrackingResponse,
+      { shipmentId: string; trackingNumber: string }
+    >({
+      query: ({ shipmentId, trackingNumber }) => ({
+        url: `v1/shipments/public-tracking/${encodeURIComponent(shipmentId)}/${encodeURIComponent(trackingNumber)}`,
+      }),
+    }),
     getShipmentLabel: build.query<
       { labelUrl?: string },
       { shipmentId: string; trackingNumber: string }
@@ -244,6 +262,7 @@ export type GetShipmentsApiArg = {
   shippingCompanyIdFilter?: string;
   shippingTypeFilter?: string;
   shipmentTypeFilter?: string;
+  isDelayedFilter?: string;
   isReturnedFilter?: string;
   statusFilters?: string[];
   paymentStatusFilter?: string[];
@@ -346,6 +365,12 @@ export type CreateShipmentApiArg = {
   receiverStreet?: string;
   receiverZipCode?: string;
 };
+export type PublicShipmentTrackingResponse = {
+  trackingNumber: string;
+  status: string;
+  shippingCompanyName: string;
+  updatedAt?: string;
+};
 export type CreateShipmentApiResponse = IShipment | { message: string };
 export const {
   useGetShipmentsQuery,
@@ -363,6 +388,8 @@ export const {
   useRequestShipmentCancellationMutation,
   useSettleShipmentCodMutation,
   useSyncShipmentTrackingMutation,
+  useLazyGetShipmentWaybillQuery,
+  useGetPublicShipmentTrackingQuery,
   useLazyGetShipmentLabelQuery,
   useLazyGetShipmentCouponsQuery,
   useGetShipmentTransactionsQuery,

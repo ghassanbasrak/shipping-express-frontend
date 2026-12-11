@@ -7,10 +7,9 @@ export const addTagTypes = ["KycRequests", "KycMine", "KycUser"] as const;
 const KycApi = api.enhanceEndpoints({ addTagTypes }).injectEndpoints({
   endpoints: (build) => ({
     /** The signed-in merchant's own submissions (backend scopes by account). */
-    getMyKyc: build.query<GetKycApiResponse, string>({
-      query: (userId) => ({
-        url: "v1/requests",
-        params: { type: kycRequestType, userId, page: 0, pageSize: 50 },
+    getMyKyc: build.query<CurrentKycApiResponse, string>({
+      query: () => ({
+        url: "v1/requests/authorization/current",
       }),
       providesTags: (_, __, userId) => [{ type: "KycMine", id: userId }],
     }),
@@ -63,6 +62,10 @@ const KycApi = api.enhanceEndpoints({ addTagTypes }).injectEndpoints({
   overrideExisting: false,
 });
 export default KycApi;
+export type CurrentKycApiResponse = {
+  status: "none" | "pending" | "approved" | "rejected";
+  request: IKycRequest | null;
+};
 export type GetKycApiResponse = { results: IKycRequest[]; total: number };
 export type GetKycRequestsApiArg = {
   page: number;

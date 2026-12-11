@@ -145,6 +145,11 @@ export type GetTopMerchantsResponse =
   | { data?: IDashboardMerchant[] }
   | Record<string, unknown>;
 export type DashboardAlerts = {
+  delayedShipmentsFilter?: {
+    isDelayed: true;
+    dateFrom?: string;
+    dateTo?: string;
+  };
   urgent_support_tickets?: number | string | null;
   shipments_delayed?: number | string | null;
   pending_payments?: number | string | null;

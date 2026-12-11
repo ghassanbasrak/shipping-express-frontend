@@ -41,6 +41,7 @@ export function profileSchema(t: (key: string) => string, registering = false) {
       affiliateCode: z.string().optional(),
     })
     .superRefine((data, ctx) => {
+      v.validatePhone(data, ctx);
       if (!registering && data.password !== data.passwordConfirmation)
         ctx.addIssue({
           code: "custom",

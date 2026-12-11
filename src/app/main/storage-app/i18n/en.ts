@@ -1,4 +1,6 @@
 const locale = {
+  INVALID_SHORT_ADDRESS: "Enter four English letters followed by four digits, e.g. RAGI2929.",
+  SHORT_ADDRESS_FORMAT: "Four English letters then four digits, e.g. RAGI2929. Format check only.",
   LOADING: "Loading inventory…",
   SHIPMENT_PRODUCTS_TITLE: "Products in this shipment",
   SHIPMENT_PRODUCTS_DESCRIPTION:

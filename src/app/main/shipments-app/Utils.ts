@@ -279,7 +279,7 @@ export const shipmentVolumetricWeight = (value: Partial<ShipmentFormValues>) =>
     ((Number(value.length || 0) *
       Number(value.width || 0) *
       Number(value.height || 0)) /
-      (value.shippingCompany?.serviceName === "aramex" ? 4000 : 5000)) *
+      5000) *
       Number(value.packagesCount || 0),
   );
 export function splitShipmentStreet(street = "") {
@@ -308,7 +308,7 @@ export function savedShipmentContact(
     [`${prefix}StateId`]: address.stateId || "",
     [`${prefix}CityId`]: address.cityId || "",
     [`${prefix}Street`]: street.street,
-    [`${prefix}NationalAddress`]: street.nationalAddress,
+    [`${prefix}NationalAddress`]: address.shortCode || street.nationalAddress,
     [`${prefix}ZipCode`]: address.zipCode || "",
   };
 }
@@ -326,6 +326,7 @@ export function shipmentContactValues(
       ? `${street}${nationalAddressSeparator}${national}`
       : street,
     zipCode: value[`${prefix}ZipCode`] || undefined,
+    shortCode: national || undefined,
   };
   return {
     type: prefix,
