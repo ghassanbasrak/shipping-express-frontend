@@ -12,6 +12,8 @@ import {
   hasActiveStorageSubscription,
 } from "../Utils";
 import { storageEnabled } from "../storageConfig";
+import { useLocation } from "react-router-dom";
+import { storageFeatures } from "../Utils";
 export default function StorageGate({
   children,
   adminOnly = false,
@@ -28,7 +30,17 @@ export default function StorageGate({
   }, []);
   const user = useAppSelector(selectUser),
     { t } = useTranslation("storageApp");
-  const allowed = adminOnly ? canManageStorage(user) : canUseStorage(user);
+  const section = useLocation().pathname.split("/")[2];
+  const feature =
+    section === "supply-requests"
+      ? storageFeatures.supplies
+      : storageFeatures[section];
+  const allowed =
+    user.role === "employee"
+      ? !!feature && canManageStorage(user, "view", feature)
+      : adminOnly
+        ? canManageStorage(user)
+        : canUseStorage(user);
   const subscription = useGetStorageSubscriptionQuery(user?.id, {
     skip:
       !storageEnabled ||

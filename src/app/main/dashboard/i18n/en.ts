@@ -98,6 +98,8 @@ const locale = {
   VIEW: "View",
   ROWS_SKIPPED: "{{count}} unreadable row(s) were skipped.",
   WMS_SUMMARY: "Warehouse (WMS) summary",
+  WMS_UNKNOWN_STATUSES:
+    "{{count}} supply requests have unknown statuses; a confirmed total is unavailable.",
   WMS_SCOPE: "All merchants and warehouses, current state (not period based)",
   WMS_PENDING_INBOUND: "Pending inbound supply requests",
   WMS_STOCKED_ITEMS: "Items in stock",

@@ -2671,5 +2671,83 @@
       "browser": "Malformed national code blocked with inline Arabic error and submit summary; draft restored without saving"
     },
     "otherAreas": "All other feature progress, partial work and exclusions unchanged"
+  },
+  "auditOperations20261211": {
+    "date": "2026-12-11",
+    "inventoryChanged": false,
+    "report": "docs/audit-operations-20261211.md",
+    "items": [
+      "A06",
+      "A07",
+      "A09",
+      "A21",
+      "A28",
+      "A29",
+      "A33"
+    ],
+    "reviewOnly": [
+      "A10",
+      "A13",
+      "A14",
+      "A15",
+      "A22"
+    ],
+    "status": "frontend/backend implemented; local tests passed; new backend deployment and live acceptance pending",
+    "priorDeployment": "User confirmed deployment of the previous phone/address/5000 batch; this is a separate new batch",
+    "validation": {
+      "frontendPresetPermissionReceiptChecks": 15,
+      "storageChecks": 33,
+      "cancellationCodChecks": 27,
+      "cancellationApiChecks": 6,
+      "backendFocusedTests": 67,
+      "backendRealMongoTests": 9,
+      "frontendTypecheck": "passed",
+      "frontendBuild": "passed",
+      "backendCompile": "passed"
+    },
+    "browser": "Embedded localhost Arabic registered admin: warehouse/accountant preset drafts and Employee role verified, discarded without save; cancellation reason/table/dialog verified without decision. No pending bank withdrawal; no live account, shipment or financial writes.",
+    "remaining": [
+      "Deploy backend again",
+      "Assign warehouse grants explicitly to an authorized employee and verify its session",
+      "Retest live audit entries, coupon reservations, cancellation/refund/stock recovery and bank receipt approval"
+    ],
+    "otherAreas": "All other feature progress, partial work and exclusions unchanged; no account creation, grant migration or historical log backfill"
+  },
+  "auditDashboardInventory20261211": {
+    "date": "2026-12-11",
+    "inventoryChanged": false,
+    "report": "docs/audit-dashboard-inventory-20261211.md",
+    "items": ["A10", "A13", "A14", "A22"],
+    "status": "implemented; focused local and embedded-browser checks passed; new backend A10 filter deployment pending",
+    "completed": [
+      "Exclude deleted shipments from backend revenue and active-merchant aggregates",
+      "Refresh administrator WMS data and distinguish invalid/missing quantities and statuses from zero",
+      "Show owned inventory summary and links only to active subscribed merchants, including affiliates",
+      "Share subscription expiry gate across storage navigation, merchant home and warehouse shipments",
+      "Validate aggregate stock for remaining receivers, prevent duplicate picks and clear changed warehouse/stale product snapshots"
+    ],
+    "validation": {
+      "storageChecks": 33,
+      "homeDashboardApiChecks": 13,
+      "shipmentChecks": 49,
+      "dashboardAndMerchantAccessChecks": 30,
+      "backendTests": 33,
+      "frontendTypecheck": "passed",
+      "frontendBuild": "passed; existing chunk-size warnings",
+      "backendCompile": "passed"
+    },
+    "browser": {
+      "scope": "Embedded localhost:3000 Arabic; registered admin, merchant and affiliate; live deployed API; no business writes",
+      "A10": "10 shipments / 3 active merchants / SAR314; ranking sums matched. Ymama matched; iMile real zero. New deleted-record filter remains local until deployment.",
+      "A13": "3 pending supplies and 563 stocked units matched source lists; links passed",
+      "A14": "Subscribed merchant 4 stocked lines / 13 units; unsubscribed affiliate inventory card and warehouse option absent; desktop and 390x844 mobile passed without horizontal overflow",
+      "A22": "Overstock 5 of 4 blocked, 4 cleared error, duplicate option disabled, warehouse change cleared lines and valid pickup cleared stale field error; draft discarded"
+    },
+    "remaining": [
+      "Deploy backend A10 filters and verify deleted-record exclusion against deployed data",
+      "Live warehouse carrier booking acceptance; this batch used draft UI and isolated Mongo concurrency tests",
+      "Earlier operations batch deployment/acceptance remains separately documented"
+    ],
+    "otherAreas": "Feature inventory, prior partial work and exclusions unchanged; A15 and A44-A48 remain separate"
   }
 }

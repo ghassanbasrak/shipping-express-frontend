@@ -21,7 +21,12 @@ export const toAdminRoleFeatures = (type: string): IAdminFeature[] => {
             feature !== featureTypes.shippingCompanies &&
             feature !== featureTypes.coupons &&
             feature !== featureTypes.admins &&
-            feature !== featureTypes.applications,
+            feature !== featureTypes.applications &&
+            ![
+              featureTypes.warehouses,
+              featureTypes.storageProducts,
+              featureTypes.supplyRequests,
+            ].includes(feature as never),
         )
         .map((feature) => ({
           feature,
@@ -36,6 +41,9 @@ export const toAdminRoleFeatures = (type: string): IAdminFeature[] => {
   return [];
 };
 export const featureTypes = {
+  warehouses: "warehouses",
+  storageProducts: "storage-products",
+  supplyRequests: "supply-requests",
   merchants: "merchants",
   shipments: "shipments",
   merchantDues: "merchant-dues",
@@ -87,8 +95,8 @@ export interface IAdminPermissionPreset {
  * Every feature below is in featureTypes (editor) and in the backend PATCH
  * users `features` enum. "view" is always implied by any other action.
  *
- * - operations manager: runs the shipment workflow. Shipments full CRUD
- *   (delete is required for returned status), contacts create/update,
+ * - operations manager: runs existing shipments (creation stays merchant-only).
+ *   Delete is required for returned status; contacts view/update,
  *   cancellation requests review (view+update), merchant dues settle
  *   (view+update, no delete), merchants and coupons read-only.
  * - accountant: finance reviewer. Wallet/COD ledgers view+create+update
@@ -96,8 +104,8 @@ export interface IAdminPermissionPreset {
  *   and merchant dues view+update, statistics view. No delete anywhere.
  * - technical support: diagnostics. Read-only on shipments, merchants and
  *   cancellation requests; contacts view+update to fix sender/receiver data.
- * - warehouse keeper: storage administration is administrator-only in the
- *   backend, so there is no grantable feature; the preset is shown disabled.
+ * - warehouse keeper: warehouse lookup, inventory editing and inbound review.
+ *   No pricing plans, subscriptions, staff or financial permissions.
  */
 export const adminPermissionPresets: readonly IAdminPermissionPreset[] = [
   {
@@ -107,11 +115,11 @@ export const adminPermissionPresets: readonly IAdminPermissionPreset[] = [
     grants: [
       {
         feature: featureTypes.shipments,
-        actions: ["view", "create", "update", "delete"],
+        actions: ["view", "update", "delete"],
       },
       {
         feature: featureTypes.shipmentUsers,
-        actions: ["view", "create", "update"],
+        actions: ["view", "update"],
       },
       { feature: featureTypes.merchants, actions: ["view"] },
       {
@@ -120,6 +128,7 @@ export const adminPermissionPresets: readonly IAdminPermissionPreset[] = [
       },
       { feature: featureTypes.merchantDues, actions: ["view", "update"] },
       { feature: featureTypes.coupons, actions: ["view"] },
+      { feature: featureTypes.shippingCompanies, actions: ["view"] },
     ],
   },
   {
@@ -127,6 +136,10 @@ export const adminPermissionPresets: readonly IAdminPermissionPreset[] = [
     titleKey: "PRESET_ACCOUNTANT",
     descriptionKey: "PRESET_ACCOUNTANT_DESCRIPTION",
     grants: [
+      { feature: featureTypes.shipments, actions: ["view"] },
+      { feature: featureTypes.merchants, actions: ["view"] },
+      { feature: featureTypes.shipmentUsers, actions: ["view"] },
+      { feature: featureTypes.shippingCompanies, actions: ["view"] },
       {
         feature: featureTypes.transactions,
         actions: ["view", "create", "update"],
@@ -147,6 +160,7 @@ export const adminPermissionPresets: readonly IAdminPermissionPreset[] = [
     titleKey: "PRESET_TECHNICAL_SUPPORT",
     descriptionKey: "PRESET_TECHNICAL_SUPPORT_DESCRIPTION",
     grants: [
+      { feature: featureTypes.shippingCompanies, actions: ["view"] },
       { feature: featureTypes.shipments, actions: ["view"] },
       { feature: featureTypes.shipmentUsers, actions: ["view", "update"] },
       { feature: featureTypes.merchants, actions: ["view"] },
@@ -157,8 +171,11 @@ export const adminPermissionPresets: readonly IAdminPermissionPreset[] = [
     id: adminPermissionPresetIds.warehouseKeeper,
     titleKey: "PRESET_WAREHOUSE_KEEPER",
     descriptionKey: "PRESET_WAREHOUSE_KEEPER_DESCRIPTION",
-    grants: [],
-    unavailableReasonKey: "PRESET_WAREHOUSE_KEEPER_UNAVAILABLE",
+    grants: [
+      { feature: featureTypes.warehouses, actions: ["view"] },
+      { feature: featureTypes.storageProducts, actions: ["view", "update"] },
+      { feature: featureTypes.supplyRequests, actions: ["view", "update"] },
+    ],
   },
 ];
 
@@ -202,13 +219,18 @@ export const applyAdminPermissionPreset = (
     result.push({ ...row, ...presetFlags(actions) });
   }
   for (const [feature, actions] of granted)
-    if (!used.has(feature))
-      result.push({ feature, ...presetFlags(actions) });
+    if (!used.has(feature)) result.push({ feature, ...presetFlags(actions) });
   return result;
 };
 
 export const toFeaturesTypeTitle = (feature: string) => {
   switch (feature) {
+    case featureTypes.warehouses:
+      return "WAREHOUSES";
+    case featureTypes.storageProducts:
+      return "STORAGE_PRODUCTS";
+    case featureTypes.supplyRequests:
+      return "SUPPLY_REQUESTS";
     case featureTypes.shipments:
       return "SHIPMENTS";
     case featureTypes.shipmentUsers:

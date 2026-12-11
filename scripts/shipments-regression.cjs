@@ -60,6 +60,26 @@ const carrier={id:'carrier',name:'Carrier',isActive:true,hasState:true,isEnglish
 function valid(mode='create'){const value=model.default({shippingCompanyId:'carrier',shippingCompany:carrier,description:'Boxes'});for(const prefix of ['sender','receiver'])Object.assign(value,{[prefix+'Id']:'new',[prefix+'Name']:'Valid Person',[prefix+'Phone']:'555123456',[prefix+'StateId']:'s',[prefix+'StateName']:'Carrier State',[prefix+'CityId']:'c',[prefix+'CityName']:'Carrier City',[prefix+'Street']:'Street',[prefix+'NationalAddress']:'ABCD1234',[prefix+'ZipCode']:'12345'});value.receivers=[{...model.newShipmentReceiver(),...Object.fromEntries(Object.entries(value).filter(([key])=>key.startsWith('receiver')))}];return value;}
 let passed=0;async function check(name,run){await run();passed++;console.log('PASS '+name);}
 async function main(){
+ await check('warehouse forms block absent, duplicate and excessive stock before review',()=>{
+  const value=valid();Object.assign(value,{fulfillmentSource:'warehouse',warehouseId:'w',
+   warehouse:{id:'w',name:'Warehouse',pickup:{phone:'+966-555123456',cityId:'c'}},
+   storageSubscription:{id:'sub',userId:'owner',status:'active',startsAt:'2020-01-01',endsAt:'2099-01-01'},
+   warehouseItems:[{productId:'stock',quantity:5,product:{id:'stock',warehouseId:'w',userId:'owner',quantity:5,unitPrice:10}}]});
+  assert.equal(schema('create').safeParse(value).success,true);
+  for(const rows of [[],[...value.warehouseItems,...value.warehouseItems],[{...value.warehouseItems[0],quantity:6}]])
+   assert.equal(schema('create').safeParse({...value,warehouseItems:rows}).success,false);
+  const bulk={...value,warehouseItems:[{...value.warehouseItems[0],quantity:3}],receivers:[value.receivers[0],{...value.receivers[0],key:'second'}]};
+  const result=schema('create').safeParse(bulk);assert.equal(result.success,false);
+  assert(result.error.issues.some(x=>x.path.join('.')==='warehouseItems.0.quantity'));
+  assert.equal(schemas.shipmentSchema(x=>x,'create','review',[value.receivers[0].key]).safeParse(bulk).success,true);
+ });
+ await check('warehouse subscriptions must have started and must not be expired',()=>{
+  for(const dates of [{startsAt:'2098-01-01',endsAt:'2099-01-01'},{startsAt:'2020-01-01',endsAt:'2021-01-01'}]){
+   const value=valid();value.fulfillmentSource='warehouse';value.storageSubscription={status:'active',userId:'owner',...dates};
+   const result=schema('create').safeParse(value);assert.equal(result.success,false);
+   assert(result.error.issues.some(x=>x.message==='STORAGE_SUBSCRIPTION_REQUIRED'));
+  }
+ });
  await check('all carriers use divisor 5000 with existing rounding and package counts',()=>{for(const serviceName of ['aramex','smsa','imile','dhl','ymama']){const value={length:40,width:30,height:20,packagesCount:1,shippingCompany:{serviceName}};assert.equal(utils.shipmentVolumetricWeight(value),5);assert.equal(utils.shipmentVolumetricWeight({...value,packagesCount:2}),10);}});
 
  await check('warehouse COD totals use selected quantities and prices without receiver or shipping-fee multipliers',()=>{

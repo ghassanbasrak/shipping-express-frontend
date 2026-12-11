@@ -11,7 +11,7 @@ const SupplyRequest = lazy(() => import("./supply/SupplyRequest"));
 i18next.addResourceBundle("en", "storageApp", en);
 i18next.addResourceBundle("ar", "storageApp", ar);
 const StorageAppConfig: FuseRouteConfigType = {
-  auth: ["admin", "user"],
+  auth: ["admin", "employee", "user"],
   routes: [
     { path: "storage/warehouses", element: <StorageList kind="warehouses" /> },
     { path: "storage/warehouses/:warehouseId/*", element: <Warehouse /> },

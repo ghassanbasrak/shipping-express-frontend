@@ -13,6 +13,7 @@ import { useGetSupplyRequestsQuery, type ReviewSupplyArg } from "../StorageApi";
 import {
   allowedSupplyTransitions,
   canManageStorage,
+  storageFeatures,
   merchantContactUrl,
   toSupplyStatusColor,
   toSupplyStatusTitle,
@@ -27,7 +28,7 @@ export default function SupplyRequestView() {
     { t } = useTranslation("storageApp"),
     user = useAppSelector(selectUser);
   const query = useGetSupplyRequestsQuery(
-      { admin: user.role === "admin", userId: user.id },
+      { admin: user.role !== "user", userId: user.id },
       {
         refetchOnMountOrArgChange: true,
       },
@@ -80,7 +81,7 @@ export default function SupplyRequestView() {
                   {t("CONTACT_MERCHANT")}
                 </Button>
               )}
-              {canManageStorage(user, "update") &&
+              {canManageStorage(user, "update", storageFeatures.supplies) &&
                 transitions.map((status: ReviewSupplyArg["status"]) => (
                   <Button
                     key={status}

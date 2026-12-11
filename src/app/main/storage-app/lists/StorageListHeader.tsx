@@ -14,7 +14,7 @@ import {
   setStorageFilter,
   resetStorageList,
 } from "../store/storageSlice";
-import { canManageStorage } from "../Utils";
+import { canManageStorage, storageFeatures } from "../Utils";
 import StorageHeader from "../shared/StorageHeader";
 export type StorageListKind = "warehouses" | "plans" | "supplies" | "products";
 export const listTitles = {
@@ -36,13 +36,16 @@ export default function StorageListHeader({ kind }: { kind: StorageListKind }) {
     filters = useSelector(selectStorageLists)[kind];
   const [params, setParams] = useSearchParams();
   const warehouses = useGetWarehousesQuery(
-    { admin: user.role === "admin" },
+    { admin: user.role !== "user" },
     { skip: kind !== "products" && kind !== "supplies" },
   );
   const create =
     kind === "supplies"
       ? user.role === "user"
-      : kind !== "products" && canManageStorage(user, "create");
+      : kind === "plans"
+        ? user.role === "admin"
+        : kind !== "products" &&
+          canManageStorage(user, "create", storageFeatures[kind]);
   return (
     <StorageHeader
       title={t(listTitles[kind])}

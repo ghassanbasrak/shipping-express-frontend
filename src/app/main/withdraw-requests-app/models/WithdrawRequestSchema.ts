@@ -54,5 +54,9 @@ export const withdrawRequestApprovalSchema = (
       ? optionalStringValidation()
       : requiredStringValidation({ error: t("REQUIRED_FIELD") }),
     transactionDescription: optionalStringValidation(),
-    transactionImageUrl: optionalStringValidation(),
+    transactionImageUrl: walletCharge
+      ? optionalStringValidation()
+      : requiredStringValidation({ error: t("REQUIRED_FIELD") })
+          .url(t("REQUIRED_FIELD"))
+          .regex(/^https?:\/\//i, t("REQUIRED_FIELD")),
   });

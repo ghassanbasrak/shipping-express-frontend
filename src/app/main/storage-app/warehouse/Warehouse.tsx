@@ -51,7 +51,11 @@ function WarehouseEditor() {
   const [create, creating] = useCreateWarehouseMutation(),
     [update, updating] = useUpdateWarehouseMutation();
   const busy = creating.isLoading || updating.isLoading;
-  const editable = canManageStorage(user, isNew ? "create" : "update");
+  const editable = canManageStorage(
+    user,
+    isNew ? "create" : "update",
+    "warehouses",
+  );
   useEffect(() => {
     if (initialized.current === warehouseId || (!isNew && !current)) return;
     methods.reset(WarehouseModel(isNew ? undefined : current));

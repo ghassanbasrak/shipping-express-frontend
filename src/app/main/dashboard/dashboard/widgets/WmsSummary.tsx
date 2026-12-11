@@ -12,7 +12,7 @@ import {
   useGetStorageProductsQuery,
   useGetSupplyRequestsQuery,
 } from "../../../storage-app/StorageApi";
-import { canManageStorage } from "../../../storage-app/Utils";
+import { storageEnabled } from "../../../storage-app/storageConfig";
 import {
   summarizeStoredProducts,
   summarizeSupplyRequests,
@@ -21,11 +21,13 @@ import {
 /**
  * Admin-only warehouse summary. Gating happens before any query is mounted:
  * the inner component owns the hooks and is rendered only for administrators
- * (storage administration is administrator-only in the backend).
+ * (warehouse employees use their separate permission-scoped workspace).
  */
 export default function WmsSummary() {
   const user = useAppSelector(selectUser);
-  return canManageStorage(user) ? <WmsSummaryContent userId={user.id} /> : null;
+  return storageEnabled && user?.role === "admin" ? (
+    <WmsSummaryContent userId={user.id} />
+  ) : null;
 }
 
 function WmsSummaryContent({ userId }: { userId: string }) {
@@ -50,11 +52,13 @@ function WmsSummaryContent({ userId }: { userId: string }) {
     supplyNote =
       supply?.state === "unexpected"
         ? t("UNEXPECTED_RESPONSE")
-        : supply?.state === "ok" && supply.total === 0
-          ? t("WMS_NO_SUPPLY_REQUESTS")
-          : supply?.state === "ok" && supply.pending === 0
-            ? t("WMS_NO_PENDING")
-            : undefined,
+        : supply?.state === "ok" && supply.unknownStatus > 0
+          ? t("WMS_UNKNOWN_STATUSES", { count: supply.unknownStatus })
+          : supply?.state === "ok" && supply.total === 0
+            ? t("WMS_NO_SUPPLY_REQUESTS")
+            : supply?.state === "ok" && supply.pending === 0
+              ? t("WMS_NO_PENDING")
+              : undefined,
     stockNote =
       stock?.state === "unexpected"
         ? t("UNEXPECTED_RESPONSE")
@@ -78,7 +82,9 @@ function WmsSummaryContent({ userId }: { userId: string }) {
           <MetricCard
             title={t("WMS_PENDING_INBOUND")}
             value={overviewCount(
-              supply?.state === "ok" ? supply.pending : null,
+              supply?.state === "ok" && !supply.unknownStatus
+                ? supply.pending
+                : null,
               i18n.language,
             )}
             icon="inventory_2"
@@ -98,7 +104,7 @@ function WmsSummaryContent({ userId }: { userId: string }) {
           <MetricCard
             title={t("WMS_STOCKED_ITEMS")}
             value={overviewCount(
-              stock?.state === "ok" ? stock.units : null,
+              stock?.state === "ok" && !stock.invalidLines ? stock.units : null,
               i18n.language,
             )}
             icon="inventory_2"

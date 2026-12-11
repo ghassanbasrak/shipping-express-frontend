@@ -173,12 +173,18 @@ test("stored units sum valid quantities, count zero-stock lines, and skip invali
   assert.equal(summary.state, "ok");
   assert.equal(summary.lines, 6);
   assert.equal(summary.units, 12);
+  assert.equal(summary.stockedLines, 2);
   assert.equal(summary.invalidLines, 3);
 });
 test("an empty inventory is ok with zero units", () => {
   const summary = wms.summarizeStoredProducts([]);
   assert.equal(summary.state, "ok");
   assert.equal(summary.units, 0);
+});
+test("fractional, unsafe and overflowing inventory quantities never become confirmed totals", () => {
+  for (const quantity of [1.5, Number.MAX_SAFE_INTEGER+1])
+    assert.equal(wms.summarizeStoredProducts([{quantity}]).invalidLines,1);
+  assert.equal(wms.summarizeStoredProducts([{quantity:Number.MAX_SAFE_INTEGER},{quantity:1}]).state,"unexpected");
 });
 
 // Money display (shared overview formatter): currency stays attached but can wrap cleanly.

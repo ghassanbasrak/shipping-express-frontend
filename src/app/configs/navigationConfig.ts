@@ -3,12 +3,18 @@ import { FuseNavItemType } from "@fuse/core/FuseNavigation/types/FuseNavItemType
 import ar from "./navigation-i18n/ar";
 import en from "./navigation-i18n/en";
 import authRoles from "src/app/auth/authRoles";
+import { hasOperationPermission } from "src/app/auth/permissions";
 
 i18next.addResourceBundle("en", "navigation", en);
 i18next.addResourceBundle("ar", "navigation", ar);
 
 const canSeeStorageAdmin = (user: import("../auth/user").User) =>
   user?.role === "admin";
+const canSeeStorageFeature =
+  (feature: string) => (user: import("../auth/user").User) =>
+    user?.role === "admin" ||
+    (user?.role === "employee" &&
+      hasOperationPermission(feature, "view", user));
 
 const navigationConfig: FuseNavItemType[] = [
   {
@@ -373,8 +379,8 @@ const navigationConfig: FuseNavItemType[] = [
         type: "item",
         icon: "heroicons-outline:cube",
         url: "/storage/products",
-        auth: ["admin"],
-        hasPermissionGetter: canSeeStorageAdmin,
+        auth: ["admin", "employee"],
+        hasPermissionGetter: canSeeStorageFeature("storage-products"),
         end: true,
       },
       {
@@ -384,8 +390,8 @@ const navigationConfig: FuseNavItemType[] = [
         type: "item",
         icon: "heroicons-outline:office-building",
         url: "/storage/warehouses",
-        auth: ["admin"],
-        hasPermissionGetter: canSeeStorageAdmin,
+        auth: ["admin", "employee"],
+        hasPermissionGetter: canSeeStorageFeature("warehouses"),
         end: true,
       },
       {
@@ -406,8 +412,8 @@ const navigationConfig: FuseNavItemType[] = [
         type: "item",
         icon: "heroicons-outline:inbox-in",
         url: "/storage/supply-requests",
-        auth: ["admin"],
-        hasPermissionGetter: canSeeStorageAdmin,
+        auth: ["admin", "employee"],
+        hasPermissionGetter: canSeeStorageFeature("supply-requests"),
         end: true,
       },
     ],

@@ -84,5 +84,16 @@ const locale = {
   STAFF_COD: "مراجعة نشاط الدفع عند الاستلام",
   WITHDRAWALS: "طلبات السحب",
   STAFF_REQUESTS: "مراجعة طلبات السحب",
+  MY_INVENTORY: "مخزوني",
+  INVENTORY_SCOPE: "الكميات المتاحة حالياً في مستودعات اشتراكك",
+  IN_STOCK_PRODUCTS: "أصناف متوفرة",
+  IN_STOCK_PRODUCTS_SCOPE: "بنود مخزون بكميات أكبر من صفر",
+  AVAILABLE_UNITS: "القطع المتاحة للشحن",
+  OPEN_INVENTORY: "عرض منتجاتي المخزنة",
+  OPEN_SUPPLY_REQUESTS: "عرض طلبات التوريد",
+  INVENTORY_EMPTY:
+    "لا توجد كميات متاحة حالياً. تابع طلبات التوريد لإضافة مخزون.",
+  INVENTORY_UNAVAILABLE:
+    "تعذر تأكيد كميات المخزون. حدّث البيانات أو افتح قائمة المنتجات للمراجعة.",
 };
 export default locale;

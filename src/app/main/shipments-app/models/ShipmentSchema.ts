@@ -91,6 +91,7 @@ export const shipmentSchema = (
   t: TFunction,
   mode: "create" | "return" | "calculator" = "create",
   stage: "details" | "review" = "review",
+  completedReceivers: readonly string[] = [],
 ) =>
   z
     .object({
@@ -123,6 +124,8 @@ export const shipmentSchema = (
           mode !== "create" ||
           !subscription ||
           subscription.status !== storageSubscriptionStatus.active ||
+          !Number.isFinite(Date.parse(subscription.startsAt)) ||
+          Date.parse(subscription.startsAt) > Date.now() ||
           !Number.isFinite(Date.parse(subscription.endsAt)) ||
           Date.parse(subscription.endsAt) <= Date.now()
         )
@@ -134,6 +137,12 @@ export const shipmentSchema = (
         if (!form.warehouseItems?.length)
           issue(["warehouseItems"], "STORAGE_SELECTION_REQUIRED");
         const ids = new Set<string>();
+        const receiverCount = Math.max(
+          1,
+          (form.receivers || []).filter(
+            (receiver) => !completedReceivers.includes(receiver.key),
+          ).length,
+        );
         (form.warehouseItems || []).forEach((item, index) => {
           if (
             !item.productId ||
@@ -152,6 +161,15 @@ export const shipmentSchema = (
             issue(
               ["warehouseItems", index, "quantity"],
               "STORAGE_QUANTITY_INVALID",
+            );
+          else if (
+            !Number.isSafeInteger(item.product?.quantity) ||
+            !Number.isSafeInteger(item.quantity * receiverCount) ||
+            item.quantity * receiverCount > (item.product?.quantity ?? 0)
+          )
+            issue(
+              ["warehouseItems", index, "quantity"],
+              "STORAGE_STOCK_UNAVAILABLE",
             );
         });
       }
@@ -212,7 +230,8 @@ export const shipmentSchema = (
             !/[A-Za-z0-9]+/.test(get("Name") || "")
           )
             issue([...path, `${prefix}Name`], "cAN_ONLY_ENGLISH_LETTERS");
-          if (!isValidSaudiMobile(get("Phone"), get("PhoneCountry") || "+966") ||
+          if (
+            !isValidSaudiMobile(get("Phone"), get("PhoneCountry") || "+966") ||
             !/^[0-9]{6,10}$/.test(
               (get("Phone") || "").replace(/[٠-٩]/g, (d) =>
                 String("٠١٢٣٤٥٦٧٨٩".indexOf(d)),
@@ -226,8 +245,14 @@ export const shipmentSchema = (
               ? "SENDER_NATIONAL_ADDRESS_REQUIRED"
               : "RECEIVER_NATIONAL_ADDRESS_REQUIRED",
           );
-          if (get("NationalAddress") && !isNationalShortAddress(get("NationalAddress")))
-            issue([...path, `${prefix}NationalAddress`], "INVALID_SHORT_ADDRESS");
+          if (
+            get("NationalAddress") &&
+            !isNationalShortAddress(get("NationalAddress"))
+          )
+            issue(
+              [...path, `${prefix}NationalAddress`],
+              "INVALID_SHORT_ADDRESS",
+            );
         }
         required(
           "CountryId",

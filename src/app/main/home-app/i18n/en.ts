@@ -87,5 +87,17 @@ const locale = {
   STAFF_COD: "Review cash on delivery activity",
   WITHDRAWALS: "Withdrawal requests",
   STAFF_REQUESTS: "Review withdrawal requests",
+  MY_INVENTORY: "My inventory",
+  INVENTORY_SCOPE:
+    "Currently available stock across your subscribed warehouses",
+  IN_STOCK_PRODUCTS: "Products in stock",
+  IN_STOCK_PRODUCTS_SCOPE: "Inventory lines with a positive available quantity",
+  AVAILABLE_UNITS: "Units available to ship",
+  OPEN_INVENTORY: "View my stored products",
+  OPEN_SUPPLY_REQUESTS: "View supply requests",
+  INVENTORY_EMPTY:
+    "No stock is currently available. Follow your supply requests to add inventory.",
+  INVENTORY_UNAVAILABLE:
+    "Inventory quantities could not be confirmed. Refresh or review the product list.",
 };
 export default locale;

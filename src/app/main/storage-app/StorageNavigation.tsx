@@ -1,35 +1,16 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { useAppDispatch, useAppSelector } from "app/store/hooks";
 import { selectUser } from "src/app/auth/user/store/userSlice";
 import {
   appendNavigationItem,
   removeNavigationItem,
 } from "app/theme-layouts/shared-components/navigation/store/navigationSlice";
-import { useGetStorageSubscriptionQuery } from "../storage-subscriptions-app/StorageSubscriptionsApi";
-import { hasActiveStorageSubscription } from "./Utils";
+import useMerchantStorageAccess from "../storage-subscriptions-app/hooks/useMerchantStorageAccess";
 import { storageEnabled } from "./storageConfig";
 export default function StorageNavigation() {
   const user = useAppSelector(selectUser),
-    dispatch = useAppDispatch(),
-    [now, setNow] = useState(Date.now());
-  const subscription = useGetStorageSubscriptionQuery(user?.id, {
-    skip: !storageEnabled || user?.role !== "user",
-    refetchOnMountOrArgChange: true,
-    refetchOnFocus: true,
-  });
-  useEffect(() => {
-    const timer = setInterval(() => setNow(Date.now()), 30000);
-    return () => clearInterval(timer);
-  }, []);
-  const active =
-    storageEnabled &&
-    !subscription.isError &&
-    user?.role === "user" &&
-    hasActiveStorageSubscription(
-      subscription.currentData,
-      user.id,
-      Math.max(now, Date.now()),
-    );
+    dispatch = useAppDispatch();
+  const { active, query: subscription } = useMerchantStorageAccess();
   useEffect(() => {
     const items = [
       {

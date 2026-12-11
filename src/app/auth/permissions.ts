@@ -10,6 +10,7 @@ export function hasOperationPermission(
   user: User | null,
 ) {
   if (!user || !["admin", "employee", "user"].includes(user.role)) return false;
+  if (user.role === "employee" && !user.features?.length) return false;
   if (user.role === "user" || !user.features?.length) return true;
   const permission = user.features.find((item) => item.feature === feature);
   if (!permission) return false;
@@ -32,6 +33,19 @@ export function hasPagePermission(pathname: string, user: User | null) {
   if (!["admin", "employee", "user"].includes(user.role)) return false;
   const parts = pathname.split("/").filter(Boolean);
   const first = parts[0];
+  if (first === "storage" && user.role !== "user") {
+    if (user.role === "admin") return true;
+    const feature = {
+      warehouses: "warehouses",
+      products: "storage-products",
+      "supply-requests": "supply-requests",
+    }[parts[1]];
+    return (
+      !!feature &&
+      hasOperationPermission(feature, "view", user) &&
+      (parts[2] !== "new" || hasOperationPermission(feature, "create", user))
+    );
+  }
   if (user.role === "user")
     return !pathname.includes("affiliate") || Boolean(user.isAffiliate);
   const publicPaths = [
@@ -59,10 +73,22 @@ export function hasPagePermission(pathname: string, user: User | null) {
     "delete-my-account",
     "shipping-price-calculator",
   ];
-  if (!first || publicPaths.includes(first) || !user.features?.length)
-    return true;
   if (
-    ["countries", "states", "cities", "logs", "kyc-requests", "shipment-reports"].includes(first) &&
+    !first ||
+    publicPaths.includes(first) ||
+    (user.role === "admin" && !user.features?.length)
+  )
+    return true;
+  if (!user.features?.length) return false;
+  if (
+    [
+      "countries",
+      "states",
+      "cities",
+      "logs",
+      "kyc-requests",
+      "shipment-reports",
+    ].includes(first) &&
     user.role === "admin"
   )
     return true;

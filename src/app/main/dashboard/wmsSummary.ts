@@ -33,6 +33,8 @@ export type WmsStockSummary =
       state: "ok";
       /** Inventory lines returned (zero-stock lines included). */
       lines: number;
+      /** Lines with a positive, valid available quantity. */
+      stockedLines: number;
       /** Sum of IStorageProduct.quantity over lines with a valid quantity. */
       units: number;
       /** Lines whose quantity is missing/negative/non-numeric (not summed). */
@@ -43,15 +45,21 @@ export type WmsStockSummary =
 export const summarizeStoredProducts = (rows: unknown): WmsStockSummary => {
   if (!Array.isArray(rows)) return { state: "unexpected" };
   let units = 0,
-    invalidLines = 0;
+    invalidLines = 0,
+    stockedLines = 0;
   for (const row of rows) {
     const quantity = overviewNumber(
       row && typeof row === "object"
         ? (row as { quantity?: unknown }).quantity
         : undefined,
     );
-    if (quantity === null || quantity < 0) invalidLines += 1;
-    else units += quantity;
+    if (quantity === null || !Number.isSafeInteger(quantity) || quantity < 0)
+      invalidLines += 1;
+    else {
+      units += quantity;
+      if (quantity > 0) stockedLines += 1;
+    }
   }
-  return { state: "ok", lines: rows.length, units, invalidLines };
+  if (!Number.isSafeInteger(units)) return { state: "unexpected" };
+  return { state: "ok", lines: rows.length, stockedLines, units, invalidLines };
 };

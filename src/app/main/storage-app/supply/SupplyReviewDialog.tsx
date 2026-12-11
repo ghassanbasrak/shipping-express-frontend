@@ -19,6 +19,8 @@ import {
 } from "../StorageApi";
 import {
   allowedSupplyTransitions,
+  canManageStorage,
+  storageFeatures,
   storageError,
   supplyStatuses,
 } from "../Utils";
@@ -75,7 +77,11 @@ export default function SupplyReviewDialog({
           loading={checking || writing.isLoading}
           variant="contained"
           onClick={async () => {
-            if (user.role !== "admin" || lock.current) return;
+            if (
+              !canManageStorage(user, "update", storageFeatures.supplies) ||
+              lock.current
+            )
+              return;
             lock.current = true;
             setChecking(true);
             setError("");

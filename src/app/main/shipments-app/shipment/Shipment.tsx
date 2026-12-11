@@ -102,8 +102,22 @@ export default function Shipment({
     refetchOnMountOrArgChange: true,
   });
   const [stage, setStage] = useState<"details" | "review">("details");
-  const schema = useMemo(() => shipmentSchema(t, mode, "details"), [t, mode]);
-  const reviewSchema = useMemo(() => shipmentSchema(t, mode), [t, mode]);
+  const [outcomes, setOutcomes] = useState<ShipmentOutcome[]>([]);
+  const completed = useMemo(
+    () =>
+      outcomes
+        .filter((item) => item.success || item.uncertain)
+        .map((item) => item.key),
+    [outcomes],
+  );
+  const schema = useMemo(
+    () => shipmentSchema(t, mode, "details", completed),
+    [t, mode, completed],
+  );
+  const reviewSchema = useMemo(
+    () => shipmentSchema(t, mode, "review", completed),
+    [t, mode, completed],
+  );
   const lastReviewed = useRef<string>();
   const methods = useForm<ShipmentFormValues>({
       mode: "onChange",
@@ -119,8 +133,7 @@ export default function Shipment({
     [uploading, setUploading] = useState(false),
     [error, setError] = useState<string>(),
     [comparisons, setComparisons] = useState<ReceiverCarrierReview[]>([]),
-    [quoteSignature, setQuoteSignature] = useState<string>(),
-    [outcomes, setOutcomes] = useState<ShipmentOutcome[]>([]);
+    [quoteSignature, setQuoteSignature] = useState<string>();
   const [warehouseLocked, setWarehouseLocked] = useState(false);
   const [readStorageSubscription] = useLazyGetStorageSubscriptionQuery();
   const [readStorageProducts] = useLazyGetStorageProductsQuery();
@@ -128,9 +141,6 @@ export default function Shipment({
   const [quote] = useReviewShipmentCompaniesMutation(),
     [create] = useCreateShipmentMutation(),
     [saveContact] = useCreateShipmentUserMutation();
-  const completed = outcomes
-    .filter((item) => item.success || item.uncertain)
-    .map((item) => item.key);
   useEffect(() => {
     if (!isNew || initialized.current === key || (returnId && !existing))
       return;
@@ -244,8 +254,13 @@ export default function Shipment({
       [];
     if (!products.length) return;
     const warehouseId = pending[0].data.warehouseId;
-    const [subscription, inventory, warehouses] = await Promise.all([
-      readStorageSubscription(user.id, false).unwrap(),
+    const subscription = await readStorageSubscription(user.id, false).unwrap();
+    if (
+      user.role !== "user" ||
+      !hasActiveStorageSubscription(subscription, user.id)
+    )
+      throw new Error(t("STORAGE_SUBSCRIPTION_REQUIRED"));
+    const [inventory, warehouses] = await Promise.all([
       readStorageProducts({ warehouseId, userId: user.id }, false).unwrap(),
       readWarehouses({}, false).unwrap(),
     ]);
@@ -258,8 +273,6 @@ export default function Shipment({
     )
       throw new Error(t("STORAGE_PICKUP_CHANGED"));
     if (
-      user.role !== "user" ||
-      !hasActiveStorageSubscription(subscription, user.id) ||
       !Array.isArray(inventory) ||
       products.some(
         (item) =>

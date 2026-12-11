@@ -18,9 +18,7 @@ import {
   useGetWarehousesQuery,
   useGetStorageProductsQuery,
 } from "../../../storage-app/StorageApi";
-import { useGetStorageSubscriptionQuery } from "../../../storage-subscriptions-app/StorageSubscriptionsApi";
-import { hasActiveStorageSubscription } from "../../../storage-app/Utils";
-import { storageEnabled } from "../../../storage-app/storageConfig";
+import useMerchantStorageAccess from "../../../storage-subscriptions-app/hooks/useMerchantStorageAccess";
 import WarehouseMap from "../../../storage-app/shared/WarehouseMap";
 import type { ShipmentFormValues } from "../../models/ShipmentSchema";
 import { shipmentWarehouseSnapshot, warehouseSenderValues } from "../../Utils";
@@ -40,20 +38,13 @@ export default function WarehouseFulfillment({
       watch,
       setValue,
       getValues,
+      trigger,
       formState: { errors },
     } = useFormContext<ShipmentFormValues>();
   const form = watch(),
-    enabled = storageEnabled && user.role === "user",
     source = form.fulfillmentSource || "external",
     isWarehouse = source === "warehouse";
-  const subscription = useGetStorageSubscriptionQuery(user.id, {
-    skip: !enabled,
-    refetchOnMountOrArgChange: true,
-  });
-  const active =
-    enabled &&
-    !subscription.isError &&
-    hasActiveStorageSubscription(subscription.currentData, user.id);
+  const { enabled, active, query: subscription } = useMerchantStorageAccess();
   const warehouses = useGetWarehousesQuery(
     {},
     { skip: !active || !isWarehouse },
@@ -74,15 +65,20 @@ export default function WarehouseFulfillment({
   const appliedPickup = useRef<string>();
   useEffect(() => {
     const current = subscription.currentData;
-    if (current?.userId === user.id)
-      setValue("storageSubscription", {
-        id: current.id,
-        userId: current.userId,
-        status: current.status,
-        startsAt: current.startsAt,
-        endsAt: current.endsAt,
-      });
-  }, [subscription.currentData, user.id, setValue]);
+    setValue(
+      "storageSubscription",
+      active && current?.userId === user.id
+        ? {
+            id: current.id,
+            userId: current.userId,
+            status: current.status,
+            startsAt: current.startsAt,
+            endsAt: current.endsAt,
+          }
+        : undefined,
+      { shouldValidate: isWarehouse },
+    );
+  }, [active, subscription.currentData, user.id, setValue, isWarehouse]);
   useEffect(() => {
     if (!isWarehouse) {
       appliedPickup.current = undefined;
@@ -105,8 +101,9 @@ export default function WarehouseFulfillment({
     );
     for (const [key, value] of Object.entries(warehouseSenderValues(warehouse)))
       setValue(key as keyof ShipmentFormValues, value as never, {
-        shouldValidate: true,
+        shouldValidate: !!warehouse,
       });
+    if (warehouse) void trigger("warehouseId");
   }, [
     isWarehouse,
     warehouses.currentData,
@@ -114,6 +111,7 @@ export default function WarehouseFulfillment({
     warehouses.isError,
     form.warehouseId,
     setValue,
+    trigger,
   ]);
   useEffect(() => {
     if (!Array.isArray(products.currentData)) return;
@@ -124,17 +122,23 @@ export default function WarehouseFulfillment({
           row.userId === user.id &&
           row.warehouseId === form.warehouseId,
       );
-      if (product && JSON.stringify(item.product) !== JSON.stringify(product))
-        setValue(`warehouseItems.${index}.product`, {
-          id: product.id,
-          userId: product.userId,
-          warehouseId: product.warehouseId,
-          sku: product.sku,
-          name: product.name,
-          unitPrice: product.unitPrice,
-          storageType: product.storageType,
-          quantity: product.quantity,
-        });
+      if (JSON.stringify(item.product) !== JSON.stringify(product))
+        setValue(
+          `warehouseItems.${index}.product`,
+          product
+            ? {
+                id: product.id,
+                userId: product.userId,
+                warehouseId: product.warehouseId,
+                sku: product.sku,
+                name: product.name,
+                unitPrice: product.unitPrice,
+                storageType: product.storageType,
+                quantity: product.quantity,
+              }
+            : undefined,
+          { shouldValidate: true },
+        );
     });
   }, [products.currentData, user.id, form.warehouseId, setValue, getValues]);
   if (!enabled || (!active && !isWarehouse)) return null;
@@ -149,6 +153,7 @@ export default function WarehouseFulfillment({
   ).length;
   function chooseSource(value: "external" | "warehouse") {
     if (disabled || value === source) return;
+    if (value === "warehouse" && !active) return;
     if (value === "warehouse") {
       externalSender.current = structuredClone(
         Object.fromEntries(
@@ -221,7 +226,7 @@ export default function WarehouseFulfillment({
           )}
         </Alert>
       )}
-      {isWarehouse && (
+      {isWarehouse && active && (
         <>
           {(warehouses.isError || products.isError) && (
             <Alert
@@ -381,6 +386,10 @@ export default function WarehouseFulfillment({
                         }
                         isOptionEqualToValue={(a, b) => a.id === b.id}
                         getOptionDisabled={(row) =>
+                          form.warehouseItems?.some(
+                            (selected, other) =>
+                              other !== index && selected.productId === row.id,
+                          ) ||
                           !inventory.some(
                             (product) =>
                               product.id === row.id && product.quantity > 0,
@@ -426,7 +435,7 @@ export default function WarehouseFulfillment({
                       label={t("QUANTITY")}
                       type="number"
                       required
-                      disabled={disabled}
+                      disabled={disabled || !active}
                     />
                     {current && (
                       <Typography

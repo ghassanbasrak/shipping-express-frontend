@@ -106,6 +106,7 @@ export default function WithdrawRequestDecisionForm({
             type={MediaInputTypes.file}
             name="transactionImageUrl"
             label={t("UPLOAD_TRANSACTION_IMAGE")}
+            required
             accept="image/*"
             disabled={disabled}
             onBusy={onUploading}

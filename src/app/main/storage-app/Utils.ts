@@ -1,7 +1,10 @@
 import { getApiErrorMessage } from "src/app/main/utils/apiErrorMessage";
 import { storageSubscriptionStatus } from "../storage-subscriptions-app/Utils";
 import type { User } from "src/app/auth/user";
-import { type Operation } from "src/app/auth/permissions";
+import {
+  hasOperationPermission,
+  type Operation,
+} from "src/app/auth/permissions";
 import type IStorageSubscription from "../storage-subscriptions-app/models/IStorageSubscription";
 import type IStoragePlan from "./models/IStoragePlan";
 import type IWarehouse from "./models/IWarehouse";
@@ -111,9 +114,23 @@ export function storagePlanTotals(plan: IStoragePlan) {
   const total = Math.round(amount * (1 + storageTaxRate / 100) * 100) / 100;
   return { amount, taxTotal: Math.round((total - amount) * 100) / 100, total };
 }
-// Backend storage administration is role-based; it defines no storage employee grant.
-export const canManageStorage = (user: User, _operation: Operation = "view") =>
-  user?.role === "admin";
+export const storageFeatures = {
+  warehouses: "warehouses",
+  products: "storage-products",
+  supplies: "supply-requests",
+} as const;
+export const canManageStorage = (
+  user: User,
+  operation: Operation = "view",
+  feature?: string,
+) =>
+  user?.role === "admin" ||
+  (user?.role === "employee" &&
+    (feature ? [feature] : Object.values(storageFeatures)).some(
+      (value) =>
+        hasOperationPermission(value, "view", user) &&
+        hasOperationPermission(value, operation, user),
+    ));
 export const canUseStorage = (user: User) =>
   user?.role === "user" || canManageStorage(user);
 export function hasActiveStorageSubscription(

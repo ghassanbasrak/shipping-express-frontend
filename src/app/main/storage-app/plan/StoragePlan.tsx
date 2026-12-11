@@ -16,7 +16,6 @@ import {
   useUpdateStoragePlanMutation,
 } from "../StorageApi";
 import {
-  canManageStorage,
   storageError,
   storagePlanSaveValues,
   storageTypesWereSaved,
@@ -49,7 +48,7 @@ function StoragePlanEditor() {
   const [create, creating] = useCreateStoragePlanMutation(),
     [update, updating] = useUpdateStoragePlanMutation(),
     busy = creating.isLoading || updating.isLoading;
-  const editable = canManageStorage(user, isNew ? "create" : "update");
+  const editable = user.role === "admin";
   useEffect(() => {
     if (initialized.current === planId || (!isNew && !query.currentData))
       return;

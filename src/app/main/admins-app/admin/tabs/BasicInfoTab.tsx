@@ -107,8 +107,12 @@ export default function BasicInfoTab({
               className="rounded-8"
               disabled={disabled || !!preset.unavailableReasonKey}
               data-testid={`permission-preset-${preset.id}`}
-              onClick={() =>
+              onClick={() => {
                 // Explicit user action only; the result stays editable.
+                setValue("role", adminRoles.employee, {
+                  shouldDirty: true,
+                  shouldValidate: true,
+                });
                 setValue(
                   "features",
                   applyAdminPermissionPreset(
@@ -116,8 +120,8 @@ export default function BasicInfoTab({
                     getValues("features") || [],
                   ),
                   { shouldDirty: true, shouldValidate: true },
-                )
-              }
+                );
+              }}
             >
               {t(preset.titleKey)}
             </Button>

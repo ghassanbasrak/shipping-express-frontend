@@ -20,7 +20,7 @@ import StorageProductModel from "../models/StorageProductModel";
 import { storageProductSchema } from "../models/StorageSchemas";
 import StorageGate from "../shared/StorageGate";
 import StorageHeader from "../shared/StorageHeader";
-import { storageError } from "../Utils";
+import { storageError, canManageStorage, storageFeatures } from "../Utils";
 import BasicInfoTab from "./tabs/BasicInfoTab";
 function ProductEditor() {
   const { productId } = useParams(),
@@ -31,6 +31,7 @@ function ProductEditor() {
     { userId: user.id, admin: true },
     { refetchOnMountOrArgChange: true },
   );
+  const editable = canManageStorage(user, "update", storageFeatures.products);
   const warehouses = useGetWarehousesQuery({ admin: true }),
     row = query.currentData?.find((p) => p.id === productId);
   const methods = useForm({
@@ -51,7 +52,7 @@ function ProductEditor() {
     }
   }, [row, productId, methods.reset]);
   const submit = methods.handleSubmit(async (values) => {
-    if (user.role !== "admin" || lock.current || writing.isLoading) return;
+    if (!editable || lock.current || writing.isLoading) return;
     lock.current = true;
     setChecking(true);
     setError("");
@@ -114,7 +115,9 @@ function ProductEditor() {
                   variant="contained"
                   onClick={submit}
                   loading={checking || writing.isLoading}
-                  disabled={warehouses.isFetching || warehouses.isError}
+                  disabled={
+                    !editable || warehouses.isFetching || warehouses.isError
+                  }
                 >
                   {t("SAVE")}
                 </LoadingButton>
@@ -142,8 +145,17 @@ function ProductEditor() {
                 </Alert>
               )}
               <BasicInfoTab
-                disabled={checking || writing.isLoading}
+                disabled={!editable || checking || writing.isLoading}
                 warehouses={warehouses.currentData || []}
+                merchantLabel={
+                  user.role === "employee"
+                    ? row.user?.companyName ||
+                      [row.user?.firstName, row.user?.lastName]
+                        .filter(Boolean)
+                        .join(" ") ||
+                      row.userId
+                    : undefined
+                }
               />
             </div>
           </>

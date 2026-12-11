@@ -43,6 +43,7 @@ import MerchantPerformance from "./widgets/MerchantPerformance";
 import AttentionPanel from "./widgets/AttentionPanel";
 import ActivityPanel from "./widgets/ActivityPanel";
 import WmsSummary from "./widgets/WmsSummary";
+import StorageApi from "../../storage-app/StorageApi";
 export default function DashboardContent() {
   const { t, i18n } = useTranslation("dashboard"),
     user = useAppSelector(selectUser),
@@ -114,6 +115,9 @@ export default function DashboardContent() {
         : carrierOptions;
   const refresh = () => {
     dispatch(DashboardApi.util.invalidateTags(["DashboardOverview"]));
+    dispatch(
+      StorageApi.util.invalidateTags(["StorageProducts", "StorageSupplies"]),
+    );
     carriers.refetch();
   };
   return (

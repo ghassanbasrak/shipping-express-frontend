@@ -22,6 +22,8 @@ import { selectStorageLists, setStorageFilter } from "../store/storageSlice";
 import { listPaths, type StorageListKind } from "./StorageListHeader";
 import {
   allowedSupplyTransitions,
+  canManageStorage,
+  storageFeatures,
   merchantContactUrl,
   supplyStatuses,
   toSupplyStatusTitle,
@@ -72,7 +74,7 @@ export default function StorageListTable({ kind }: { kind: StorageListKind }) {
     filter = useSelector(selectStorageLists)[kind],
     [params] = useSearchParams();
   const [decision, setDecision] = useState<ReviewSupplyArg>();
-  const options = { admin: user.role === "admin" };
+  const options = { admin: user.role !== "user" };
   const warehouses = useGetWarehousesQuery(options, {
     skip: kind !== "warehouses",
     refetchOnMountOrArgChange: true,
@@ -151,9 +153,7 @@ export default function StorageListTable({ kind }: { kind: StorageListKind }) {
             }))
           : kind === "supplies"
             ? (supplies.currentData || [])
-                .filter(
-                  (row) => user.role === "admin" || row.userId === user.id,
-                )
+                .filter((row) => user.role !== "user" || row.userId === user.id)
                 .map((row) => ({
                   id: row.id,
                   name: row.id.slice(-8),
@@ -178,9 +178,7 @@ export default function StorageListTable({ kind }: { kind: StorageListKind }) {
                   updatedAt: row.updatedAt,
                 }))
             : (products.currentData || [])
-                .filter(
-                  (row) => user.role === "admin" || row.userId === user.id,
-                )
+                .filter((row) => user.role !== "user" || row.userId === user.id)
                 .map((row) => ({
                   id: row.id,
                   name: row.name,
@@ -237,13 +235,13 @@ export default function StorageListTable({ kind }: { kind: StorageListKind }) {
   if (kind === "supplies" || kind === "products") {
     fields.push({
       ...field("warehouse", "WAREHOUSE", 1),
-      link: user.role === "admin",
+      link: canManageStorage(user, "view", storageFeatures.warehouses),
       linkGetter: (r) => "/storage/warehouses/" + r.warehouseId,
     });
-    if (user.role === "admin")
+    if (user.role !== "user")
       fields.push({
         ...field("owner", "MERCHANT", 1.1),
-        link: true,
+        link: user.role === "admin",
         linkGetter: (r) => `/merchants/${r.userId}/view`,
       });
   }
@@ -257,7 +255,7 @@ export default function StorageListTable({ kind }: { kind: StorageListKind }) {
         renderCell: ({ row }) => (
           <div className="flex flex-wrap gap-4">
             {row.products?.map((p, i) =>
-              user.role === "admin" ? (
+              canManageStorage(user, "view", storageFeatures.products) ? (
                 <Typography
                   key={i}
                   className="text-12 underline"
@@ -310,7 +308,10 @@ export default function StorageListTable({ kind }: { kind: StorageListKind }) {
     field("createdAt", "CREATED_AT", 0.7, TableDataTypes.date),
     field("updatedAt", "UPDATED_AT", 0.7, TableDataTypes.date),
   );
-  if (kind !== "products" || user.role === "admin")
+  if (
+    kind !== "products" ||
+    canManageStorage(user, "view", storageFeatures.products)
+  )
     fields.push({
       id: "actions",
       label: t("ACTIONS"),
@@ -335,7 +336,8 @@ export default function StorageListTable({ kind }: { kind: StorageListKind }) {
               },
             ]
           : []),
-        ...(kind === "supplies" && user.role === "admin"
+        ...(kind === "supplies" &&
+        canManageStorage(user, "update", storageFeatures.supplies)
           ? [
               {
                 title: t("CONTACT_MERCHANT"),
@@ -373,7 +375,14 @@ export default function StorageListTable({ kind }: { kind: StorageListKind }) {
                   },
                 ],
                 onActionClick: (row: StorageRow) => {
-                  if (allowedSupplyTransitions(row.status).includes(status))
+                  if (
+                    canManageStorage(
+                      user,
+                      "update",
+                      storageFeatures.supplies,
+                    ) &&
+                    allowedSupplyTransitions(row.status).includes(status)
+                  )
                     setDecision({ id: row.id, status });
                 },
               })),

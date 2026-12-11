@@ -27,6 +27,8 @@ import HomeApi, {
 import RecentShipments from "./widgets/RecentShipments";
 import useKycWithdrawalAction from "../../kyc-app/hooks/useKycWithdrawalAction";
 import CarrierOptions from "./widgets/CarrierOptions";
+import MerchantInventory from "./widgets/MerchantInventory";
+import StorageApi from "../../storage-app/StorageApi";
 export default function MerchantHome() {
   const kyc = useKycWithdrawalAction();
   const { t, i18n } = useTranslation("homeApp"),
@@ -76,14 +78,20 @@ export default function MerchantHome() {
           description={t("HOME_INTRO")}
         >
           <OverviewRefresh
-            onClick={() =>
+            onClick={() => {
               dispatch(
                 HomeApi.util.invalidateTags([
                   "HomeOverview",
                   "ShippingCompanies",
                 ]),
-              )
-            }
+              );
+              dispatch(
+                StorageApi.util.invalidateTags([
+                  "StorageProducts",
+                  "StorageSubscription",
+                ]),
+              );
+            }}
           />
         </OverviewHeader>
       </div>
@@ -156,6 +164,7 @@ export default function MerchantHome() {
           ))}
         </div>
       </OverviewSection>
+      <MerchantInventory />
       <div className="ov-grid-main">
         <RecentShipments />
         <div className="ov-stack">
