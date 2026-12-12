@@ -107,5 +107,8 @@ export default {
   SEND_DELETE_REQUEST: "إرسال الطلب",
   DELETE_THANKS: "شكراً لك!",
   RESET_INVALID: "رابط إعادة التعيين غير مكتمل. اطلب رابطاً جديداً.",
-  AFFILIATE_CODE: "رمز الإحالة",
+  AFFILIATE_CODE: "كود الدعوة (اختياري)",
+  HAVE_AFFILIATE_CODE: "لدي كود دعوة من أحد المسوّقين",
+  AFFILIATE_CODE_HINT:
+    "إذا أعطاك أحد مسوّقي أشامكو كود دعوة، يمكنك إضافته هنا. يمكنك إنشاء حسابك بدونه.",
 };

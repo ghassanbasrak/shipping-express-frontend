@@ -214,9 +214,10 @@ export function TermsField() {
             <Alert severity="error">{fieldState.error.message}</Alert>
           )}
           <a
-            href="https://ashamcoex.com/privacy-policy"
+            href="https://ashamcoexpress.com/privacy"
             target="_blank"
             rel="noreferrer"
+            className="text-sm text-primary-700 underline underline-offset-4"
           >
             {t("TERMS_LINK")}
           </a>

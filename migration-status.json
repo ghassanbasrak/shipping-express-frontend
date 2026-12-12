@@ -2749,5 +2749,18 @@
       "Earlier operations batch deployment/acceptance remains separately documented"
     ],
     "otherAreas": "Feature inventory, prior partial work and exclusions unchanged; A15 and A44-A48 remain separate"
+  },
+  "signupReferral20261212": {
+    "date": "2026-12-12",
+    "inventoryChanged": false,
+    "status": "frontend-only optional referral checkbox implemented",
+    "behavior": "Code hidden by default; existing saved referral displayed with checked checkbox; disabling clears form and saved referral; Arabic and English explain registration needs no code; existing signup API unchanged",
+    "validation": {
+      "browser": "Embedded localhost:3000 Arabic desktop/mobile 390x844 and English: saved referral, show/hide, clear and reload passed; no account created; viewport and Arabic restored",
+      "authChecks": 16,
+      "frontendTypecheck": "passed",
+      "frontendBuild": "passed; existing chunk-size warnings"
+    },
+    "otherAreas": "All completed features, remaining audit work, partial acceptance and exclusions unchanged; no backend edits"
   }
 }

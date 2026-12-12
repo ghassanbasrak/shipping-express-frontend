@@ -109,5 +109,8 @@ export default {
   SEND_DELETE_REQUEST: "Send request",
   DELETE_THANKS: "Thank you!",
   RESET_INVALID: "This password reset link is incomplete. Request a new link.",
-  AFFILIATE_CODE: "Referral code",
+  AFFILIATE_CODE: "Referral code (optional)",
+  HAVE_AFFILIATE_CODE: "I have a referral code",
+  AFFILIATE_CODE_HINT:
+    "If an Ashamco affiliate gave you a referral code, you can add it here. You can create your account without one.",
 };

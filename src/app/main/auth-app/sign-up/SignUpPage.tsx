@@ -1,6 +1,8 @@
 import CustomPhoneNumber from "app/shared-components/custom-phone-number/CustomPhoneNumber";
 import { z } from "zod";
-import { Box, Typography } from "@mui/material";
+import { Box, Checkbox, FormControlLabel, Typography } from "@mui/material";
+import { useState } from "react";
+import { useFormContext } from "react-hook-form";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import useJwtAuth from "src/app/auth/services/jwt/useJwtAuth";
@@ -199,6 +201,57 @@ export function ProfileFields({
     </>
   );
 }
+function ReferralCodeField() {
+  const { t } = useTranslation("ashamcoAuth");
+  const { getValues, setValue, clearErrors, formState } = useFormContext();
+  const [enabled, setEnabled] = useState(() =>
+    Boolean(getValues("affiliateCode")?.trim()),
+  );
+  return (
+    <section className="space-y-12 mb-8" aria-label={t("AFFILIATE_CODE")}>
+      <FormControlLabel
+        className="items-start m-0"
+        control={
+          <Checkbox
+            className="ps-0 pt-0"
+            checked={enabled}
+            disabled={formState.isSubmitting}
+            inputProps={{ "aria-controls": "signup-referral-code" }}
+            onChange={(_, checked) => {
+              setEnabled(checked);
+              if (!checked) {
+                setValue("affiliateCode", "", { shouldDirty: true });
+                clearErrors("affiliateCode");
+                localStorage.removeItem("affiliateCode");
+              }
+            }}
+          />
+        }
+        label={
+          <div>
+            <Typography className="font-medium">
+              {t("HAVE_AFFILIATE_CODE")}
+            </Typography>
+            <Typography variant="body2" color="text.secondary">
+              {t("AFFILIATE_CODE_HINT")}
+            </Typography>
+          </div>
+        }
+      />
+      {enabled && (
+        <div id="signup-referral-code">
+          <AuthField
+            name="affiliateCode"
+            label={t("AFFILIATE_CODE")}
+            autoComplete="off"
+            disabled={formState.isSubmitting}
+          />
+        </div>
+      )}
+    </section>
+  );
+}
+
 export default function SignUpPage() {
   const { t } = useTranslation("ashamcoAuth");
   const auth = useJwtAuth();
@@ -236,12 +289,12 @@ export default function SignUpPage() {
         onSubmit={async (values) => {
           await auth.signUpWithEmailAndPassword({
             ...profilePayload(values),
-            affiliateCode: values.affiliateCode,
+            affiliateCode: values.affiliateCode?.trim(),
           });
         }}
       >
         <ProfileFields locked={false} password />
-        <AuthField name="affiliateCode" label={t("AFFILIATE_CODE")} />
+        <ReferralCodeField />
       </AuthForm>
       <Typography
         color="text.secondary"
