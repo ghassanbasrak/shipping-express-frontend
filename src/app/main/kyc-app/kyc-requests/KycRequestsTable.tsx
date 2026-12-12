@@ -206,7 +206,10 @@ export default function KycRequestsTable() {
   ];
   if (!canView) return <Navigate to="/home" replace />;
   return (
-    <div className="w-full flex flex-col h-full" data-testid="kyc-requests-table">
+    <div
+      className="w-full flex flex-col h-full"
+      data-testid="kyc-requests-table"
+    >
       {isError && (
         <Alert
           severity="error"
@@ -235,12 +238,12 @@ export default function KycRequestsTable() {
         // Keep review actions on screen while the wide table scrolls on phones.
         // The grid is read once at mount, so the key remounts it on a language switch.
         key={direction}
-        initialState={{
-          pinnedColumns:
-            direction === "rtl"
-              ? { left: ["actions"] }
-              : { right: ["actions"] },
-        }}
+        // initialState={{
+        //   pinnedColumns:
+        //     direction === "rtl"
+        //       ? { left: ["actions"] }
+        //       : { right: ["actions"] },
+        // }}
         onChangePagination={({ page, pageSize }) => {
           if (pageSize !== filters.pageSize) dispatch(setKycPageSize(pageSize));
           else dispatch(setKycPage(page));
