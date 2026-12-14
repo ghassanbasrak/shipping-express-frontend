@@ -11,6 +11,7 @@ import useJwtAuth from "./services/jwt/useJwtAuth";
 import useAuth from "./useAuth";
 import FirebaseMessagingApp from "./services/firebase/FirebaseMessagingApp";
 import SignOutPage from "../main/auth-app/sign-out/SignOutPage";
+import { isPublicTrackingRoute } from "./publicTrackingRoute";
 
 function Authentication({ children }: { children: React.ReactNode }) {
   return (
@@ -47,6 +48,7 @@ function AuthenticationContent({ children }: { children: React.ReactNode }) {
   ]);
   // Logout must remain available before session restoration or layout loading finishes.
   if (["/sign-out", "/logout"].includes(pathname)) return <SignOutPage />;
+  if (isPublicTrackingRoute(pathname)) return children;
   // Feature pages read Redux; wait until it contains the authenticated account.
   if (
     authStatus === "configuring" ||
@@ -71,9 +73,7 @@ function AuthenticationContent({ children }: { children: React.ReactNode }) {
   return (
     <>
       <FirebaseMessagingApp />
-      <FuseAuthorization user={user}>
-        {children}
-      </FuseAuthorization>
+      <FuseAuthorization user={user}>{children}</FuseAuthorization>
     </>
   );
 }

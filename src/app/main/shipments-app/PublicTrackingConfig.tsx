@@ -14,6 +14,7 @@ export default {
     },
   },
   routes: [
+    { path: "tracking", element: <PublicTracking /> },
     { path: "track/:shipmentId/:trackingNumber", element: <PublicTracking /> },
   ],
 };

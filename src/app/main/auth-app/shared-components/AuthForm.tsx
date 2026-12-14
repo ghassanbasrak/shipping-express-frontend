@@ -1,4 +1,5 @@
 import { getApiErrorMessage } from "src/app/main/utils/apiErrorMessage";
+import { privacyPolicyUrl } from "app/configs/publicLinks";
 import { isValidSaudiMobile } from "src/app/main/utils/validations";
 import { ReactNode, useEffect, useState } from "react";
 import {
@@ -214,7 +215,7 @@ export function TermsField() {
             <Alert severity="error">{fieldState.error.message}</Alert>
           )}
           <a
-            href="https://ashamcoexpress.com/privacy"
+            href={privacyPolicyUrl}
             target="_blank"
             rel="noreferrer"
             className="text-sm text-primary-700 underline underline-offset-4"

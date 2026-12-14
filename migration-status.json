@@ -2762,5 +2762,35 @@
       "frontendBuild": "passed; existing chunk-size warnings"
     },
     "otherAreas": "All completed features, remaining audit work, partial acceptance and exclusions unchanged; no backend edits"
+  },
+  "publicTracking20261214": {
+    "date": "2026-12-14",
+    "inventoryChanged": false,
+    "report": "docs/public-tracking-20261214.md",
+    "status": "public landing implemented; new AWB backend endpoint requires deployment",
+    "styling": "Tailwind utilities only; removed PublicTracking.css. Uses existing sm/md breakpoints, brand tokens, arbitrary utilities and MUI slot selectors.",
+    "demoScreenshot": "Temporary browser-only demo adapter rendered DEMO-20261214 with four tracking milestones; screenshots captured, fixture removed, no backend writes. Arabic mobile 390x844 and desktop 1440x900 passed without horizontal overflow.",
+    "completed": [
+      "Standalone public /tracking/?awb= with Arabic/English search, current status, carrier logo and recorded event timeline",
+      "Preserved legacy /track/:shipmentId/:trackingNumber QR route",
+      "Public rendering bypasses account-readiness blockers only for tracking; anonymous API requests omit bearer/cookies",
+      "Backend AWB lookup validates and matches full tracking tokens, excludes deleted/ambiguous records, returns a public DTO and limits request rate",
+      "Privacy links use https://ashamcoexpress.com/privacy/"
+    ],
+    "validation": {
+      "frontendTypecheck": "passed",
+      "frontendBuild": "passed; existing chunk-size warnings",
+      "authChecks": 16,
+      "shipmentChecks": 51,
+      "backendTests": 29,
+      "backendCompile": "passed",
+      "browser": "Embedded localhost: real legacy QR shipment status without login/navigation; Arabic desktop/mobile 390x844 no overflow; empty/invalid input and English passed; exact privacy links verified"
+    },
+    "remaining": [
+      "Deploy backend and frontend; retain tracking and legacy QR SPA rewrites",
+      "Post-deployment live AWB-only lookup, carrier logo and event timeline acceptance",
+      "Tracking uses stored updates; carrier webhook/synchronization work remains separate"
+    ],
+    "otherAreas": "All other completed features, remaining audit work, partial acceptance and exclusions unchanged; no live business mutations"
   }
 }

@@ -224,10 +224,15 @@ const ShipmentsApi = api.enhanceEndpoints({ addTagTypes }).injectEndpoints({
     }),
     getPublicShipmentTracking: build.query<
       PublicShipmentTrackingResponse,
-      { shipmentId: string; trackingNumber: string }
+      { shipmentId?: string; trackingNumber: string }
     >({
       query: ({ shipmentId, trackingNumber }) => ({
-        url: `v1/shipments/public-tracking/${encodeURIComponent(shipmentId)}/${encodeURIComponent(trackingNumber)}`,
+        url: shipmentId
+          ? `v1/shipments/public-tracking/${encodeURIComponent(shipmentId)}/${encodeURIComponent(trackingNumber)}`
+          : "v1/shipments/public-tracking",
+        ...(!shipmentId ? { params: { awb: trackingNumber } } : {}),
+        headers: { Authorization: null },
+        withCredentials: false,
       }),
     }),
     getShipmentLabel: build.query<
@@ -369,6 +374,8 @@ export type PublicShipmentTrackingResponse = {
   trackingNumber: string;
   status: string;
   shippingCompanyName: string;
+  shippingCompanyLogoUrl?: string;
+  events?: { type: string; date?: string }[];
   updatedAt?: string;
 };
 export type CreateShipmentApiResponse = IShipment | { message: string };

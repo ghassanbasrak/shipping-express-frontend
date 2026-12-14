@@ -42,6 +42,52 @@ export const shipmentStatus = {
   returned: "returned",
   requestCancel: "cancelRequest",
 };
+export const publicTrackingEventType = {
+  received: "received",
+  inTransit: "inTransit",
+  outForDelivery: "outForDelivery",
+  delivered: "delivered",
+  returned: "returned",
+  canceled: "canceled",
+  failed: "failed",
+  update: "update",
+};
+export const toPublicTrackingEventTypeTitle = (type: string) =>
+  ({
+    [publicTrackingEventType.received]: "TRACK_EVENT_RECEIVED",
+    [publicTrackingEventType.inTransit]: "TRACK_EVENT_TRANSIT",
+    [publicTrackingEventType.outForDelivery]: "TRACK_EVENT_OUT_FOR_DELIVERY",
+    [publicTrackingEventType.delivered]: "TRACK_EVENT_DELIVERED",
+    [publicTrackingEventType.returned]: "TRACK_EVENT_RETURNED",
+    [publicTrackingEventType.canceled]: "TRACK_EVENT_CANCELED",
+    [publicTrackingEventType.failed]: "TRACK_EVENT_FAILED",
+    [publicTrackingEventType.update]: "TRACK_EVENT_UPDATE",
+  })[type] || "TRACK_EVENT_UPDATE";
+export const toPublicTrackingEventTypeColor = (type: string) => {
+  if (
+    [
+      publicTrackingEventType.failed,
+      publicTrackingEventType.canceled,
+      publicTrackingEventType.returned,
+    ].includes(type)
+  )
+    return "bg-status-error-bg text-status-error-fg";
+  if (type === publicTrackingEventType.delivered)
+    return "bg-status-success-bg text-status-success-fg";
+  return "bg-primary-50 text-primary-700";
+};
+export const normalizeTrackingAwb = (value: string) =>
+  value
+    .trim()
+    .replace(/[٠-٩۰-۹]/g, (digit) =>
+      String(
+        "٠١٢٣٤٥٦٧٨٩".includes(digit)
+          ? "٠١٢٣٤٥٦٧٨٩".indexOf(digit)
+          : "۰۱۲۳۴۵۶۷۸۹".indexOf(digit),
+      ),
+    );
+export const isTrackingAwb = (value: string) =>
+  /^[A-Za-z0-9][A-Za-z0-9._/-]{0,79}$/.test(value);
 export const shipmentPaymentStatus = {
   paid: "paid",
   pending: "pending",

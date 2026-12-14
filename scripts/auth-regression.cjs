@@ -311,6 +311,7 @@ test("Authenticated pages wait for their matching Redux account; logout stays av
   const Authorization = () => {};
   const jsx = (type, props) => ({ type, props });
   const component = load("src/app/auth/Authentication.tsx", {
+    "./publicTrackingRoute": load("src/app/auth/publicTrackingRoute.ts", {}),
     react: { useEffect: noop },
     "react/jsx-runtime": { jsx, jsxs: jsx },
     "react-router-dom": { useLocation: () => ({ pathname }) },
@@ -343,6 +344,11 @@ test("Authenticated pages wait for their matching Redux account; logout stays av
   auth.authStatus = "configuring";
   for (pathname of ["/sign-out", "/logout"])
     assert.equal(render().type, SignOut, "logout bypasses readiness loading");
+  for (const state of ["configuring", "unavailable", "authenticated"]) {
+    auth.authStatus = state;
+    for (pathname of ["/tracking", "/tracking/", "/track/old-id/AWB123"])
+      assert.equal(render(), "protected page", "public tracking bypasses account readiness without granting feature access");
+  }
 });
 
 test("Route boundary blocks customer pages until contact verification without merchant approval", () => {

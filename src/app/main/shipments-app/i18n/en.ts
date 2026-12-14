@@ -1,6 +1,8 @@
 const locale = {
-  INVALID_SHORT_ADDRESS: "Enter four English letters followed by four digits, e.g. RAGI2929.",
-  SHORT_ADDRESS_FORMAT: "Four English letters then four digits, e.g. RAGI2929. Format check only.",
+  INVALID_SHORT_ADDRESS:
+    "Enter four English letters followed by four digits, e.g. RAGI2929.",
+  SHORT_ADDRESS_FORMAT:
+    "Four English letters then four digits, e.g. RAGI2929. Format check only.",
   PDF_PREVIOUS: "Previous page",
   PDF_NEXT: "Next page",
   PDF_PAGE: "Page",
@@ -12,8 +14,45 @@ const locale = {
   PUBLIC_TRACKING_TITLE: "Track your shipment",
   PUBLIC_TRACKING_SUBTITLE: "Your shipment status with Ashamco Express",
   PUBLIC_TRACKING_LOADING: "Loading shipment status",
-  PUBLIC_TRACKING_UNAVAILABLE: "Shipment status is unavailable. Check your tracking link or try again.",
+  PUBLIC_TRACKING_UNAVAILABLE:
+    "Shipment status is unavailable. Check your tracking link or try again.",
   PUBLIC_TRACKING_UPDATED: "Last updated (Riyadh time)",
+  TRACK_PUBLIC_SERVICE: "With you at every step",
+  TRACK_SEARCH_HINT:
+    "Enter your tracking number to see your shipment’s status and journey updates with any carrier shipping through Ashamco.",
+  TRACK_SEARCH: "Track shipment",
+  TRACK_NO_SIGN_IN: "Public tracking · No sign-in required",
+  TRACK_AWB_INVALID:
+    "Enter a valid tracking number of 1–80 letters or digits, without spaces.",
+  TRACK_NOT_FOUND:
+    "We couldn’t find a shipment with this number. Check the tracking number provided by your sender and try again.",
+  TRACK_SERVICE_ERROR:
+    "Tracking is temporarily unavailable. Please try again shortly.",
+  TRACK_SHIPMENT_OVERVIEW: "Shipment overview",
+  TRACK_CURRENT_STATUS: "Current status",
+  TRACK_STATUS_UNKNOWN: "Status currently unavailable",
+  TRACK_REFRESH: "Refresh status",
+  TRACK_HISTORY: "Shipment journey",
+  TRACK_HISTORY_HINT: "Recorded tracking updates, newest first",
+  TRACK_DATE_UNAVAILABLE: "Time unavailable",
+  TRACK_LATEST: "Latest update",
+  TRACK_NO_EVENTS: "Waiting for journey updates",
+  TRACK_NO_EVENTS_HINT:
+    "Journey updates will appear here when recorded. You can still view the current status in your shipment overview.",
+  TRACK_DATA_NOTE:
+    "Showing the latest information recorded by Ashamco. Carrier updates may take time to appear.",
+  TRACK_READY: "Your shipment’s journey, in one place",
+  TRACK_READY_HINT:
+    "Find your tracking number in your shipping confirmation or ask your sender. Enter it above to check your shipment.",
+  TRACK_PRIVACY: "Privacy policy",
+  TRACK_EVENT_RECEIVED: "Shipment received by the carrier",
+  TRACK_EVENT_TRANSIT: "Shipment moving between shipping facilities",
+  TRACK_EVENT_OUT_FOR_DELIVERY: "Shipment out for delivery",
+  TRACK_EVENT_DELIVERED: "Shipment delivered",
+  TRACK_EVENT_RETURNED: "Shipment return update",
+  TRACK_EVENT_CANCELED: "Shipment canceled",
+  TRACK_EVENT_FAILED: "Delivery step could not be completed",
+  TRACK_EVENT_UPDATE: "Shipment update recorded",
 
   DELAYED_SHIPMENTS: "Pending shipments older than 7 days",
 

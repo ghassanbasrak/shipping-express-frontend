@@ -1,6 +1,7 @@
 const locale = {
   INVALID_SHORT_ADDRESS: "أدخل 4 أحرف إنجليزية ثم 4 أرقام، مثل RAGI2929.",
-  SHORT_ADDRESS_FORMAT: "4 أحرف إنجليزية ثم 4 أرقام، مثل RAGI2929. التحقق هنا للصيغة فقط.",
+  SHORT_ADDRESS_FORMAT:
+    "4 أحرف إنجليزية ثم 4 أرقام، مثل RAGI2929. التحقق هنا للصيغة فقط.",
   PDF_PREVIOUS: "الصفحة السابقة",
   PDF_NEXT: "الصفحة التالية",
   PDF_PAGE: "الصفحة",
@@ -12,8 +13,45 @@ const locale = {
   PUBLIC_TRACKING_TITLE: "تتبّع شحنتك",
   PUBLIC_TRACKING_SUBTITLE: "حالة شحنتك لدى أشامكو إكسبريس",
   PUBLIC_TRACKING_LOADING: "جار تحميل حالة الشحنة",
-  PUBLIC_TRACKING_UNAVAILABLE: "تعذر العثور على حالة الشحنة. تحقق من رابط التتبع أو حاول مجدداً.",
+  PUBLIC_TRACKING_UNAVAILABLE:
+    "تعذر العثور على حالة الشحنة. تحقق من رابط التتبع أو حاول مجدداً.",
   PUBLIC_TRACKING_UPDATED: "آخر تحديث بتوقيت الرياض",
+  TRACK_PUBLIC_SERVICE: "معك في كل خطوة",
+  TRACK_SEARCH_HINT:
+    "أدخل رقم التتبع لتعرف حالة شحنتك وتطّلع على آخر تحديثات رحلتها، مع أي شركة شحن عبر أشامكو.",
+  TRACK_SEARCH: "تتبّع الشحنة",
+  TRACK_NO_SIGN_IN: "تتبّع مباشر · لا يتطلب تسجيل الدخول",
+  TRACK_AWB_INVALID:
+    "أدخل رقم تتبع صحيحاً من 1 إلى 80 حرفاً أو رقماً، دون مسافات.",
+  TRACK_NOT_FOUND:
+    "لم نعثر على شحنة بهذا الرقم. تأكد من رقم التتبع الذي وصلك من المرسل وحاول مرة أخرى.",
+  TRACK_SERVICE_ERROR:
+    "تعذر تحميل التتبع حالياً. يرجى المحاولة مرة أخرى بعد قليل.",
+  TRACK_SHIPMENT_OVERVIEW: "ملخص الشحنة",
+  TRACK_CURRENT_STATUS: "الحالة الحالية",
+  TRACK_STATUS_UNKNOWN: "الحالة غير متاحة حالياً",
+  TRACK_REFRESH: "تحديث الحالة",
+  TRACK_HISTORY: "رحلة الشحنة",
+  TRACK_HISTORY_HINT: "تحديثات التتبع المسجلة، من الأحدث إلى الأقدم",
+  TRACK_DATE_UNAVAILABLE: "التوقيت غير متاح",
+  TRACK_LATEST: "أحدث تحديث",
+  TRACK_NO_EVENTS: "بانتظار تفاصيل رحلة الشحنة",
+  TRACK_NO_EVENTS_HINT:
+    "ستظهر تحديثات الرحلة هنا عند تسجيلها. يمكنك الاطلاع على الحالة الحالية في ملخص الشحنة.",
+  TRACK_DATA_NOTE:
+    "تُعرض آخر البيانات المسجلة لدى أشامكو. قد يستغرق ظهور تحديثات شركة الشحن بعض الوقت.",
+  TRACK_READY: "رحلة شحنتك في مكان واحد",
+  TRACK_READY_HINT:
+    "ستجد رقم التتبع في رسالة تأكيد الشحن أو لدى المرسل. أدخله أعلاه للاطلاع على حالة الشحنة.",
+  TRACK_PRIVACY: "سياسة الخصوصية",
+  TRACK_EVENT_RECEIVED: "استلمت شركة الشحن الشحنة",
+  TRACK_EVENT_TRANSIT: "الشحنة في طريقها بين مراكز الشحن",
+  TRACK_EVENT_OUT_FOR_DELIVERY: "الشحنة خرجت للتوصيل",
+  TRACK_EVENT_DELIVERED: "تم تسليم الشحنة",
+  TRACK_EVENT_RETURNED: "تحديث إرجاع الشحنة",
+  TRACK_EVENT_CANCELED: "تم إلغاء الشحنة",
+  TRACK_EVENT_FAILED: "تعذر إكمال خطوة التوصيل",
+  TRACK_EVENT_UPDATE: "تم تسجيل تحديث للشحنة",
 
   DELAYED_SHIPMENTS: "شحنات معلقة منذ أكثر من 7 أيام",
 
