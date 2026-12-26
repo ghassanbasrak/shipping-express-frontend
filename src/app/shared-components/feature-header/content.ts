@@ -1,6 +1,7 @@
 import i18next from "i18next";
 
 const features = {
+  "storage-app": ["cube","MANAGEMENT","Warehouses, storage subscriptions and stock fulfillment.","المستودعات واشتراكات التخزين وتجهيز الشحنات."],
   "admins-app": [
     "users",
     "ACCOUNTS",
@@ -30,6 +31,12 @@ const features = {
     "MANAGEMENT",
     "Manage application access and integration settings.",
     "إدارة وصول التطبيقات وإعدادات التكامل.",
+  ],
+  "kyc-requests-app": [
+    "shield-check",
+    "ACCOUNTS",
+    "Review merchant verification documents before withdrawals are enabled.",
+    "مراجعة مستندات توثيق التجار قبل تفعيل السحب.",
   ],
   "bank-transfers-app": [
     "library",
@@ -85,12 +92,6 @@ const features = {
     "Manage merchant accounts and profile details.",
     "إدارة حسابات التجار وبيانات ملفاتهم.",
   ],
-  "plans-app": [
-    "collection",
-    "SETTINGS",
-    "Manage payment plans and shipping prices.",
-    "إدارة خطط الدفع وأسعار الشحن.",
-  ],
   "shipment-users-app": [
     "identification",
     "OPERATIONS",
@@ -115,7 +116,7 @@ const features = {
     "Manage states and shipping-company naming mappings.",
     "إدارة المناطق ومسمياتها لدى شركات الشحن.",
   ],
-  "topup-requests-app": [
+  "payments-app": [
     "credit-card",
     "PAYMENTS",
     "Track payments and keep your wallet funding in view.",
@@ -144,6 +145,12 @@ const features = {
     "OPERATIONS",
     "Review operations and financial performance.",
     "مراجعة العمليات والأداء المالي.",
+  ],
+  "shipment-reports-app": [
+    "chart-pie",
+    "REPORTS",
+    "Compare delivered, returned and canceled shipments per carrier.",
+    "مقارنة الشحنات المسلّمة والمرتجعة والملغاة لكل شركة شحن.",
   ],
   "home-app": [
     "home",

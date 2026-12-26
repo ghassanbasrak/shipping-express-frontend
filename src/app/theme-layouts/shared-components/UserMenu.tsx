@@ -19,6 +19,7 @@ import {
   type DemoIdentity,
 } from "src/app/demo/demoMode";
 import { alpha } from "@mui/material";
+import { userAccountSubtitle } from "src/app/auth/user/Utils";
 
 /**
  * The user menu.
@@ -27,6 +28,7 @@ function UserMenu() {
   const user = useAppSelector(selectUser);
   const [userMenu, setUserMenu] = useState<HTMLElement | null>(null);
   const { t } = useTranslation("public");
+  const subtitle = userAccountSubtitle(user, t);
   const userMenuClick = (event: React.MouseEvent<HTMLElement>) => {
     setUserMenu(event.currentTarget);
   };
@@ -57,10 +59,11 @@ function UserMenu() {
               : user?.email}
           </Typography>
           <Typography
-            className="text-11 font-medium capitalize leading-tight"
+            className="text-11 font-medium leading-tight max-w-160 truncate"
             color="text.secondary"
+            title={subtitle}
           >
-            {user?.role}
+            <bdi>{subtitle}</bdi>
           </Typography>
         </div>
 
@@ -70,8 +73,7 @@ function UserMenu() {
             height: 36,
             fontWeight: 700,
             color: "#fff",
-            background: (theme) =>
-              `linear-gradient(135deg, ${theme.palette.primary.main}, ${theme.palette.primary.dark})`,
+            backgroundColor: (theme) => theme.palette.primary.main,
             boxShadow: (theme) =>
               `0 0 0 2px #fff, 0 0 0 3px ${alpha(theme.palette.primary.main, 0.35)}`,
           }}
@@ -102,20 +104,19 @@ function UserMenu() {
               borderRadius: "16px",
               p: 1,
               border: (theme) => `1px solid ${theme.palette.divider}`,
-              boxShadow: "0 20px 40px -12px rgba(15, 28, 166, .25)",
+              boxShadow: "0 20px 40px -12px rgba(21, 11, 34, .25)",
               "& .MuiMenuItem-root": { borderRadius: "10px", minHeight: 44 },
             },
           },
         }}
       >
         {user && (
-          <div className="mb-8 flex items-center gap-12 rounded-12 bg-gray-50 p-12">
+          <div className="mb-8 flex items-center gap-12 rounded-12 bg-brand-purple-50 p-12">
             <Avatar
               src={user.avatarUrl}
               sx={{
                 color: "#fff",
-                background: (theme) =>
-                  `linear-gradient(135deg, ${theme.palette.primary.main}, ${theme.palette.primary.dark})`,
+                backgroundColor: (theme) => theme.palette.primary.main,
               }}
             >
               {(user.firstName?.[0] ?? user.email?.[0] ?? "").toUpperCase()}
@@ -128,6 +129,12 @@ function UserMenu() {
               </Typography>
               <Typography className="truncate text-12" color="text.secondary">
                 {user.email}
+              </Typography>
+              <Typography
+                className="text-12 break-all max-w-240"
+                color="text.secondary"
+              >
+                <bdi>{subtitle}</bdi>
               </Typography>
             </div>
           </div>

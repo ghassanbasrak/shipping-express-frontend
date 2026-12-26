@@ -16,6 +16,7 @@ import {
 import settingsConfig from "app/configs/settingsConfig";
 import themeLayoutConfigs from "app/theme-layouts/themeLayoutConfigs";
 import { darkPaletteText, lightPaletteText } from "app/configs/themesConfig";
+import { tokens } from "../../../brand/tokens";
 import {
   FuseSettingsConfigType,
   FuseThemesType,
@@ -235,17 +236,13 @@ export const {
 function generateMuiTheme(
   theme: FuseThemeType,
   direction: directionType,
-  language: string,
 ) {
-  const fonts = defaultThemeOptions.typography.fontFamily.split(",");
-  fonts[0] = language.split("-")[0] === "ar" ? "LamaSans" : "Inter var";
-
+  // One brand stack for every language: IBM Plex Sans (Latin) + IBM Plex Sans Arabic (see src/brand/tokens.json).
   const data = _.merge(
     {},
     defaultThemeOptions,
     theme,
     mustHaveThemeOptions,
-    { typography: { fontFamily: fonts.join(",") } },
   ) as ThemeOptions;
 
   return createTheme(
@@ -278,10 +275,10 @@ function changeThemeMode(
     dark: {
       palette: {
         mode: "dark",
-        divider: "rgba(241,245,249,.12)",
+        divider: tokens.color.semantic.dark.border,
         background: {
-          paper: "#1E2125",
-          default: "#121212",
+          paper: tokens.color.semantic.dark.surface,
+          default: tokens.color.semantic.dark.background,
         },
         text: darkPaletteText,
       },
@@ -289,10 +286,10 @@ function changeThemeMode(
     light: {
       palette: {
         mode: "light",
-        divider: "#e2e8f0",
+        divider: tokens.color.semantic.light.border,
         background: {
           paper: "#FFFFFF",
-          default: "#F7F7F7",
+          default: tokens.color.semantic.light.background,
         },
         text: lightPaletteText,
       },
@@ -302,74 +299,72 @@ function changeThemeMode(
   return _.merge({}, theme, modes[mode]);
 }
 
-const getThemeLanguage = (state: RootState) => state.i18n.language;
-
 export const selectMainTheme = createSelector(
-  [getMainTheme, getDirection, getThemeLanguage],
-  (theme, direction, language) => generateMuiTheme(theme, direction, language),
+  [getMainTheme, getDirection],
+  (theme, direction) => generateMuiTheme(theme, direction),
 );
 
 export const selectMainThemeDark = createSelector(
-  [getMainTheme, getDirection, getThemeLanguage],
-  (theme, direction, language) =>
-    generateMuiTheme(changeThemeMode(theme, "dark"), direction, language),
+  [getMainTheme, getDirection],
+  (theme, direction) =>
+    generateMuiTheme(changeThemeMode(theme, "dark"), direction),
 );
 
 export const selectMainThemeLight = createSelector(
-  [getMainTheme, getDirection, getThemeLanguage],
-  (theme, direction, language) =>
-    generateMuiTheme(changeThemeMode(theme, "light"), direction, language),
+  [getMainTheme, getDirection],
+  (theme, direction) =>
+    generateMuiTheme(changeThemeMode(theme, "light"), direction),
 );
 
 export const selectNavbarTheme = createSelector(
-  [getNavbarTheme, getDirection, getThemeLanguage],
-  (theme, direction, language) => generateMuiTheme(theme, direction, language),
+  [getNavbarTheme, getDirection],
+  (theme, direction) => generateMuiTheme(theme, direction),
 );
 
 export const selectNavbarThemeDark = createSelector(
-  [getNavbarTheme, getDirection, getThemeLanguage],
-  (theme, direction, language) =>
-    generateMuiTheme(changeThemeMode(theme, "dark"), direction, language),
+  [getNavbarTheme, getDirection],
+  (theme, direction) =>
+    generateMuiTheme(changeThemeMode(theme, "dark"), direction),
 );
 
 export const selectNavbarThemeLight = createSelector(
-  [getNavbarTheme, getDirection, getThemeLanguage],
-  (theme, direction, language) =>
-    generateMuiTheme(changeThemeMode(theme, "light"), direction, language),
+  [getNavbarTheme, getDirection],
+  (theme, direction) =>
+    generateMuiTheme(changeThemeMode(theme, "light"), direction),
 );
 
 export const selectToolbarTheme = createSelector(
-  [getToolbarTheme, getDirection, getThemeLanguage],
-  (theme, direction, language) => generateMuiTheme(theme, direction, language),
+  [getToolbarTheme, getDirection],
+  (theme, direction) => generateMuiTheme(theme, direction),
 );
 
 export const selectToolbarThemeDark = createSelector(
-  [getToolbarTheme, getDirection, getThemeLanguage],
-  (theme, direction, language) =>
-    generateMuiTheme(changeThemeMode(theme, "dark"), direction, language),
+  [getToolbarTheme, getDirection],
+  (theme, direction) =>
+    generateMuiTheme(changeThemeMode(theme, "dark"), direction),
 );
 
 export const selectToolbarThemeLight = createSelector(
-  [getToolbarTheme, getDirection, getThemeLanguage],
-  (theme, direction, language) =>
-    generateMuiTheme(changeThemeMode(theme, "light"), direction, language),
+  [getToolbarTheme, getDirection],
+  (theme, direction) =>
+    generateMuiTheme(changeThemeMode(theme, "light"), direction),
 );
 
 export const selectFooterTheme = createSelector(
-  [getFooterTheme, getDirection, getThemeLanguage],
-  (theme, direction, language) => generateMuiTheme(theme, direction, language),
+  [getFooterTheme, getDirection],
+  (theme, direction) => generateMuiTheme(theme, direction),
 );
 
 export const selectFooterThemeDark = createSelector(
-  [getFooterTheme, getDirection, getThemeLanguage],
-  (theme, direction, language) =>
-    generateMuiTheme(changeThemeMode(theme, "dark"), direction, language),
+  [getFooterTheme, getDirection],
+  (theme, direction) =>
+    generateMuiTheme(changeThemeMode(theme, "dark"), direction),
 );
 
 export const selectFooterThemeLight = createSelector(
-  [getFooterTheme, getDirection, getThemeLanguage],
-  (theme, direction, language) =>
-    generateMuiTheme(changeThemeMode(theme, "light"), direction, language),
+  [getFooterTheme, getDirection],
+  (theme, direction) =>
+    generateMuiTheme(changeThemeMode(theme, "light"), direction),
 );
 // export const selectFuseThemesSettings = (state: RootState) => state.fuseSettings.themes;
 

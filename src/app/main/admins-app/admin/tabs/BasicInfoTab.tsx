@@ -1,8 +1,15 @@
-import { MenuItem, TextField, Typography } from "@mui/material";
+import CustomPhoneNumber from "app/shared-components/custom-phone-number/CustomPhoneNumber";
+import { Button, MenuItem, TextField, Typography } from "@mui/material";
 import { Controller, useFormContext } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import IAdmin from "../../models/IAdmin";
-import { adminRoles, toAdminRoleTitle, toAdminRoleFeatures } from "../../Utils";
+import {
+  adminPermissionPresets,
+  adminRoles,
+  applyAdminPermissionPreset,
+  toAdminRoleTitle,
+  toAdminRoleFeatures,
+} from "../../Utils";
 import AdminPermissionFeatures from "../components/AdminPermissionFeatures";
 
 export default function BasicInfoTab({
@@ -16,6 +23,7 @@ export default function BasicInfoTab({
     control,
     watch,
     setValue,
+    getValues,
     formState: { errors },
   } = useFormContext<IAdmin>();
   const values = watch();
@@ -37,12 +45,12 @@ export default function BasicInfoTab({
         inputProps={{ dir: "ltr" }}
         value={values.email || ""}
       />
-      <TextField
-        fullWidth
-        disabled
+      <CustomPhoneNumber
+        name="phone"
         label={t("PHONE_NUMBER")}
-        inputProps={{ dir: "ltr" }}
-        value={values.phone || ""}
+        disabled
+        required={false}
+        className="w-full"
       />
       <Controller
         name="role"
@@ -79,6 +87,55 @@ export default function BasicInfoTab({
       {errors.features?.message && (
         <Typography color="error">{errors.features.message}</Typography>
       )}
+      <section
+        className="space-y-8"
+        aria-label={t("PERMISSION_PRESETS")}
+        data-testid="permission-presets"
+      >
+        <Typography className="font-semibold">
+          {t("PERMISSION_PRESETS")}
+        </Typography>
+        <Typography color="text.secondary" className="text-14">
+          {t("PERMISSION_PRESETS_HINT")}
+        </Typography>
+        <div className="flex flex-wrap gap-8">
+          {adminPermissionPresets.map((preset) => (
+            <Button
+              key={preset.id}
+              variant="outlined"
+              color="primary"
+              className="rounded-8"
+              disabled={disabled || !!preset.unavailableReasonKey}
+              data-testid={`permission-preset-${preset.id}`}
+              onClick={() => {
+                // Explicit user action only; the result stays editable.
+                setValue("role", adminRoles.employee, {
+                  shouldDirty: true,
+                  shouldValidate: true,
+                });
+                setValue(
+                  "features",
+                  applyAdminPermissionPreset(
+                    preset.id,
+                    getValues("features") || [],
+                  ),
+                  { shouldDirty: true, shouldValidate: true },
+                );
+              }}
+            >
+              {t(preset.titleKey)}
+            </Button>
+          ))}
+        </div>
+        <ul className="list-disc ps-20 text-14">
+          {adminPermissionPresets.map((preset) => (
+            <li key={preset.id}>
+              <strong>{t(preset.titleKey)}</strong>:{" "}
+              {t(preset.unavailableReasonKey || preset.descriptionKey)}
+            </li>
+          ))}
+        </ul>
+      </section>
       <AdminPermissionFeatures disabled={disabled} />
     </div>
   );

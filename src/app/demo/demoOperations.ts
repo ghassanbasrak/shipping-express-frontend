@@ -1,3 +1,8 @@
+import {
+  paymentType,
+  paymentMethodType,
+  paymentStatus,
+} from "../main/payments-app/Utils";
 import { getDemoUser } from "./demoMode";
 import type { Context, DemoDbForExtras, DemoRow } from "./demoExtraApi";
 
@@ -8,6 +13,7 @@ export type DemoOperationsDb = {
   logs: DemoRow[];
   affiliateTransactions: DemoRow[];
   operationsVersion: number;
+  kycVersion?: number;
 };
 type Db = DemoDbForExtras & DemoOperationsDb;
 type Reply = [number, any];
@@ -361,7 +367,17 @@ export function ensureDemoOperations(
       Array.from({ length: i < 2 ? 12 : 2 }, (_, n) => ({
         id: `demo-payment-${i + 1}-${n + 1}`,
         userId: u.id,
-        status: ["success", "pending", "failed"][n % 3],
+        type: paymentType.topup,
+        paymentMethodType: [
+          paymentMethodType.visa,
+          paymentMethodType.master,
+          paymentMethodType.mada,
+        ][n % 3],
+        status: [
+          paymentStatus.confirmed,
+          paymentStatus.pending,
+          paymentStatus.refused,
+        ][n % 3],
         amount: 100 + n * 50,
         total: round((100 + n * 50) * 1.15),
         taxTotal: round((100 + n * 50) * 0.15),
@@ -471,6 +487,24 @@ export function ensureDemoOperations(
     );
     base.operationsVersion = 1;
   }
+  if (!base.kycVersion) {
+    // Existing demo merchants are already verified so withdrawal flows stay usable;
+    // QA removes these records to exercise the unverified path.
+    base.requests.push(
+      ...["demo-merchant", "demo-affiliate"].map((userId) => ({
+        id: `demo-kyc-${userId}`,
+        type: "authorization",
+        status: "approved",
+        userId,
+        userType: "company",
+        crNumber: "1010000000",
+        taxNumber: "300000000000003",
+        updatedById: "demo-admin",
+        createdAt: new Date(Date.now() - 30 * 86400000).toISOString(),
+      })),
+    );
+    base.kycVersion = 1;
+  }
 }
 
 function eligible(db: Db, userId: string) {
@@ -496,7 +530,7 @@ function completePayment(db: Db, payment: DemoRow) {
     payment.balanceApplied = true;
     audit(db, "Demo payment completed", payment, "payment");
   }
-  payment.status = "success";
+  payment.status = paymentStatus.confirmed;
   payment.updatedAt = now();
 }
 function dashboard(db: Db, ctx: Context): Reply | null {
@@ -619,9 +653,6 @@ function dashboard(db: Db, ctx: Context): Reply | null {
           .length,
         pending_payments: db.payments.filter((s) => s.status === "pending")
           .length,
-        merchants_need_approval: db.users.filter(
-          (u) => u.role === "user" && u.verificationStatus === "pending",
-        ).length,
       },
     ];
   if (path === "v1/admin/dashboard/recent-activity")
@@ -700,20 +731,6 @@ export async function handleDemoOperations(
       ];
     }
     const user = account(db, id);
-    if (action === "add-payment-plan" || action === "cancel-payment-plan") {
-      if (!staff()) return error("Staff access required", 403);
-      if (!user) return error("Account not found", 404);
-      const plan = db.plans.find((r) => r.id === data.paymentPlanId);
-      if (action === "add-payment-plan" && !plan)
-        return error("Plan not found", 404);
-      user.paymentPlanId = plan?.id;
-      user.paymentPlan = plan;
-      user.loyaltyType = plan ? "custom" : "normal";
-      user.prices = plan ? plan.prices.map((r: DemoRow) => ({ ...r })) : [];
-      user.updatedAt = now();
-      save();
-      return [200, user];
-    }
     if (method === "post" && !id) {
       if (!staff()) return error("Staff access required", 403);
       const created = {
@@ -727,7 +744,6 @@ export async function handleDemoOperations(
         isAffiliate: false,
         isBlocked: false,
         isRegistered: true,
-        verificationStatus: "pending",
         createdAt: now(),
         updatedAt: now(),
       };
@@ -797,50 +813,38 @@ export async function handleDemoOperations(
       : [200, paginate(rows, p)];
   }
   if (resource === "payments") {
-    if (id === "paytabs" && method === "post") {
-      const userId = owner(data.userId);
-      if (!account(db, userId) || !(Number(data.amount) > 0))
+    if (id === "checkout" && method === "post") {
+      const userId = getDemoUser().id;
+      if (staff() || !account(db, userId) || !(Number(data.amount) > 0))
         return error("Invalid top-up");
+      const amount = Number(data.amount),
+        total = round(amount * 1.15);
       const payment = {
-        ...data,
         id: uid(),
         userId,
-        status: "pending",
-        platform: "demo",
-        isPlan: false,
+        amount,
+        taxTotal: round(total - amount),
+        feeTotal: 0,
+        total,
+        type: paymentType.topup,
+        status: paymentStatus.pending,
+        paymentMethodType: null,
         transactionId: uid(),
-        reference: `DEMO-PAY-${Date.now()}`,
         createdAt: now(),
         updatedAt: now(),
       };
       db.payments.unshift(payment);
       save();
-      // Checkout stays in the local app and uses the existing callback and status workflow.
       return [
         201,
         {
-          ...payment,
-          link: `${window.location.origin}/payment/${payment.userId}/${payment.id}/success?paymentId=${encodeURIComponent(payment.transactionId)}`,
+          payment,
+          checkoutUrl:
+            window.location.origin +
+            "/demo/payment/" +
+            encodeURIComponent(payment.id),
         },
       ];
-    }
-    if (id === "payment-status" && method === "post") {
-      const payment = db.payments.find(
-        (r) => r.transactionId === data.key && allowed(r),
-      );
-      return payment
-        ? [
-            200,
-            {
-              Data: {
-                CustomerReference: payment.id,
-                InvoiceStatus: "Paid",
-                InvoiceId: payment.transactionId,
-                InvoiceTransactions: [],
-              },
-            },
-          ]
-        : error("Payment not found", 404);
     }
     const payment = db.payments.find((r) => r.id === id);
     if (!id && method === "get")
@@ -858,28 +862,22 @@ export async function handleDemoOperations(
     if (!allowed(payment)) return error("Not available for this account", 403);
     if (method === "get")
       return [200, { ...payment, user: account(db, payment.userId) }];
-    if (method === "post" && action === "recreate-checkout") {
-      if (payment.status === "success")
-        return error("Payment already completed", 409);
-      return [
-        200,
-        {
-          ...payment,
-          link: `${window.location.origin}/payment/${payment.userId}/${payment.id}/success?paymentId=${encodeURIComponent(payment.transactionId)}`,
-        },
-      ];
+    if (method === "post" && action === "demo-complete") {
+      if (
+        staff() ||
+        !Object.values(paymentMethodType).includes(data.paymentMethodType) ||
+        data.paymentMethodType === paymentMethodType.free
+      )
+        return error("Invalid demo method");
+      if (payment.status === paymentStatus.confirmed) return [200, payment];
+      if (!payment.demoPaid) payment.paymentMethodType = data.paymentMethodType;
+      payment.demoPaid = true;
+      save();
+      return [200, payment];
     }
-    if (
-      (method === "post" && action === "check-status") ||
-      method === "patch"
-    ) {
-      if (action === "check-status" || data.status === "success")
-        completePayment(db, payment);
-      else if (!payment.balanceApplied)
-        Object.assign(payment, {
-          status: data.status || payment.status,
-          updatedAt: now(),
-        });
+    if (method === "post" && action === "check-status") {
+      if (staff()) return error("Merchant payment required", 403);
+      if (payment.demoPaid) completePayment(db, payment);
       save();
       return [200, { ...payment, user: account(db, payment.userId) }];
     }
@@ -900,8 +898,77 @@ export async function handleDemoOperations(
         },
       ];
     }
+    if (method === "get" && id === "authorization" && action === "current") {
+      const own = db.requests
+        .filter(
+          (r) => r.userId === getDemoUser().id && r.type === "authorization",
+        )
+        .sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt));
+      const request =
+        own.find((r) => r.status === "approved") || own[0] || null;
+      return [
+        200,
+        {
+          status: request?.status || "none",
+          request: request ? requestView(db, request) : null,
+        },
+      ];
+    }
     const operationTypes = ["cancelShipment", "withdrew", "walletCharge"];
     const existing = db.requests.find((r) => r.id === id);
+    if (
+      method === "get" &&
+      !id &&
+      (Array.isArray(p.type) ? p.type : [p.type]).includes("authorization")
+    )
+      return [
+        200,
+        paginate(
+          filtered(db.requests.filter(allowed), {
+            ...p,
+            userId: owner(p.userId),
+          }).map((r) => requestView(db, r)),
+          p,
+        ),
+      ];
+    if (method === "post" && !id && data.type === "authorization") {
+      if (staff()) return error("Merchant access required", 403);
+      const userId = getDemoUser().id;
+      if (
+        db.requests.some(
+          (r) =>
+            r.userId === userId &&
+            r.type === "authorization" &&
+            ["pending", "approved"].includes(r.status),
+        )
+      )
+        return error("Verification already submitted", 409);
+      const row: DemoRow = {
+        ...data,
+        id: uid(),
+        userId,
+        status: "pending",
+        createdAt: now(),
+      };
+      db.requests.unshift(row);
+      save();
+      return [201, requestView(db, row)];
+    }
+    if (method === "patch" && existing?.type === "authorization") {
+      if (getDemoUser().role !== "admin")
+        return error("Administrator access required", 403);
+      if (existing.status !== "pending")
+        return error("Request already reviewed", 409);
+      if (!["approved", "rejected"].includes(data.status))
+        return error("Invalid decision");
+      Object.assign(existing, data, {
+        id: existing.id,
+        updatedById: getDemoUser().id,
+        updatedAt: now(),
+      });
+      save();
+      return [200, requestView(db, existing)];
+    }
     if (method === "get") {
       if (id && existing && operationTypes.includes(existing.type))
         return allowed(existing)

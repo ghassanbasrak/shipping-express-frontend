@@ -103,6 +103,7 @@ export type GetMerchantDuesSummaryApiArg = {
   shipmentReceiverIdFilter?: string;
 };
 export type GetMerchantDuesSummaryApiResponse = {
+  availableDues?: number;
   canceledDues?: number;
   pendingDues?: number;
   settledDues?: number;

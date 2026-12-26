@@ -6,7 +6,12 @@ import {
   optionalStringValidation,
   optionalBooleanValidation,
 } from "src/app/main/utils/validations";
-import { transactionTypes, relatedBalanceTypes } from "../Utils";
+import {
+  transactionTypes,
+  relatedBalanceTypes,
+  depositTransactionTypes,
+  withdrawTransactionTypes,
+} from "../Utils";
 export const transactionSchema = (t: TFunction) =>
   z
     .object({
@@ -26,6 +31,27 @@ export const transactionSchema = (t: TFunction) =>
     })
     .passthrough()
     .superRefine((value, ctx) => {
+      if (value.relatedBalance === relatedBalanceTypes.wallet) {
+        const options =
+          value.type === transactionTypes.deposit
+            ? depositTransactionTypes
+            : withdrawTransactionTypes;
+        if (!(Object.values(options) as string[]).includes(value.operationType))
+          ctx.addIssue({
+            code: "custom",
+            path: ["operationType"],
+            message: t("SELECT_VALID_OPERATION"),
+          });
+        if (
+          value.operationType === depositTransactionTypes.other &&
+          !value.notes?.trim()
+        )
+          ctx.addIssue({
+            code: "custom",
+            path: ["notes"],
+            message: t("OPERATION_NOTES_REQUIRED"),
+          });
+      }
       if (!Object.values(transactionTypes).includes(value.type as "deposit"))
         ctx.addIssue({
           code: "custom",

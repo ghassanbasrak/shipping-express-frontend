@@ -63,7 +63,10 @@ export default function BasicInfoTab({
               helperText={fieldState.error?.message}
               onChange={(event) => {
                 field.onChange(event.target.value);
-                setValue("operationType", "custom", { shouldDirty: true });
+                setValue("operationType", depositTransactionTypes.adjustment, {
+                  shouldDirty: true,
+                  shouldValidate: true,
+                });
               }}
             >
               {Array.from(new Set([...balances, values.relatedBalance]))
@@ -95,7 +98,10 @@ export default function BasicInfoTab({
               helperText={fieldState.error?.message}
               onChange={(event) => {
                 field.onChange(event.target.value);
-                setValue("operationType", "custom", { shouldDirty: true });
+                setValue("operationType", depositTransactionTypes.adjustment, {
+                  shouldDirty: true,
+                  shouldValidate: true,
+                });
               }}
             >
               {Object.values(transactionTypes).map((value) => (
@@ -161,20 +167,31 @@ export default function BasicInfoTab({
           <Controller
             name="operationType"
             control={control}
-            render={({ field }) => (
+            render={({ field, fieldState }) => (
               <TextField
                 {...field}
                 fullWidth
                 select
                 disabled={disabled}
                 label={t("TRANSACTION_OPERATION_TYPE")}
+                required
+                error={!!fieldState.error}
+                helperText={fieldState.error?.message}
               >
                 {Array.from(
                   new Set([...Object.values(operationOptions), field.value]),
                 )
                   .filter(Boolean)
                   .map((value) => (
-                    <MenuItem key={value} value={value}>
+                    <MenuItem
+                      key={value}
+                      value={value}
+                      disabled={
+                        !(Object.values(operationOptions) as string[]).includes(
+                          value,
+                        )
+                      }
+                    >
                       {t(
                         values.type === "deposit"
                           ? toDepositTransactionTypeTitle(value)
@@ -198,6 +215,11 @@ export default function BasicInfoTab({
               rows={4}
               disabled={disabled}
               label={t("TRANSACTION_NOTES")}
+              InputLabelProps={{ shrink: true }}
+              required={
+                values.relatedBalance === "wallet" &&
+                values.operationType === depositTransactionTypes.other
+              }
               error={!!fieldState.error}
               helperText={fieldState.error?.message}
             />

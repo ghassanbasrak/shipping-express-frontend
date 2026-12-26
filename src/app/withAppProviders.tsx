@@ -3,8 +3,7 @@
 // import { create } from 'jss';
 // import jssExtend from 'jss-plugin-extend';
 // import rtl from 'jss-rtl';
-import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFns';
-import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
+import DateLocalizationProvider from './shared-components/date-localization/DateLocalizationProvider';
 import { StyledEngineProvider } from '@mui/material/styles';
 import routes from 'app/configs/routesConfig';
 import { useMemo } from 'react';
@@ -38,13 +37,13 @@ function withAppProviders(Component: React.ComponentType<ComponentProps>) {
 		return (
 			<ErrorBoundary>
 				<AppContext.Provider value={val}>
-					<LocalizationProvider dateAdapter={AdapterDateFns}>
+					<DateLocalizationProvider>
 						<Provider store={store}>
 							<StyledEngineProvider injectFirst>
 								<Component {...props} />
 							</StyledEngineProvider>
 						</Provider>
-					</LocalizationProvider>
+					</DateLocalizationProvider>
 				</AppContext.Provider>
 			</ErrorBoundary>
 		);

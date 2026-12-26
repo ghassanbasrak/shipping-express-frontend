@@ -24,13 +24,10 @@ export default interface ITransaction {
   invoiceId?: string;
   invoice?: ITransactionInvoice;
   invoiceUrl?: string;
-  zohoCreditId?: string;
-  zohoJournalId?: string;
   createdAt?: string;
   updatedAt?: string;
 }
 export interface ITransactionInvoice {
   id?: string;
   url?: string;
-  zohoInvoiceId?: string;
 }

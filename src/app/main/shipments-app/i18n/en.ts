@@ -1,4 +1,142 @@
 const locale = {
+  INVALID_SHORT_ADDRESS:
+    "Enter four English letters followed by four digits, e.g. RAGI2929.",
+  SHORT_ADDRESS_FORMAT:
+    "Four English letters then four digits, e.g. RAGI2929. Format check only.",
+  PDF_PREVIOUS: "Previous page",
+  PDF_NEXT: "Next page",
+  PDF_PAGE: "Page",
+  PDF_ZOOM_IN: "Zoom in",
+  PDF_ZOOM_OUT: "Zoom out",
+  PDF_FIT: "Fit width",
+  PDF_LOADING: "Loading PDF",
+  ORIGINAL_CARRIER_LABEL: "Original carrier label",
+  PUBLIC_TRACKING_TITLE: "Track your shipment",
+  PUBLIC_TRACKING_SUBTITLE: "Your shipment status with Ashamco Express",
+  PUBLIC_TRACKING_LOADING: "Loading shipment status",
+  PUBLIC_TRACKING_UNAVAILABLE:
+    "Shipment status is unavailable. Check your tracking link or try again.",
+  PUBLIC_TRACKING_UPDATED: "Last updated (Riyadh time)",
+  TRACK_PUBLIC_SERVICE: "With you at every step",
+  TRACK_SEARCH_HINT:
+    "Enter your tracking number to see your shipment’s status and journey updates with any carrier shipping through Ashamco.",
+  TRACK_SEARCH: "Track shipment",
+  TRACK_NO_SIGN_IN: "Public tracking · No sign-in required",
+  TRACK_AWB_INVALID:
+    "Enter a valid tracking number of 1–80 letters or digits, without spaces.",
+  TRACK_NOT_FOUND:
+    "We couldn’t find a shipment with this number. Check the tracking number provided by your sender and try again.",
+  TRACK_SERVICE_ERROR:
+    "Tracking is temporarily unavailable. Please try again shortly.",
+  TRACK_SHIPMENT_OVERVIEW: "Shipment overview",
+  TRACK_CURRENT_STATUS: "Current status",
+  TRACK_STATUS_UNKNOWN: "Status currently unavailable",
+  TRACK_REFRESH: "Refresh status",
+  TRACK_HISTORY: "Shipment journey",
+  TRACK_HISTORY_HINT: "Recorded tracking updates, newest first",
+  TRACK_DATE_UNAVAILABLE: "Time unavailable",
+  TRACK_LATEST: "Latest update",
+  TRACK_NO_EVENTS: "Waiting for journey updates",
+  TRACK_NO_EVENTS_HINT:
+    "Journey updates will appear here when recorded. You can still view the current status in your shipment overview.",
+  TRACK_DATA_NOTE:
+    "Showing the latest information recorded by Ashamco. Carrier updates may take time to appear.",
+  TRACK_READY: "Your shipment’s journey, in one place",
+  TRACK_READY_HINT:
+    "Find your tracking number in your shipping confirmation or ask your sender. Enter it above to check your shipment.",
+  TRACK_PRIVACY: "Privacy policy",
+  TRACK_EVENT_RECEIVED: "Shipment received by the carrier",
+  TRACK_EVENT_TRANSIT: "Shipment moving between shipping facilities",
+  TRACK_EVENT_OUT_FOR_DELIVERY: "Shipment out for delivery",
+  TRACK_EVENT_DELIVERED: "Shipment delivered",
+  TRACK_EVENT_RETURNED: "Shipment return update",
+  TRACK_EVENT_CANCELED: "Shipment canceled",
+  TRACK_EVENT_FAILED: "Delivery step could not be completed",
+  TRACK_EVENT_UPDATE: "Shipment update recorded",
+
+  DELAYED_SHIPMENTS: "Pending shipments older than 7 days",
+
+  CANCELLATION_REASON: "Cancellation reason",
+  CANCELLATION_REASON_REQUIRED:
+    "Enter the reason for cancelling this shipment.",
+  CANCELLATION_REASON_PLACEHOLDER:
+    "For example: the customer no longer needs the order.",
+  CANCELLATION_REASON_HINT:
+    "The administrator will see this reason when reviewing your request.",
+  CANCELLATION_REASON_BULK_HINT:
+    "This reason will be sent to the administrator for every selected shipment.",
+  CARRIER_BOOKING_ERROR: "Carrier booking could not be confirmed",
+  CARRIER_BOOKING_ERROR_HINT:
+    "The carrier reported a booking problem. Check the shipment and tracking status before retrying.",
+  NEW_SHIPMENT_LIST_PENDING:
+    "Your booking was submitted. It may take a little longer to appear in this list. Refresh to check; do not create it again.",
+  VIEW_DIMENSIONS_SHORT: "Dimensions",
+  SHIPMENT_VIEW_SUBTITLE:
+    "Tracking, delivery details and costs — all in one place.",
+  VIEW_ROUTE_CONTACTS: "Route & contacts",
+  VIEW_PICKUP: "From · Sender",
+  VIEW_DELIVERY: "To · Receiver",
+  VIEW_LOCATION: "Location",
+  VIEW_PARCEL_DETAILS: "Parcel details",
+  VIEW_DIMENSIONS: "Dimensions (length × width × height)",
+  VIEW_CONTENTS: "Shipment contents",
+  VIEW_SHIPPING_COSTS: "Shipping costs",
+  VIEW_COSTS_UNAVAILABLE: "The shipping cost breakdown is not available yet.",
+  VIEW_COD_COLLECT: "Amount to collect from the receiver",
+  VIEW_COD_HINT:
+    "This is the collection amount, separate from the shipping costs.",
+  VIEW_LATEST_UPDATE: "Latest tracking update",
+  VIEW_TRACKING_HISTORY: "Tracking history",
+  VIEW_TRACKING_HINT: "Carrier updates, with the most recent event first.",
+  AVAILABLE_CARRIER_COUNT: "Available carriers ({{count}})",
+  CARRIERS_LOWEST_FIRST: "Lowest price first",
+  CARRIER_LOWEST_PRICE: "Lowest price",
+  CARRIER_SELECTED: "Selected carrier",
+  CARRIER_SELECT: "Select this carrier",
+  CARRIER_QUOTE_TOTAL: "Shipping total",
+  CARRIER_TOTAL_SCOPE:
+    "Totals cover all pending receivers. Select a carrier to see the full price breakdown.",
+  CARRIER_UNAVAILABLE_HINT:
+    "View why these carriers are unavailable for your shipment",
+  NO_ELIGIBLE_CARRIERS_HINT:
+    "No carriers are available for these details. Check the reasons below, then edit your shipment details and try again.",
+  SUITABLE_CARRIERS: "Available carriers & prices",
+  UNSUITABLE_CARRIERS: "Unavailable carriers",
+  REVIEWING_ALL_CARRIERS: "Checking carrier availability and prices…",
+  REFRESH_CARRIER_OFFERS: "Refresh carrier offers",
+  NO_COMPARISON_RESULTS:
+    "Carrier offers will appear after your shipment details are reviewed. Retry if the review failed.",
+  CARRIER_TOTAL_PRICE: "Total for pending receivers",
+  CARRIER_RESULT_MISSING:
+    "No valid booking quote is available for this receiver.",
+  CARRIER_REASON_METHOD: "This shipping method is not supported.",
+  CARRIER_REASON_SENDER_COUNTRY: "Pickup country is not supported.",
+  CARRIER_REASON_SENDER_STATE: "Pickup region is not supported.",
+  CARRIER_REASON_SENDER_CITY: "Pickup city is not supported.",
+  CARRIER_REASON_RECEIVER_COUNTRY: "Delivery country is not supported.",
+  CARRIER_REASON_RECEIVER_STATE: "Delivery region is not supported.",
+  CARRIER_REASON_RECEIVER_CITY: "Delivery city is not supported.",
+  CARRIER_REASON_ENGLISH: "This carrier accepts English addresses only.",
+  STORAGE_PICKUP_CHANGED:
+    "Warehouse pickup details changed. Return to the details and review the shipment again.",
+  STORAGE_SELECT_WAREHOUSE: "Select the dispatch warehouse first",
+  STORAGE_AUTOMATIC_SENDER:
+    "The warehouse is the sender. Its pickup details are applied automatically.",
+  STORAGE_PICKUP_REQUIRED:
+    "The administrator must complete this warehouse's pickup contact and address before it can dispatch shipments.",
+  STORAGE_QUOTE_REQUIRED:
+    "A valid shipment price is unavailable. Review prices again or contact support.",
+  STORAGE_RESULT_UNKNOWN:
+    "The server result is unknown. Check shipment history before creating another shipment for this receiver. This form will not submit it again.",
+  STORAGE_SELECTION_REQUIRED:
+    "Choose a valid warehouse and its stored products.",
+  STORAGE_SUBSCRIPTION_REQUIRED: "An active storage subscription is required.",
+  STORAGE_QUANTITY_INVALID: "Enter a positive whole quantity.",
+  STORAGE_STOCK_UNAVAILABLE:
+    "Stock is unavailable or insufficient. Refresh your inventory.",
+  STORAGE_WAREHOUSE_PICKUP: "Pickup from the selected warehouse",
+  STORAGE_ATTEMPT_LOCK:
+    "Complete or retry the pending warehouse shipments before editing these details.",
   SHIPMENTS: "Shipments",
   SEARCH_SHIPMENTS: "Search Shipments",
   ADD_SHIPMENT: "Add Shipment",
@@ -47,7 +185,6 @@ const locale = {
   SENDER_FULL_NAME: "Sender full name",
   SENDER_EMAIL: "Sender email",
   SENDER_PHONE_NUMBER: "Sender phone number",
-  SENDER_PHONE_NUMBER_1: "Sender phone number 1",
   SENDER_COUNTRY: "Sender country",
   SENDER_STATE: "Sender state",
   SENDER_CITY: "Sender city",
@@ -71,7 +208,6 @@ const locale = {
   RECEIVER_FULL_NAME: "Receiver full name",
   RECEIVER_EMAIL: "Receiver email",
   RECEIVER_PHONE_NUMBER: "Receiver phone number",
-  RECEIVER_PHONE_NUMBER_1: "Receiver phone number 1",
   RECEIVER_COUNTRY: "Receiver country",
   RECEIVER_STATE: "Receiver state",
   RECEIVER_CITY: "Receiver state",
@@ -408,13 +544,9 @@ const locale = {
   VIEW_MERCHANT: "View Merchant",
   SETTLED: "Settled",
   PAYMENT_BLOCK: "Payment Blocked",
-  ACCEPT_EXTRA_WEIGHT_TERMS_AND_CONDITIONS:
-    "Accept extra weight terms and conditions",
   EXTRA_WEIGHT_POLICY_TITLE: "Extra Weight Policy",
   EXTRA_WEIGHT_POLICY_MESSAGE:
     "In order to provide a distinguished and high-quality shipping service, please adhere to the following excess weight policy:\n\nPermitted weight:\nThe basic price includes a weight ranging from 1 to 15 kilograms.\n\nExcess weight fees:\nAny weight exceeding 15 kilograms is calculated as excess weight and added to the invoice at a value of:\n\n1 Saudi Riyal for each additional kilogram (all companies).\n1.5 Saudi Riyals for each additional kilogram (Aramex).\nCustomer obligations:\nThe customer must ensure the accuracy of the weight before shipping. In the event of an excess weight being calculated during shipping:\n\nExcess weight fees will be deducted directly from the customer's balance.\n\nThe company reserves the right to recalculate the costs when necessary.\nThe company has the right to suspend the service or take appropriate action until payment is made.",
-  EXTRA_WEIGHT_TERMS_REQUIRED_FIELD:
-    "Extra weight terms and conditions is required",
   NOT_ENOUGH_BALANCE: "You don't have enough balance",
   DISCOUNT_EXTRA_WEIGHT: "Discount Extra Weight Amount",
   SOMETHING_WENT_WRONG_WHEN_DISCOUNT_EXTRA_WEIGHT_PRICE:
@@ -493,23 +625,19 @@ const locale = {
   TOTAL_DISCOUNT: "Total discount",
   SHIPPING_PRICE_CALCULATOR: "Shipping Price Calculator",
   CHECK_REQUIRED_FIELDS: "Please check the highlighted fields",
-  ACCEPT_EXTRA_WEIGHT_TERMS: "I accept extra weight charges",
   CHECK_COUPON: "Check coupon",
   REMOVE_COUPON: "Remove coupon",
   CONVERT_TO_DELIVEREDS: "Mark selected as delivered",
   CREATED_AT: "Created at",
   EMAIL: "Email",
   GENERATE_RETURN_SHIPMENT: "Create a return shipment",
-  IS_COMMERCIAL: "Commercial shipment",
   PACKAGES_COUNT: "Packages count",
   PHONE_NUMBER: "Phone number",
-  SECOND_PHONE_NUMBER: "Second phone number",
   PLATFORM: "Platform",
   PRICE: "Price",
   PRODUCT_NAME: "Product name",
   QUANTITY: "Quantity",
   REVIEW_SHIPMENT_COSTS: "Review shipment costs",
-  SENDER_NAME_PREFIX: "Sender name prefix",
   STATUS: "Status",
   STREET: "Street",
   TRACKING: "Tracking",
@@ -609,7 +737,6 @@ const locale = {
   SHIPMENT_TYPE_BOXES_HINT: "Parcels and boxes",
   SHIPMENT_TYPE_DOCUMENT_HINT: "Papers and documents",
   PACKAGE_SIZE_AND_WEIGHT: "Size and weight",
-  IS_COMMERCIAL_HINT: "Add the products for customs and invoice",
   CASH_ON_DELIVERY_HINT: "The carrier collects the amount from the receiver",
   COD_AFTER_CARRIER_HINT:
     "Select a shipping company to see cash on delivery availability",
@@ -618,10 +745,39 @@ const locale = {
   NOT_SELECTED_YET: "Not selected yet",
   SENDER_AND_RECEIVERS: "Sender → Receivers",
   SHIPMENT_FORM_SUBTITLE_NEW:
-    "Fill in the details once and review the cost before you create",
+    "Enter your shipment details, choose a carrier and confirm the price",
   SHIPMENT_FORM_SUBTITLE_RETURN:
     "Sender and receiver are swapped from the original shipment",
   SHIPMENT_FORM_SUBTITLE_CALCULATOR:
     "Estimate the shipping cost without creating a shipment",
+  SHIPMENT_PROGRESS: "Shipment progress",
+  SHIPMENT_DETAILS_STEP: "Shipment details",
+  CARRIER_REVIEW_STEP: "Carrier & prices",
+  DETAILS_STEP_HINT: "Route, contacts and parcel",
+  REVIEW_STEP_HINT: "Choose a carrier, then confirm",
+  ROUTE_AND_CONTACTS: "Route & contacts",
+  ROUTE_AND_CONTACTS_HINT:
+    "Choose the shipping type and tell us where to collect and deliver.",
+  PARCEL_AND_PAYMENT: "Parcel & payment",
+  PARCEL_AND_PAYMENT_HINT:
+    "Describe the parcel and add any collection or discount options.",
+  READY_FOR_CARRIER: "Ready to choose your carrier?",
+  READY_FOR_CARRIER_HINT:
+    "Submit your details to see available carriers and review your shipping price.",
+  CONTINUE_TO_CARRIERS: "Submit & choose carrier",
+  CHOOSE_CARRIER: "Choose your shipping company",
+  CHOOSE_CARRIER_HINT:
+    "Compare the returned prices and choose a suitable company. Unavailable companies include the reasons.",
+  PRICE_REVIEW: "Review & confirm",
+  PRICE_REVIEW_HINT: "Prices from your selected shipping company",
+  SELECT_CARRIER_FOR_PRICES:
+    "Choose a shipping company to see your price breakdown here.",
+  EDIT_DETAILS: "Edit shipment details",
+  CARRIER_DETAILS_REQUIRED: "This carrier needs a few details checked",
+  FINAL_CONFIRMATION_HINT:
+    "Your shipment is only created when you confirm the reviewed price. You can go back and edit your details at any time.",
+  WEIGHT_CARRIER_HINT: "Final minimum weight depends on the carrier.",
+  PRICES_AFTER_VALIDATION:
+    "Check the highlighted details before calculating prices.",
 };
 export default locale;

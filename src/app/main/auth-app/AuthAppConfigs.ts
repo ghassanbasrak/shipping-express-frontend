@@ -12,9 +12,9 @@ import ForgotPasswordConfig from "./forgot-password/ForgotPasswordConfig";
 import SignOutConfig from "./sign-out/SignOutConfig";
 import DeleteAccountConfig from "./delete-account/DeleteAccountConfig";
 import BlockedConfig from "./blocked/BlockedConfig";
-import VerifyAccountConfig from "./verify-account/VerifyAccountConfig";
 import MaintenanceConfig from "./maintenance/MaintenanceConfig";
 import AffiliateSignUpConfig from "./affiliate-sign-up/AffiliateSignUpConfig";
+import ContactVerificationConfig from "./contact-verification/ContactVerificationConfig";
 export default [
   SignInConfig,
   SignInPhoneConfig,
@@ -25,7 +25,7 @@ export default [
   SignOutConfig,
   DeleteAccountConfig,
   BlockedConfig,
-  VerifyAccountConfig,
   MaintenanceConfig,
   AffiliateSignUpConfig,
+  ContactVerificationConfig,
 ];

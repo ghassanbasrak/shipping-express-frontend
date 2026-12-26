@@ -1,0 +1,79 @@
+/* Tailwind CSS v4 (generated from src/brand/tokens.json - npm run brand:generate).
+   In your main CSS:
+     @import 'tailwindcss';
+     @import './brand/tokens.css';
+     @import './brand/tailwind.v4.css'; */
+
+@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
+
+@theme {
+  --color-brand-purple: #3A1F5D;
+  --color-brand-mint: #5EE0B5;
+  --color-brand-purple-25: #FBFAFD;
+  --color-brand-purple-50: #F4F1F8;
+  --color-brand-purple-100: #EAE3F2;
+  --color-brand-purple-200: #D7C8E9;
+  --color-brand-purple-300: #BEA8DC;
+  --color-brand-purple-400: #9D75D1;
+  --color-brand-purple-500: #7D47C2;
+  --color-brand-purple-600: #6436A1;
+  --color-brand-purple-700: #3A1F5D;
+  --color-brand-purple-800: #2E194A;
+  --color-brand-purple-900: #211236;
+  --color-brand-purple-950: #150B22;
+  --color-brand-mint-50: #E8FBF4;
+  --color-brand-mint-100: #DCF8EF;
+  --color-brand-mint-200: #BBF2E0;
+  --color-brand-mint-300: #8EE9CB;
+  --color-brand-mint-400: #5EE0B5;
+  --color-brand-mint-500: #4ABE98;
+  --color-brand-mint-600: #3AA482;
+  --color-brand-mint-700: #2A896B;
+  --color-brand-mint-800: #1A6E54;
+  --color-brand-mint-900: #0E5A43;
+  --color-brand-ink: #150B22;
+  --color-brand-muted: #6E5F81;
+  --color-brand-line: #EAE3F2;
+  --color-status-success-bg: #DFF5EC;
+  --color-status-success-fg: #14593F;
+  --color-status-warning-bg: #FBEFD5;
+  --color-status-warning-fg: #6B430A;
+  --color-status-error-bg: #FBE7E4;
+  --color-status-error-fg: #8E2A20;
+  --color-status-info-bg: #E3ECFB;
+  --color-status-info-fg: #1F4F9E;
+  --color-status-neutral-bg: #EAE3F2;
+  --color-status-neutral-fg: #3A1F5D;
+  --color-status-muted-bg: #EFEBF3;
+  --color-status-muted-fg: #4A4057;
+  --font-sans: 'IBM Plex Sans', 'IBM Plex Sans Arabic', Tahoma, Arial, sans-serif;
+  --font-long: 'Noto Sans', 'Noto Naskh Arabic', 'Traditional Arabic', 'Times New Roman', serif;
+  --radius-brand-sm: 6px;
+  --radius-brand-md: 10px;
+  --radius-brand-lg: 14px;
+  --radius-brand-card: 16px;
+  --radius-brand-xl: 20px;
+  --radius-brand-icon: 9px;
+  --radius-brand-pill: 999px;
+}
+
+/* semantic colours follow light/dark through tokens.css */
+@theme inline {
+  --color-primary: var(--ax-primary);
+  --color-on-primary: var(--ax-on-primary);
+  --color-accent: var(--ax-accent);
+  --color-on-accent: var(--ax-on-accent);
+  --color-background: var(--ax-background);
+  --color-surface: var(--ax-surface);
+  --color-surface-alt: var(--ax-surface-alt);
+  --color-text: var(--ax-text);
+  --color-text-muted: var(--ax-text-muted);
+  --color-border: var(--ax-border);
+  --color-border-strong: var(--ax-border-strong);
+  --color-link: var(--ax-link);
+  --color-focus-ring: var(--ax-focus-ring);
+  --color-success: var(--ax-success);
+  --color-warning: var(--ax-warning);
+  --color-error: var(--ax-error);
+  --color-info: var(--ax-info);
+}

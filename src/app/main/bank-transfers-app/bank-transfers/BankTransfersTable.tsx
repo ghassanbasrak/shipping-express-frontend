@@ -49,8 +49,10 @@ export default function BankTransfersTable() {
     id: string;
     userId?: string;
     bank?: string;
+    amount: number;
     status: string;
     next: "approved" | "rejected";
+    merchantNotes?: string;
   }>();
   const [image, setImage] = useState<{
     id: string;
@@ -102,8 +104,10 @@ export default function BankTransfersTable() {
       id: row.id,
       userId: row.userId,
       bank: row.bank,
+      amount: row.amount,
       status: row.status,
       next,
+      merchantNotes: row.description || row.notes,
     });
   }
   const fields: TableFieldProps<IBankTransfer>[] = [
@@ -146,17 +150,6 @@ export default function BankTransfersTable() {
       minWidth: 70,
     },
     {
-      id: "paymentPlan",
-      label: t("PLAN"),
-      type: TableDataTypes.normal,
-      valueGetter: (row) => row.paymentPlan?.name,
-      chip: true,
-      toChipTitle: (value) => value,
-      toChipColor: () => "bg-blue-500",
-      flex: 1,
-      minWidth: 100,
-    },
-    {
       id: "status",
       label: t("STATUS"),
       type: TableDataTypes.normal,
@@ -165,6 +158,16 @@ export default function BankTransfersTable() {
       toChipColor: toBankTransferStatusColor,
       flex: 0.7,
       minWidth: 70,
+    },
+    {
+      id: "description",
+      label: t("MERCHANT_NOTES"),
+      type: TableDataTypes.normal,
+      valueGetter: (row: IBankTransfer) =>
+        row.description ||
+        (row.status === bankTransferStatus.pending ? row.notes : ""),
+      flex: 1.2,
+      minWidth: 120,
     },
     {
       id: "transactionDescription",
@@ -177,6 +180,8 @@ export default function BankTransfersTable() {
       id: "notes",
       label: t("REJECTION_NOTES"),
       type: TableDataTypes.normal,
+      valueGetter: (row: IBankTransfer) =>
+        row.status === bankTransferStatus.refused ? row.notes : "",
       flex: 1.2,
       minWidth: 120,
     },

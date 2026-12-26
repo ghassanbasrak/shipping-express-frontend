@@ -20,6 +20,7 @@ import AuthenticationProvider from "./auth/AuthenticationProvider";
 import AppConfigProvider from "./AppConfigProvider";
 import { LicenseInfo } from "@mui/x-license";
 import { LocaleString } from "./main/utils/commonTypes";
+import StorageNavigation from "./main/storage-app/StorageNavigation";
 
 /**
  * Axios HTTP Request defaults
@@ -68,10 +69,12 @@ function App() {
    */
   const mainTheme = useSelector(selectMainTheme);
   const html = document.getElementsByTagName("html")[0];
-  html.style.fontSize = `${0.95 * 62.5}%`;
+  html.style.fontSize = `${1 * 62.5}%`;
   return (
     <>
-      <CacheProvider value={emotionCaches[langDirection === "rtl" ? "rtl" : "ltr"]}>
+      <CacheProvider
+        value={emotionCaches[langDirection === "rtl" ? "rtl" : "ltr"]}
+      >
         <FuseTheme theme={mainTheme} direction={langDirection}>
           <AppConfigProvider>
             <AuthenticationProvider>
@@ -86,6 +89,7 @@ function App() {
                     "bottom-0 right-0 mb-52 md:mb-68 mr-8 lg:mr-80 z-99",
                 }}
               >
+                <StorageNavigation />
                 <FuseLayout layouts={themeLayouts} />
               </SnackbarProvider>
             </AuthenticationProvider>

@@ -1,12 +1,12 @@
+import useRefreshAccountOnEntry from "src/app/auth/useRefreshAccountOnEntry";
 import FeatureHeader, {
   FeatureHeaderRow,
   FeatureHeaderHeading,
-  FeatureHeaderActions,
-  FeatureHeaderMeta,
   FeatureHeaderToolbar,
   FeatureHeaderFilter,
 } from "app/shared-components/feature-header/FeatureHeader";
-import { Alert, Button, Input, Typography } from "@mui/material";
+import { Alert, Button, Input } from "@mui/material";
+import FeatureHeaderSummaryCard from "app/shared-components/feature-header/FeatureHeaderSummaryCard";
 
 import { useParams, useLocation } from "react-router-dom";
 import { useSelector } from "react-redux";
@@ -17,7 +17,7 @@ import { FilterTypes } from "app/shared-components/filter-icon/Utils";
 import { useAppDispatch, useAppSelector } from "app/store/hooks";
 import { selectUser } from "src/app/auth/user/store/userSlice";
 import { canViewWithdrawRequests } from "../Utils";
-import Currency from "../../utils/currencyFormatter";
+import useKycWithdrawalAction from "../../kyc-app/hooks/useKycWithdrawalAction";
 import { Link } from "react-router-dom";
 import {
   GetWithdrawRequestsApiArg,
@@ -36,6 +36,8 @@ import {
   setWithdrawRequestsUpdatedByIdFilter,
 } from "../store/withdrawRequestsSlice";
 export default function WithdrawRequestsHeader() {
+  useRefreshAccountOnEntry();
+  const kyc = useKycWithdrawalAction();
   const { t } = useTranslation("withdrawRequestsApp"),
     dispatch = useAppDispatch(),
     user = useAppSelector(selectUser);
@@ -72,39 +74,33 @@ export default function WithdrawRequestsHeader() {
               : t("WITHDRAW_REQUESTS")}
           </FeatureHeaderHeading>
         </div>
-        <FeatureHeaderActions>
+        <div className="flex flex-col sm:flex-row sm:items-center gap-16 w-full lg:w-auto shrink-0">
           {balance.currentData && !balance.isError && (
-            <>
-              <FeatureHeaderMeta>
-                <Typography
-                  className="font-semibold"
-                  data-testid="withdraw-balance"
-                >
-                  {t(
-                    user.role === "user"
-                      ? "CURRENT_BALANCE"
-                      : "MERCHANT_BALANCE",
-                  )}
-                  : {Currency(balance.currentData.amount)}
-                </Typography>
-              </FeatureHeaderMeta>
-            </>
+            <FeatureHeaderSummaryCard
+              label={t(
+                user.role === "user" ? "CURRENT_BALANCE" : "MERCHANT_BALANCE",
+              )}
+              amount={balance.currentData.amount}
+              testId="withdraw-balance"
+            />
           )}
           {user.role === "user" && (
             <>
               <Button
                 className="rounded-[10px] shadow-none whitespace-nowrap min-h-44"
                 color="primary"
-                component={Link}
-                to="/withdraw-requests/all/new"
+                {...(kyc.allowed
+                  ? { component: Link, to: "/withdraw-requests/all/new" }
+                  : { onClick: kyc.onBlockedClick })}
                 variant="contained"
                 data-testid="add-withdraw-request"
               >
                 {t("ADD_WITHDRAW_REQUEST")}
               </Button>
+              {kyc.dialog}
             </>
           )}
-        </FeatureHeaderActions>
+        </div>
       </FeatureHeaderRow>
       <FeatureHeaderToolbar
         search={

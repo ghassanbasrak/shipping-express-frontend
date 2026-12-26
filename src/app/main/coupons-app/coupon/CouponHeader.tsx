@@ -1,9 +1,11 @@
+import { getApiErrorMessage } from "src/app/main/utils/apiErrorMessage";
 import FeatureHeader, {
   FeatureHeaderRow,
   FeatureHeaderHeading,
   FeatureHeaderActions,
 } from "app/shared-components/feature-header/FeatureHeader";
-import { Typography } from "@mui/material";
+import { Alert, Typography } from "@mui/material";
+import { useEffect, useState } from "react";
 import { useTheme } from "@mui/material/styles";
 import { LoadingButton } from "@mui/lab";
 
@@ -36,6 +38,8 @@ function CouponHeader() {
   const { watch, handleSubmit, setValue, formState } =
     useFormContext<ICoupon>();
   const { id, code, isActive } = watch();
+  const [saveError, setSaveError] = useState("");
+  useEffect(() => setSaveError(""), [id, shippingCompanyId, userId]);
   const [createCoupon, creating] = useCreateCouponMutation();
   const [updateCoupon, updating] = useUpdateCouponMutation();
   const [changeActive, toggling] = useUpdateCouponMutation();
@@ -49,6 +53,9 @@ function CouponHeader() {
   const handleSaveCoupon = handleSubmit(async (values) => {
     if (!canEdit) return;
     const input = toCouponSaveValues(values);
+    if (id && !values.expiresAt && !formState.dirtyFields.expiresAt)
+      delete input.expiresAt;
+    setSaveError("");
     try {
       await (id ? updateCoupon(input) : createCoupon(input)).unwrap();
       dispatch(
@@ -58,13 +65,26 @@ function CouponHeader() {
         }),
       );
       navigate(listPath);
-    } catch {
-      dispatch(
-        showMessage({
-          message: t(
+    } catch (submissionError) {
+      setSaveError(
+        getApiErrorMessage(
+          submissionError,
+          t(
             id
               ? "SOMETHING_WENT_WRONG_WHEN_SAVE_COUPON"
               : "SOMETHING_WENT_WRONG_WHEN_ADD_COUPON",
+          ),
+        ),
+      );
+      dispatch(
+        showMessage({
+          message: getApiErrorMessage(
+            submissionError,
+            t(
+              id
+                ? "SOMETHING_WENT_WRONG_WHEN_SAVE_COUPON"
+                : "SOMETHING_WENT_WRONG_WHEN_ADD_COUPON",
+            ),
           ),
           variant: "error",
         }),
@@ -93,11 +113,14 @@ function CouponHeader() {
                     variant: "success",
                   }),
                 );
-              } catch {
+              } catch (submissionError) {
                 dispatch(
                   showMessage({
-                    message: t(
-                      `SOMETHING_WENT_WRONG_WHEN_${nextActive ? "ACTIVATE" : "DEACTIVATE"}_COUPON`,
+                    message: getApiErrorMessage(
+                      submissionError,
+                      t(
+                        `SOMETHING_WENT_WRONG_WHEN_${nextActive ? "ACTIVATE" : "DEACTIVATE"}_COUPON`,
+                      ),
                     ),
                     variant: "error",
                   }),
@@ -185,6 +208,7 @@ function CouponHeader() {
           )}
         </FeatureHeaderActions>
       </FeatureHeaderRow>
+      {saveError && <Alert severity="error">{saveError}</Alert>}
     </FeatureHeader>
   );
 }

@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import {
   Alert,
   Button,
@@ -15,21 +15,37 @@ import {
   Typography,
 } from "@mui/material";
 import { useTranslation } from "react-i18next";
+import {
+  PrintOutlined,
+  OpenInNewOutlined,
+  ReceiptLongOutlined,
+  ImageOutlined,
+} from "@mui/icons-material";
 import { useAppSelector } from "app/store/hooks";
 import { selectUser } from "src/app/auth/user/store/userSlice";
 import Currency from "src/app/main/utils/currencyFormatter";
-import {
-  useLazyGetShipmentLabelQuery,
-  useLazyGetShipmentQuery,
-} from "../ShipmentsApi";
+import formatDate from "src/app/main/utils/dateFormatter";
+import { useLazyGetShipmentWaybillQuery } from "../ShipmentsApi";
 import IShipment from "../models/IShipment";
-import { decompressShipment, shipmentErrorMessage } from "../Utils";
+import { decompressShipment } from "../Utils";
 import {
+  shipmentDocumentErrorMessage,
   downloadShipmentBlob,
   downloadShipmentInvoice,
   shipmentDocumentBlob,
 } from "./documents";
-export default function ShipmentDocuments({ row }: { row: IShipment }) {
+const PDFViewer = lazy(() => import("src/app/shared-components/PDFViewer"));
+export default function ShipmentDocuments({
+  row,
+  initialMode,
+  onClose,
+  buttonVariant = "text",
+}: {
+  row: IShipment;
+  initialMode?: "label" | "invoice" | "image";
+  onClose?: () => void;
+  buttonVariant?: "text" | "outlined" | "contained";
+}) {
   const { t } = useTranslation("shipmentsApp"),
     user = useAppSelector(selectUser),
     [mode, setMode] = useState(""),
@@ -38,37 +54,59 @@ export default function ShipmentDocuments({ row }: { row: IShipment }) {
     [error, setError] = useState(""),
     [previewFailed, setPreviewFailed] = useState(false),
     invoice = useRef<HTMLDivElement>(null);
-  const [label] = useLazyGetShipmentLabelQuery(),
-    [getShipment] = useLazyGetShipmentQuery();
-  async function open(kind: string) {
+  const [getWaybill] = useLazyGetShipmentWaybillQuery();
+  const previewObjectUrl = useRef<string>();
+  const waybillBlob = useRef<Blob>();
+  const generation = useRef(0);
+  useEffect(
+    () => () => {
+      generation.current += 1;
+      if (previewObjectUrl.current)
+        URL.revokeObjectURL(previewObjectUrl.current);
+    },
+    [],
+  );
+  async function open(kind: string, refresh = false) {
+    const request = ++generation.current;
     setError("");
     setUrl("");
     setPreviewFailed(false);
     setMode(kind);
     setBusy(true);
     try {
-      let value =
-        kind === "label"
-          ? row.labelUrl
-          : kind === "image"
-            ? row.imageUrl
-            : row.invoiceUrl;
-      if (kind === "label" && !value) {
-        value = (
-          await label({
-            shipmentId: row.id,
-            trackingNumber: row.trackingNumber,
-          }).unwrap()
-        ).labelUrl;
-        if (!value) value = (await getShipment(row.id).unwrap()).labelUrl;
-        if (!value) throw new Error(t("LABEL_NOT_READY"));
+      if (previewObjectUrl.current)
+        URL.revokeObjectURL(previewObjectUrl.current);
+      previewObjectUrl.current = undefined;
+      waybillBlob.current = undefined;
+      let value = kind === "image" ? row.imageUrl : row.invoiceUrl;
+      if (kind === "label") {
+        value = row.labelUrl || row.originalLabelUrl;
+        if (!value || refresh) {
+          const blob = await getWaybill(row.id, false).unwrap();
+          if (request !== generation.current) return;
+          waybillBlob.current = blob;
+          value = URL.createObjectURL(blob);
+          previewObjectUrl.current = value;
+        }
       }
       setUrl(value || "");
     } catch (e) {
-      setError(shipmentErrorMessage(e, t("DOCUMENT_ERROR")));
+      if (request === generation.current)
+        setError(await shipmentDocumentErrorMessage(e, t("DOCUMENT_ERROR")));
     } finally {
-      setBusy(false);
+      if (request === generation.current) setBusy(false);
     }
+  }
+  useEffect(() => {
+    if (initialMode) void open(initialMode);
+  }, [row.id, initialMode]);
+  function close() {
+    if (busy) return;
+    generation.current += 1;
+    if (previewObjectUrl.current) URL.revokeObjectURL(previewObjectUrl.current);
+    previewObjectUrl.current = undefined;
+    setMode("");
+    onClose?.();
   }
   async function download() {
     setBusy(true);
@@ -81,59 +119,113 @@ export default function ShipmentDocuments({ row }: { row: IShipment }) {
           `Invoice-${row.trackingNumber}`,
         );
       } else {
-        const blob = await shipmentDocumentBlob(url);
+        const blob =
+          mode === "label" && waybillBlob.current
+            ? waybillBlob.current
+            : await shipmentDocumentBlob(url);
         downloadShipmentBlob(
           blob,
           `${mode}-${row.trackingNumber}.${blob.type.startsWith("image/") ? "png" : "pdf"}`,
         );
       }
     } catch (e) {
-      setError(shipmentErrorMessage(e, t("DOCUMENT_ERROR")));
+      setError(await shipmentDocumentErrorMessage(e, t("DOCUMENT_ERROR")));
     } finally {
       setBusy(false);
     }
   }
+  function previewError() {
+    if (
+      mode === "label" &&
+      url === row.labelUrl &&
+      row.originalLabelUrl &&
+      row.originalLabelUrl !== url
+    ) {
+      setUrl(row.originalLabelUrl);
+      waybillBlob.current = undefined;
+    } else setPreviewFailed(true);
+  }
   const value = decompressShipment(row),
     products = value.products || [];
+  const buttonClassName =
+    buttonVariant !== "text"
+      ? "min-h-44 rounded-8 px-12 text-13 shadow-none"
+      : undefined;
   return (
     <>
-      <div className="flex flex-wrap gap-8">
-        {!!row.trackingNumber &&
-          (user.role !== "user" || row.status !== "failed") && (
-            <Button size="small" onClick={() => open("label")}>
-              {t("LABEL")}
+      {!initialMode && (
+        <div className="flex flex-wrap gap-8">
+          {!!row.trackingNumber &&
+            (user.role !== "user" || row.status !== "failed") && (
+              <Button
+                variant={buttonVariant}
+                color="primary"
+                className={buttonClassName}
+                startIcon={
+                  buttonVariant !== "text" ? <PrintOutlined /> : undefined
+                }
+                size="small"
+                onClick={() => open("label")}
+              >
+                {t("LABEL")}
+              </Button>
+            )}
+          {!!row.trackingUrl && (
+            <Button
+              variant={
+                buttonVariant === "contained" ? "outlined" : buttonVariant
+              }
+              color="primary"
+              className={buttonClassName}
+              startIcon={
+                buttonVariant !== "text" ? <OpenInNewOutlined /> : undefined
+              }
+              size="small"
+              component="a"
+              href={row.trackingUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {t("TRACKING")}
             </Button>
           )}
-        {!!row.trackingUrl && (
-          <Button
-            size="small"
-            component="a"
-            href={row.trackingUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            {t("TRACKING")}
-          </Button>
-        )}
-        {row.method === "international" &&
-          !!row.trackingNumber &&
-          !!row.labelUrl && (
-            <Button size="small" onClick={() => open("invoice")}>
-              {t("INVOICE")}
+          {row.method === "international" &&
+            !!row.trackingNumber &&
+            !!row.labelUrl && (
+              <Button
+                variant={
+                  buttonVariant === "contained" ? "outlined" : buttonVariant
+                }
+                color="primary"
+                className={buttonClassName}
+                startIcon={
+                  buttonVariant !== "text" ? <ReceiptLongOutlined /> : undefined
+                }
+                size="small"
+                onClick={() => open("invoice")}
+              >
+                {t("INVOICE")}
+              </Button>
+            )}
+          {row.method === "international" && !!row.imageUrl && (
+            <Button
+              variant={
+                buttonVariant === "contained" ? "outlined" : buttonVariant
+              }
+              color="primary"
+              className={buttonClassName}
+              startIcon={
+                buttonVariant !== "text" ? <ImageOutlined /> : undefined
+              }
+              size="small"
+              onClick={() => open("image")}
+            >
+              {t("SHIPMENT_IMAGE")}
             </Button>
           )}
-        {row.method === "international" && !!row.imageUrl && (
-          <Button size="small" onClick={() => open("image")}>
-            {t("SHIPMENT_IMAGE")}
-          </Button>
-        )}
-      </div>
-      <Dialog
-        open={!!mode}
-        fullWidth
-        maxWidth="lg"
-        onClose={() => !busy && setMode("")}
-      >
+        </div>
+      )}
+      <Dialog open={!!mode} fullWidth maxWidth="lg" onClose={close}>
         <DialogTitle>
           {t(
             mode === "invoice"
@@ -149,7 +241,7 @@ export default function ShipmentDocuments({ row }: { row: IShipment }) {
             <Alert
               severity="error"
               action={
-                <Button disabled={busy} onClick={() => open(mode)}>
+                <Button disabled={busy} onClick={() => open(mode, true)}>
                   {t("RETRY")}
                 </Button>
               }
@@ -167,11 +259,25 @@ export default function ShipmentDocuments({ row }: { row: IShipment }) {
                   onError={() => setPreviewFailed(true)}
                 />
               ) : (
-                <iframe
-                  title={t("DOCUMENT_PREVIEW")}
-                  src={url}
-                  className="w-full h-[65vh] border-0"
-                />
+                <Suspense fallback={<LinearProgress />}>
+                  <PDFViewer
+                    key={url}
+                    pdfUrl={url}
+                    onError={previewError}
+                    actions={{
+                      previous: t("PDF_PREVIOUS"),
+                      next: t("PDF_NEXT"),
+                    }}
+                    labels={{
+                      page: t("PDF_PAGE"),
+                      zoomIn: t("PDF_ZOOM_IN"),
+                      zoomOut: t("PDF_ZOOM_OUT"),
+                      fit: t("PDF_FIT"),
+                      loading: t("PDF_LOADING"),
+                      error: t("PREVIEW_FAILED"),
+                    }}
+                  />
+                </Suspense>
               )
             ) : mode === "invoice" ? (
               <div
@@ -185,7 +291,7 @@ export default function ShipmentDocuments({ row }: { row: IShipment }) {
                 </Typography>
                 <Typography>
                   {row.shippingCompany?.name} · {row.trackingNumber} ·{" "}
-                  {row.invoiceNumber} · {row.createdAt?.slice(0, 10)}
+                  {row.invoiceNumber} · {formatDate(row.createdAt)}
                 </Typography>
                 <Typography>
                   {row.user?.firstName} {row.user?.lastName} · {row.user?.email}
@@ -205,7 +311,6 @@ export default function ShipmentDocuments({ row }: { row: IShipment }) {
                           "Name",
                           "Email",
                           "Phone",
-                          "Phone1",
                           "CountryName",
                           "StateName",
                           "CityName",
@@ -254,11 +359,25 @@ export default function ShipmentDocuments({ row }: { row: IShipment }) {
               </div>
             ) : null)}
           {previewFailed && (
-            <Alert severity="warning">{t("PREVIEW_FAILED")}</Alert>
+            <Alert
+              severity="warning"
+              action={
+                <Button disabled={busy} onClick={() => open(mode, true)}>
+                  {t("RETRY")}
+                </Button>
+              }
+            >
+              {t("PREVIEW_FAILED")}
+            </Alert>
           )}
         </DialogContent>
         <DialogActions>
+          {/* Original carrier-waybill action is hidden for now; the viewer uses
+              labelUrl first and originalLabelUrl as the fallback. */}
+          {/* <Button>{t("ORIGINAL_CARRIER_LABEL")}</Button> */}
           <Button
+            color="primary"
+            variant="contained"
             disabled={busy || !!error || (!url && mode !== "invoice")}
             onClick={download}
           >
@@ -266,6 +385,8 @@ export default function ShipmentDocuments({ row }: { row: IShipment }) {
           </Button>
           {url && (
             <Button
+              color="primary"
+              variant="outlined"
               component="a"
               href={url}
               target="_blank"
@@ -274,7 +395,12 @@ export default function ShipmentDocuments({ row }: { row: IShipment }) {
               {t("OPEN_DOCUMENT")}
             </Button>
           )}
-          <Button disabled={busy} onClick={() => setMode("")}>
+          <Button
+            color="primary"
+            variant="outlined"
+            disabled={busy}
+            onClick={close}
+          >
             {t("CLOSE")}
           </Button>
         </DialogActions>

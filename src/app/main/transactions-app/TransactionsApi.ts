@@ -1,6 +1,7 @@
 import { apiService as api } from "app/store/apiService";
 import type { User } from "src/app/auth/user";
 import ITransaction from "./models/ITransaction";
+import { depositTransactionTypes } from "./Utils";
 export const addTagTypes = [
   "Transactions",
   "Transaction",
@@ -63,7 +64,7 @@ const TransactionsApi = api.enhanceEndpoints({ addTagTypes }).injectEndpoints({
         },
       }),
     }),
-    createTransaction: build.mutation<ITransaction, SaveTransactionApiArg>({
+    createTransaction: build.mutation<ITransaction, CreateTransactionApiArg>({
       query: (value) => ({
         url: "v1/transactions",
         method: "POST",
@@ -72,10 +73,12 @@ const TransactionsApi = api.enhanceEndpoints({ addTagTypes }).injectEndpoints({
           type: value.type,
           relatedBalance: value.relatedBalance,
           amount: value.amount,
+          idempotencyKey: value.idempotencyKey,
           ...(value.notes ? { notes: value.notes } : {}),
           ...(value.relatedBalance === "wallet"
             ? {
-                operationType: value.operationType || "custom",
+                operationType:
+                  value.operationType || depositTransactionTypes.adjustment,
                 ...(value.type === "deposit"
                   ? { applyTax: Boolean(value.applyTax) }
                   : {}),
@@ -104,7 +107,8 @@ const TransactionsApi = api.enhanceEndpoints({ addTagTypes }).injectEndpoints({
           ...(value.notes ? { notes: value.notes } : {}),
           ...(value.relatedBalance === "wallet"
             ? {
-                operationType: value.operationType || "custom",
+                operationType:
+                  value.operationType || depositTransactionTypes.adjustment,
                 ...(value.type === "deposit"
                   ? { applyTax: Boolean(value.applyTax) }
                   : {}),
@@ -158,6 +162,9 @@ export type SaveTransactionApiArg = {
 export type UpdateTransactionApiArg = {
   id: string;
   value: SaveTransactionApiArg;
+};
+export type CreateTransactionApiArg = SaveTransactionApiArg & {
+  idempotencyKey: string;
 };
 export const {
   useGetTransactionsQuery,

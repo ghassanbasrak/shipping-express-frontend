@@ -7,6 +7,7 @@ import { selectUser } from "src/app/auth/user/store/userSlice";
 import { hasOperationPermission } from "src/app/auth/permissions";
 import Currency from "src/app/main/utils/currencyFormatter";
 import IShippingCompany from "../models/IShippingCompany";
+import ShippingCompanyShipmentCount from "./ShippingCompanyShipmentCount";
 import {
   shippingMethods,
   toShippingMethodTitle,
@@ -50,7 +51,12 @@ function ShippingCompanyCard({
         </div>
         <Box className="flex flex-wrap gap-8 my-12">
           <Chip
-            label={`${company.shipmentsCount ?? 0} ${t("sHIPMENTS")}`}
+            label={
+              <>
+                <ShippingCompanyShipmentCount company={company} />{" "}
+                {t("SHIPMENTS")}
+              </>
+            }
             size="small"
             color="secondary"
           />

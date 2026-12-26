@@ -1,3 +1,4 @@
+import { tokens } from "src/brand/tokens";
 import { Button, Alert } from "@mui/material";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -24,8 +25,12 @@ import HomeApi, {
   useGetHomeAccountQuery,
 } from "../HomeApi";
 import RecentShipments from "./widgets/RecentShipments";
+import useKycWithdrawalAction from "../../kyc-app/hooks/useKycWithdrawalAction";
 import CarrierOptions from "./widgets/CarrierOptions";
+import MerchantInventory from "./widgets/MerchantInventory";
+import StorageApi from "../../storage-app/StorageApi";
 export default function MerchantHome() {
+  const kyc = useKycWithdrawalAction();
   const { t, i18n } = useTranslation("homeApp"),
     user = useAppSelector(selectUser),
     dispatch = useAppDispatch(),
@@ -43,25 +48,25 @@ export default function MerchantHome() {
         "ACTIVE_SHIPMENTS",
         summary.currentData?.activeShipments,
         "local_shipping",
-        "#0f9d8c",
+        tokens.color.chart[1],
       ],
       [
         "CANCELED_SHIPMENTS",
         summary.currentData?.canceledShipments,
         "close",
-        "#b58146",
+        tokens.color.chart[5],
       ],
       [
         "LOCAL_SHIPMENTS",
         summary.currentData?.localShipments,
         "inventory_2",
-        "#5475d2",
+        tokens.color.chart[0],
       ],
       [
         "INTERNATIONAL_SHIPMENTS",
         summary.currentData?.internationalShipments,
         "public",
-        "#8170b6",
+        tokens.color.chart[2],
       ],
     ] as const;
   return (
@@ -73,14 +78,20 @@ export default function MerchantHome() {
           description={t("HOME_INTRO")}
         >
           <OverviewRefresh
-            onClick={() =>
+            onClick={() => {
               dispatch(
                 HomeApi.util.invalidateTags([
                   "HomeOverview",
                   "ShippingCompanies",
                 ]),
-              )
-            }
+              );
+              dispatch(
+                StorageApi.util.invalidateTags([
+                  "StorageProducts",
+                  "StorageSubscription",
+                ]),
+              );
+            }}
           />
         </OverviewHeader>
       </div>
@@ -119,7 +130,7 @@ export default function MerchantHome() {
               : overviewMoney(own?.balance, i18n.language, currency)}
           </strong>
           <p className="ov-note">{t("DISPLAY_CURRENCY", { currency })}</p>
-          <OverviewLink to="/topup-requests/all/new">
+          <OverviewLink to="/payments/all/new">
             {t("TOP_UP_WALLET")}
           </OverviewLink>
           <QueryFeedback query={account} />
@@ -153,6 +164,7 @@ export default function MerchantHome() {
           ))}
         </div>
       </OverviewSection>
+      <MerchantInventory />
       <div className="ov-grid-main">
         <RecentShipments />
         <div className="ov-stack">
@@ -166,9 +178,23 @@ export default function MerchantHome() {
               {overviewMoney(own?.codBalance, i18n.language, currency)}
             </div>
             <p className="ov-wallet-note">{t("COD_BALANCE_HINT")}</p>
-            <OverviewLink to="/withdraw-requests/all/new">
-              {t("REQUEST_WITHDRAWAL")}
-            </OverviewLink>
+            {kyc.allowed ? (
+              <OverviewLink to="/withdraw-requests/all/new">
+                {t("REQUEST_WITHDRAWAL")}
+              </OverviewLink>
+            ) : (
+              <Button
+                color="primary"
+                variant="outlined"
+                size="small"
+                className="ov-text-link"
+                onClick={kyc.onBlockedClick}
+                data-testid="home-request-withdrawal-kyc"
+              >
+                {t("REQUEST_WITHDRAWAL")}
+              </Button>
+            )}
+            {kyc.dialog}
             <OverviewLink to="/transactions/all/cod">
               {t("COD_LEDGER")}
             </OverviewLink>
@@ -221,12 +247,6 @@ export default function MerchantHome() {
               title={t("MY_ACCOUNT")}
               description={t("MY_ACCOUNT_HINT")}
               icon="verified_user"
-            />
-            <QuickAction
-              to="/package-requests/all"
-              title={t("PACKAGING_REQUESTS")}
-              description={t("PACKAGING_HINT")}
-              icon="inventory_2"
             />
           </div>
         </OverviewSection>

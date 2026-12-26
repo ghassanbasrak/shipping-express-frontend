@@ -9,6 +9,7 @@ export const shipmentsInitialState = {
   shippingCompanyIdFilter: "all",
   shippingTypeFilter: "all",
   shipmentTypeFilter: "all",
+  isDelayedFilter: "all",
   isReturnedFilter: "all",
   statusFilters: [],
   paymentStatusFilter: [],
@@ -70,6 +71,13 @@ const slice = createSlice({
     setShipmentsShipmentTypeFilter: {
       reducer: (state, action) => {
         state.shipmentTypeFilter = action.payload;
+        state.page = 0;
+      },
+      prepare: (event) => ({ payload: valueOf(event) ?? "all" }),
+    },
+    setShipmentsIsDelayedFilter: {
+      reducer: (state, action) => {
+        state.isDelayedFilter = action.payload;
         state.page = 0;
       },
       prepare: (event) => ({ payload: valueOf(event) ?? "all" }),
@@ -172,6 +180,7 @@ export const {
   setShipmentsShippingCompanyIdFilter,
   setShipmentsShippingTypeFilter,
   setShipmentsShipmentTypeFilter,
+  setShipmentsIsDelayedFilter,
   setShipmentsIsReturnedFilter,
   setShipmentsStatusFilters,
   setShipmentsPaymentStatusFilter,

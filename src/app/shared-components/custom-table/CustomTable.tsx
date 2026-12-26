@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+import { tokens } from "src/brand/tokens";
 import { motion } from "framer-motion";
 import {
   Box,
@@ -12,7 +13,6 @@ import FuseScrollbars from "@fuse/core/FuseScrollbars";
 import _ from "lodash";
 import Currency from "src/app/main/utils/currencyFormatter";
 import clsx from "clsx";
-import moment from "moment";
 import FuseSvgIcon from "@fuse/core/FuseSvgIcon";
 import {
   DataGridPro,
@@ -47,6 +47,19 @@ import Icon from "../Icon";
 import RatingView from "../RatingView";
 import localeString from "src/app/main/utils/localeString";
 import GroupingCell from "./shared-components/grouping-cell/GroupingCell";
+import useThemeMediaQuery from "@fuse/hooks/useThemeMediaQuery";
+
+/**
+ * Chips whose colour helper returns the brand tone classes (bg-status-*-bg text-status-*-fg) render as soft pills
+ * and must not be forced to white text.
+ */
+const isSoftChip = (column: any, params: any): boolean =>
+  !column.chipThemeColor &&
+  !column.chipSolidColor &&
+  typeof column.toChipColor === "function" &&
+  String(column.toChipColor(params.value, params.row) ?? "").includes(
+    "text-status-",
+  );
 
 function CustomTable<T extends object>({
   data,
@@ -93,6 +106,7 @@ function CustomTable<T extends object>({
 }: CustomTableProps<T>) {
   const { t } = useTranslation("public");
   const theme = useTheme();
+  const isMobile = useThemeMediaQuery((theme) => theme.breakpoints.down("md"));
   const editableCellRef = useRef<EditableCellRef>(null);
   const apiRef = useGridApiRef();
   const translations = getTableTranslations(
@@ -296,7 +310,9 @@ function CustomTable<T extends object>({
                 },
                 "& .MuiDataGrid-columnsContainer": {
                   bgcolor: (theme) =>
-                    theme.palette.mode === "light" ? "#fafafa" : "#1d1d1d",
+                    theme.palette.mode === "light"
+                      ? tokens.color.purple["50"]
+                      : tokens.color.neutral.dark["900"],
                 },
                 "& .MuiDataGrid-iconSeparator": hideResizeableIcon && {
                   display: "none",
@@ -304,19 +320,23 @@ function CustomTable<T extends object>({
                 "& .MuiDataGrid-columnHeader, .MuiDataGrid-cell": {
                   borderRight: (theme) =>
                     `1px solid ${
-                      theme.palette.mode === "light" ? "#f0f0f0" : "#303030"
+                      theme.palette.mode === "light"
+                        ? tokens.color.purple["100"]
+                        : tokens.color.neutral.dark["800"]
                     }`,
                 },
                 "& .MuiDataGrid-columnsContainer, .MuiDataGrid-cell": {
                   borderBottom: (theme) =>
                     `1px solid ${
-                      theme.palette.mode === "light" ? "#f0f0f0" : "#303030"
+                      theme.palette.mode === "light"
+                        ? tokens.color.purple["100"]
+                        : tokens.color.neutral.dark["800"]
                     }`,
                 },
                 "& .MuiDataGrid-cell": {
                   color: (theme) =>
                     theme.palette.mode === "light"
-                      ? "rgba(0,0,0,.85)"
+                      ? theme.palette.text.primary
                       : "rgba(255,255,255,0.65)",
                 },
                 "& .MuiPaginationItem-root": {
@@ -351,7 +371,7 @@ function CustomTable<T extends object>({
               checkboxSelection={checkboxSelection}
               disableRowSelectionOnClick={checkboxSelection}
               keepNonExistentRowsSelected={checkboxSelection}
-              getRowHeight={autoRowHeight && (() => "auto")}
+              getRowHeight={autoRowHeight ? () => "auto" : undefined}
               getEstimatedRowHeight={
                 autoRowHeight && estimatedRowHeight
                   ? () => estimatedRowHeight
@@ -374,7 +394,7 @@ function CustomTable<T extends object>({
                   field: e.id as string,
                   headerName: e.label,
                   type: "string",
-                  resizable: true,
+                  resizable: !isMobile,
                   headerAlign:
                     e.headerAlign ??
                     (e.type === TableDataTypes.actions ||
@@ -401,28 +421,30 @@ function CustomTable<T extends object>({
                   sortable:
                     e.sortable ??
                     (e.type === TableDataTypes.actions ? false : true),
-                  flex:
-                    e.flex ??
-                    (e.type === TableDataTypes.actions
-                      ? 1.2
-                      : e.type === TableDataTypes.order ||
-                          e.type === TableDataTypes.icon
-                        ? 0.2
-                        : 1),
+                  flex: isMobile
+                    ? 0
+                    : e.flex ??
+                      (e.type === TableDataTypes.actions
+                        ? 1.2
+                        : e.type === TableDataTypes.order ||
+                            e.type === TableDataTypes.icon
+                          ? 0.2
+                          : 1),
                   disableExport: e.exportable
                     ? !e.exportable
                     : e.type === TableDataTypes.actions ||
                         e.type === TableDataTypes.icon
                       ? true
                       : false,
-                  minWidth: e.minWidth
-                    ? e.minWidth + 30
-                    : e.type === TableDataTypes.actions
-                      ? 120
-                      : e.type === TableDataTypes.order ||
-                          e.type === TableDataTypes.icon
-                        ? 20
-                        : 100,
+                  minWidth:
+                    (e.minWidth
+                      ? e.minWidth + 30
+                      : e.type === TableDataTypes.actions
+                        ? 120
+                        : e.type === TableDataTypes.order ||
+                            e.type === TableDataTypes.icon
+                          ? 20
+                          : 100) + (isMobile ? 20 : 0),
                   valueFormatter: (value: any, row: any) =>
                     customTableValueFormatter<T>(e, row, value, data, t),
                   valueGetter: (value: any, row: any) =>
@@ -621,13 +643,15 @@ function CustomTable<T extends object>({
                         : params.value;
                       let cellData =
                         e.type === TableDataTypes.date ? (
-                          dataValue ? (
-                            moment(dataValue).format(
-                              e.withTime ? "DD/MM/YYYY hh:mm A" : "DD/MM/YYYY",
-                            )
-                          ) : (
-                            e.placeholder ?? "--"
-                          )
+                          <bdi dir="ltr">
+                            {customTableValueFormatter(
+                              e,
+                              params.row,
+                              dataValue,
+                              data,
+                              t,
+                            )}
+                          </bdi>
                         ) : e.type === TableDataTypes.money ? (
                           dataValue === null || dataValue === undefined ? (
                             e.placeholder ?? "--"
@@ -779,10 +803,13 @@ function CustomTable<T extends object>({
                                 ? theme.palette[
                                     e.moneyChangesColorGetter(params.row)
                                   ].main
-                                : "white",
+                                : isSoftChip(e, params)
+                                  ? undefined
+                                  : "white",
                           }}
                           className={clsx(
-                            "text-12 font-semibold py-4 px-12 rounded-full text-white",
+                            "text-12 font-semibold py-4 px-12 rounded-full",
+                            !isSoftChip(e, params) && "text-white",
                             !e.chipThemeColor &&
                               !e.chipSolidColor &&
                               e.toChipColor(params.value, params.row),

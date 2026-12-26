@@ -67,9 +67,7 @@ const locale = {
   NEXT_STEPS: "حافظ على تقدم أعمالك",
   NEXT_STEPS_HINT: "خدمات تساعدك في أعمال الشحن اليومية",
   MY_ACCOUNT: "حسابي",
-  MY_ACCOUNT_HINT: "عرض البيانات والمستندات والأسعار",
-  PACKAGING_REQUESTS: "مستلزمات التغليف",
-  PACKAGING_HINT: "طلب مستلزمات عمليات التسليم القادمة",
+  MY_ACCOUNT_HINT: "عرض البيانات والأسعار",
   STAFF_WORKSPACE: "مساحة الفريق",
   STAFF_INTRO: "عملك اليومي منظم حسب الصلاحيات الممنوحة لحسابك.",
   ADMINISTRATOR: "مدير النظام",
@@ -86,6 +84,16 @@ const locale = {
   STAFF_COD: "مراجعة نشاط الدفع عند الاستلام",
   WITHDRAWALS: "طلبات السحب",
   STAFF_REQUESTS: "مراجعة طلبات السحب",
-  STAFF_PACKAGING: "مراجعة طلبات التغليف",
+  MY_INVENTORY: "مخزوني",
+  INVENTORY_SCOPE: "الكميات المتاحة حالياً في مستودعات اشتراكك",
+  IN_STOCK_PRODUCTS: "أصناف متوفرة",
+  IN_STOCK_PRODUCTS_SCOPE: "بنود مخزون بكميات أكبر من صفر",
+  AVAILABLE_UNITS: "القطع المتاحة للشحن",
+  OPEN_INVENTORY: "عرض منتجاتي المخزنة",
+  OPEN_SUPPLY_REQUESTS: "عرض طلبات التوريد",
+  INVENTORY_EMPTY:
+    "لا توجد كميات متاحة حالياً. تابع طلبات التوريد لإضافة مخزون.",
+  INVENTORY_UNAVAILABLE:
+    "تعذر تأكيد كميات المخزون. حدّث البيانات أو افتح قائمة المنتجات للمراجعة.",
 };
 export default locale;

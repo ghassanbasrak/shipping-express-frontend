@@ -1,6 +1,7 @@
-import { useState } from "react";
+import CustomPhoneNumber from "app/shared-components/custom-phone-number/CustomPhoneNumber";
 import { z } from "zod";
-import { Button, Alert } from "@mui/material";
+import { Box, Checkbox, FormControlLabel, Typography } from "@mui/material";
+import { useState } from "react";
 import { useFormContext } from "react-hook-form";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -12,15 +13,10 @@ import {
   AuthForm,
   TermsField,
   digits,
-  useOtpChallenge,
   validation,
 } from "../shared-components/AuthForm";
 
-export function profileSchema(
-  t: (key: string) => string,
-  registering = false,
-  otpRequired = false,
-) {
+export function profileSchema(t: (key: string) => string, registering = false) {
   const v = validation(t);
   return z
     .object({
@@ -44,10 +40,10 @@ export function profileSchema(
       acceptTermsConditions: z.boolean().refine(Boolean, t("TERMS")),
       password: registering ? z.string().optional() : v.password,
       passwordConfirmation: z.string().optional(),
-      code: otpRequired ? v.code : z.string(),
       affiliateCode: z.string().optional(),
     })
     .superRefine((data, ctx) => {
+      v.validatePhone(data, ctx);
       if (!registering && data.password !== data.passwordConfirmation)
         ctx.addIssue({
           code: "custom",
@@ -68,7 +64,6 @@ export function profilePayload(values: Record<string, any>) {
     phone,
     passwordConfirmation,
     acceptTermsConditions,
-    code,
     affiliateCode,
     ...rest
   } = values;
@@ -88,117 +83,188 @@ export function profilePayload(values: Record<string, any>) {
 export function ProfileFields({
   locked,
   password,
-  verifiedPhone = false,
-  verifiedEmail = false,
 }: {
   locked: boolean;
   password: boolean;
-  verifiedPhone?: boolean;
-  verifiedEmail?: boolean;
 }) {
   const { t } = useTranslation("ashamcoAuth");
+  const sectionSx = {
+    display: "grid",
+    gridTemplateColumns: {
+      xs: "minmax(0, 1fr)",
+      sm: "repeat(2, minmax(0, 1fr))",
+    },
+    gap: 2.5,
+    minWidth: 0,
+    "& > *": { minWidth: 0 },
+  } as const;
   return (
     <>
-      <AuthField name="firstName" label={t("FIRST_NAME")} />
-      <AuthField name="lastName" label={t("LAST_NAME")} />
-      <AuthField name="companyName" label={t("COMPANY_NAME")} />
-      <AuthField
-        name="email"
-        label={t("EMAIL")}
-        type="email"
-        disabled={locked || verifiedEmail}
-      />
-      <AuthField
-        name="phoneCountry"
-        label={t("PHONE_COUNTRY")}
-        type="tel"
-        disabled={locked || verifiedPhone}
-      />
-      <AuthField
-        name="phone"
-        label={t("PHONE")}
-        type="tel"
-        disabled={locked || verifiedPhone}
-      />
-      <AuthField name="taxNumber" label={t("TAX_NUMBER")} />
-      <AddressFields />
+      <Box
+        component="section"
+        aria-label={t("SECTION_IDENTITY")}
+        sx={{ ...sectionSx, mt: 1 }}
+      >
+        <Typography
+          component="h2"
+          variant="subtitle1"
+          sx={{ gridColumn: "1 / -1", fontWeight: 700 }}
+        >
+          {t("SECTION_IDENTITY")}
+        </Typography>
+        <AuthField
+          name="firstName"
+          label={t("FIRST_NAME")}
+          autoComplete="given-name"
+        />
+        <AuthField
+          name="lastName"
+          label={t("LAST_NAME")}
+          autoComplete="family-name"
+        />
+        <AuthField
+          name="companyName"
+          label={t("COMPANY_NAME")}
+          autoComplete="organization"
+        />
+        <AuthField name="taxNumber" label={t("TAX_NUMBER")} />
+      </Box>
+      <Box component="section" aria-label={t("SECTION_CONTACT")} sx={sectionSx}>
+        <Typography
+          component="h2"
+          variant="subtitle1"
+          sx={{ gridColumn: "1 / -1", fontWeight: 700 }}
+        >
+          {t("SECTION_CONTACT")}
+        </Typography>
+        <AuthField
+          name="email"
+          label={t("EMAIL")}
+          type="email"
+          autoComplete="email"
+          disabled={locked}
+        />
+        <Box
+          sx={{
+            display: "grid",
+            gap: 2,
+            minWidth: 0,
+          }}
+        >
+          <CustomPhoneNumber
+            name="phone"
+            codeName="phoneCountry"
+            label={t("PHONE")}
+            className="w-full"
+            disabled={locked}
+          />
+        </Box>
+      </Box>
+      <Box component="section" aria-label={t("SECTION_ADDRESS")} sx={sectionSx}>
+        <Typography
+          component="h2"
+          variant="subtitle1"
+          sx={{ gridColumn: "1 / -1", fontWeight: 700 }}
+        >
+          {t("SECTION_ADDRESS")}
+        </Typography>
+        <AddressFields />
+      </Box>
       {password && (
-        <>
-          <AuthField name="password" label={t("PASSWORD")} type="password" />
+        <Box
+          component="section"
+          aria-label={t("SECTION_SECURITY")}
+          sx={sectionSx}
+        >
+          <Typography
+            component="h2"
+            variant="subtitle1"
+            sx={{ gridColumn: "1 / -1", fontWeight: 700 }}
+          >
+            {t("SECTION_SECURITY")}
+          </Typography>
+          <AuthField
+            name="password"
+            label={t("PASSWORD")}
+            type="password"
+            autoComplete="new-password"
+          />
           <AuthField
             name="passwordConfirmation"
             label={t("PASSWORD_CONFIRM")}
             type="password"
+            autoComplete="new-password"
           />
-        </>
+        </Box>
       )}
       <TermsField />
     </>
   );
 }
-export function ResendProfileCode({
-  challenge,
-  type,
-}: {
-  challenge: ReturnType<typeof useOtpChallenge>;
-  type: "signUp" | "link";
-}) {
-  const { getValues, setValue } = useFormContext();
-  const auth = useJwtAuth();
+function ReferralCodeField() {
   const { t } = useTranslation("ashamcoAuth");
-  const [error, setError] = useState(false);
-  const [loading, setLoading] = useState(false);
+  const { getValues, setValue, clearErrors, formState } = useFormContext();
+  const [enabled, setEnabled] = useState(() =>
+    Boolean(getValues("affiliateCode")?.trim()),
+  );
   return (
-    <>
-      {error && <Alert severity="error">{t("ERROR")}</Alert>}
-      <AuthField name="code" label={t("CODE")} />
-      <Button
-        color="primary"
-        variant="outlined"
-        disabled={loading || challenge.seconds > 0}
-        onClick={async () => {
-          setLoading(true);
-          setError(false);
-          try {
-            const v = getValues();
-            challenge.start(
-              await auth.sendOtpCode(
-                `${digits(v.phoneCountry)}-${digits(v.phone)}`,
-                type,
-                v.email,
-              ),
-            );
-            setValue("code", "");
-          } catch {
-            setError(true);
-          } finally {
-            setLoading(false);
-          }
-        }}
-      >
-        {t("RESEND")} {challenge.seconds > 0 && `(${challenge.seconds})`}
-      </Button>
-      <Button
-        color="primary"
-        variant="outlined"
-        onClick={() => {
-          challenge.clear();
-          setValue("code", "");
-        }}
-      >
-        {t("CHANGE_CONTACT")}
-      </Button>
-    </>
+    <section className="space-y-12 mb-8" aria-label={t("AFFILIATE_CODE")}>
+      <FormControlLabel
+        className="items-start m-0"
+        control={
+          <Checkbox
+            className="ps-0 pt-0"
+            checked={enabled}
+            disabled={formState.isSubmitting}
+            inputProps={{ "aria-controls": "signup-referral-code" }}
+            onChange={(_, checked) => {
+              setEnabled(checked);
+              if (!checked) {
+                setValue("affiliateCode", "", { shouldDirty: true });
+                clearErrors("affiliateCode");
+                localStorage.removeItem("affiliateCode");
+              }
+            }}
+          />
+        }
+        label={
+          <div>
+            <Typography className="font-medium">
+              {t("HAVE_AFFILIATE_CODE")}
+            </Typography>
+            <Typography variant="body2" color="text.secondary">
+              {t("AFFILIATE_CODE_HINT")}
+            </Typography>
+          </div>
+        }
+      />
+      {enabled && (
+        <div id="signup-referral-code">
+          <AuthField
+            name="affiliateCode"
+            label={t("AFFILIATE_CODE")}
+            autoComplete="off"
+            disabled={formState.isSubmitting}
+          />
+        </div>
+      )}
+    </section>
   );
 }
+
 export default function SignUpPage() {
   const { t } = useTranslation("ashamcoAuth");
   const auth = useJwtAuth();
-  const challenge = useOtpChallenge();
   return (
-    <AuthLayout title={t("SIGN_UP")}>
+    <AuthLayout
+      title={t("SIGN_UP")}
+      description={t("SIGN_UP_SUBTITLE")}
+      onboardingStep={0}
+      product
+      wide
+    >
       <AuthForm
-        schema={profileSchema(t, false, challenge.sent)}
+        schema={profileSchema(t)}
         defaults={{
           firstName: "",
           lastName: "",
@@ -217,36 +283,26 @@ export default function SignUpPage() {
           password: "",
           passwordConfirmation: "",
           acceptTermsConditions: false,
-          code: "",
           affiliateCode: localStorage.getItem("affiliateCode") || "",
         }}
-        submit={t(challenge.sent ? "VERIFY" : "SEND_CODE")}
+        submit={t("SIGN_UP")}
         onSubmit={async (values) => {
-          const phone = `${values.phoneCountry}-${values.phone}`;
-          if (!challenge.sent) {
-            challenge.start(
-              await auth.sendOtpCode(phone, "signUp", values.email),
-            );
-            return;
-          }
-          validation(t).code.parse(values.code);
-          await auth.signUpWithPhoneNumber(
-            phone,
-            values.code,
-            challenge.messageId,
-            { ...profilePayload(values), affiliateCode: values.affiliateCode },
-          );
+          await auth.signUpWithEmailAndPassword({
+            ...profilePayload(values),
+            affiliateCode: values.affiliateCode?.trim(),
+          });
         }}
       >
-        <ProfileFields locked={challenge.sent} password />
-        <AuthField name="affiliateCode" label={t("AFFILIATE_CODE")} />
-        {challenge.sent && (
-          <ResendProfileCode challenge={challenge} type="signUp" />
-        )}
+        <ProfileFields locked={false} password />
+        <ReferralCodeField />
       </AuthForm>
-      <Link className="block mt-24" to="/sign-in">
-        {t("SIGN_IN")}
-      </Link>
+      <Typography
+        color="text.secondary"
+        variant="body2"
+        sx={{ mt: 3, textAlign: "center" }}
+      >
+        {t("HAVE_ACCOUNT")} <Link to="/sign-in">{t("SIGN_IN")}</Link>
+      </Typography>
     </AuthLayout>
   );
 }

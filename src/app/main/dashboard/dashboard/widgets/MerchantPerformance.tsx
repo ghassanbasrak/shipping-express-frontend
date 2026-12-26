@@ -19,22 +19,42 @@ import {
   dashboardMerchantSort,
   toDashboardSortTitle,
   toDashboardPeriodTitle,
-  dashboardMerchantRows,
+  dashboardScopeLabel,
 } from "../../Utils";
-export default function MerchantPerformance({ period }: { period: string }) {
+import {
+  mapDashboardMerchantRow,
+  unwrapDashboardRows,
+} from "../../responseMappers";
+export default function MerchantPerformance({
+  period,
+  companyId,
+  companyName,
+}: {
+  period: string;
+  companyId?: string;
+  companyName?: string;
+}) {
   const { t, i18n } = useTranslation("dashboard"),
     user = useAppSelector(selectUser),
     [sortBy, setSortBy] = useState("orders"),
     [limit, setLimit] = useState(5),
     query = useGetDashboardTopMerchantsQuery(
-      { period, sortBy, limit },
+      { period, sortBy, limit, companyId },
       { refetchOnMountOrArgChange: true },
     ),
-    rows = dashboardMerchantRows(query.currentData);
+    result =
+      query.currentData === undefined
+        ? null
+        : unwrapDashboardRows(query.currentData),
+    rows = result?.state === "ok" ? result.rows.map(mapDashboardMerchantRow) : [];
   return (
     <OverviewSection
       title={t("MERCHANT_PERFORMANCE")}
-      subtitle={`${t(toDashboardPeriodTitle(period))} · ${t("ALL_CARRIERS")}`}
+      subtitle={dashboardScopeLabel(
+        t("SCOPE_OPERATIONS"),
+        t(toDashboardPeriodTitle(period)),
+        companyName || t("ALL_CARRIERS"),
+      )}
       query={query}
       testId="merchant-performance"
       action={
@@ -62,7 +82,9 @@ export default function MerchantPerformance({ period }: { period: string }) {
         </div>
       }
     >
-      {!rows.length ? (
+      {result?.state === "unexpected" ? (
+        <OverviewEmpty tone="warning">{t("UNEXPECTED_RESPONSE")}</OverviewEmpty>
+      ) : !rows.length ? (
         <OverviewEmpty>{t("NO_MERCHANT_ACTIVITY")}</OverviewEmpty>
       ) : (
         <>
@@ -81,29 +103,34 @@ export default function MerchantPerformance({ period }: { period: string }) {
             >
               <span className="ov-rank-num">{index + 1}</span>
               <span className="ov-rank-name">
-                {row.merchant_name || t("UNNAMED_MERCHANT")}
+                {row.name || t("UNNAMED_MERCHANT")}
               </span>
               <span className="ov-rank-value">
                 <small>{t("ORDERS_COUNT")}</small>
                 <strong>
-                  {overviewCount(row.orders_count, i18n.language)}
+                  {overviewCount(row.orders, i18n.language)}
                 </strong>
               </span>
               <span className="ov-rank-value">
                 <small>{t("REPORTED_SALES")}</small>
                 <strong>
-                  {overviewMoney(row.total_sales, i18n.language, row.currency)}
+                  {overviewMoney(row.sales, i18n.language, row.currency)}
                 </strong>
               </span>
               <span className="ov-rank-value">
                 <small>{t("GROWTH")}</small>
                 <strong>
-                  {overviewPercent(row.growth_percentage, i18n.language)}
+                  {overviewPercent(row.growth, i18n.language)}
                 </strong>
               </span>
             </div>
           ))}
         </>
+      )}
+      {result?.state === "ok" && result.skipped > 0 && (
+        <p className="ov-subtle-note">
+          {t("ROWS_SKIPPED", { count: result.skipped })}
+        </p>
       )}
       <div
         className="ov-section-header"

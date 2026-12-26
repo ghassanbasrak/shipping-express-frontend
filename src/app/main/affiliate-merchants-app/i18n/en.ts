@@ -1,4 +1,20 @@
 const locale = {
+  MERCHANT_REFERENCE: "Merchant reference",
+  REFERENCE_NOT_ASSIGNED: "Not assigned yet",
+  AFFILIATE_SPACE: "Your affiliate workspace",
+  AFFILIATE_OVERVIEW_HINT:
+    "Manage your customers, earnings and withdrawals in one place.",
+  REFERRAL_DESCRIPTION:
+    "Share this link with customers. Signing up through it links their account to you.",
+  CUSTOMERS_DESCRIPTION:
+    "Customers registered through your referral link and their shipping prices.",
+  PROFITS_DESCRIPTION:
+    "Track pending and available earnings and withdrawal activity.",
+  ACCOUNT_CREATED_LABEL: "Member since",
+  VIEW_WITHDRAWALS: "Profit withdrawals",
+  RESET_FILTERS: "Reset filters",
+  CUSTOMER_CONTACT: "Customer details",
+
   VERIFY_ACCOUNT: "Verify account",
   IS_REGISTERED: "Registered",
   IS_BLOCKED: "Blocked",
@@ -165,10 +181,6 @@ const locale = {
     "Something went wrong while adding the subscription plan!",
   PAYMENT_PLAN_ADDED_SUCCESSFULLY: "Subscription plan added successfully",
   CANCEL: "Cancel",
-  CREATE_ZOHO_ACCOUNT: "Create Zoho Account",
-  SOMETHING_WENT_WRONG_WHEN_CREATE_ZOHO_ACCOUNT:
-    "Something went wrong while creating the Zoho account!",
-  ZOHO_ACCOUNT_CREATED_SUCCESSFULLY: "Zoho account created successfully",
   SOMETHING_WENT_WRONG_WHEN_GET_SHIPMENT_USERS:
     "Something went wrong while fetching the shipment users!",
   VERIFICATION_STATUS: "Identity Verification",
@@ -222,7 +234,6 @@ const locale = {
   RETRY: "Retry",
   BACK: "Back",
   DIAL_CODE: "Dial code",
-  RESET_FILTERS: "Reset filters",
   INVALID_DATE_RANGE: "Enter a valid date range.",
   LOAD_ERROR: "Could not load records.",
   LOOKUP_ERROR: "Could not load lookup values",
@@ -235,7 +246,6 @@ const locale = {
   MY_ACCOUNT: "My account",
   YES: "Yes",
   NO: "No",
-  ZOHO_ID: "Zoho account",
   EMAIL_VERIFIED: "Email verified",
   PHONE_VERIFIED: "Phone verified",
   IS_AFFILIATE: "Affiliate",
@@ -256,6 +266,7 @@ const locale = {
   COPY: "Copy",
   PROFITS_BALANCE: "Profits Balance",
   PEDNING_PROFITS: "Pending Profits",
+  NET_COMMISSION: "Net commission",
   CUSTOMER_TOTAL_SHIPMENTS: "Total Shipments",
   CUSTOMER_DELIVERED_SHIPMENTS: "Delivered Shipments",
   CUSTOMER_PENDING_SHIPMENTS: "Pending Shipments",

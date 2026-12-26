@@ -93,27 +93,6 @@ export default function transactionFields(
           },
         ]
       : []),
-    ...(staff && context !== "shipment"
-      ? [
-          {
-            id: "zohoCreditId" as const,
-            label: t("QOYOD_ID"),
-            type: TableDataTypes.normal,
-            valueGetter: (row: ITransaction) =>
-              row.type === transactionTypes.deposit
-                ? row.zohoCreditId ?? row.invoice?.zohoInvoiceId
-                : row.zohoJournalId ?? "",
-            link: true,
-            linkGetter: (row: ITransaction) =>
-              row.type === transactionTypes.withdraw
-                ? safeTransactionUrl(row.invoice?.url)
-                : undefined,
-            target: "_blank",
-            flex: 0.7,
-            minWidth: 70,
-          },
-        ]
-      : []),
     ...(report
       ? [
           {

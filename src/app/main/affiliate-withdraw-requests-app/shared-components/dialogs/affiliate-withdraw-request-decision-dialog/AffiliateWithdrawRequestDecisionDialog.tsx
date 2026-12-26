@@ -1,3 +1,4 @@
+import { getApiErrorMessage } from "src/app/main/utils/apiErrorMessage";
 import type { AffiliateWithdrawViewFeature } from "../../../Utils";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -104,8 +105,11 @@ export default function AffiliateWithdrawRequestDecisionDialog({
             ...(approval ? data : {}),
           }).unwrap();
           return t(`CONVERTED_TO_${key}_SUCCESSFULLY`);
-        } catch {
-          throw t(`SOMETHING_WENT_WRONG_WHEN_CONVERT_TO_${key}`);
+        } catch (submissionError) {
+          throw getApiErrorMessage(
+            submissionError,
+            t(`SOMETHING_WENT_WRONG_WHEN_CONVERT_TO_${key}`),
+          );
         }
       }}
     />

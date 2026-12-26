@@ -1,4 +1,6 @@
 const locale = {
+  CANCELLATION_REASON: "سبب إلغاء الشحنة",
+  NO_CANCELLATION_REASON: "لم يُذكر سبب للإلغاء",
   SHIPMENTS: "الشحنات",
   SEARCH_SHIPMENTS: "البحث في الشحنات",
   ADD_SHIPMENT: "إضافة شحنة",

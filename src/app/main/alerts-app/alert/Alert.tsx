@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { FormProvider, useForm } from "react-hook-form";
+import { useForm } from "react-hook-form";
+import { FormProvider } from "app/shared-components/form-validation/FormProvider";
 import { Link, Navigate, useParams } from "react-router-dom";
 import { Alert as MuiAlert, Button, Tab, Tabs } from "@mui/material";
 import { motion } from "framer-motion";

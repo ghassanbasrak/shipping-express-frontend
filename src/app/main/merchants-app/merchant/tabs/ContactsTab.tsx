@@ -80,7 +80,7 @@ export default function ContactsTab({
       type: TableDataTypes.normal,
       flex: 0.9,
       minWidth: 90,
-      valueGetter: (row) => [row.phone, row.phone1].filter(Boolean).join(" / "),
+      valueGetter: (row) => row.phone,
     },
     {
       id: "address",
@@ -193,6 +193,7 @@ export default function ContactsTab({
               : FetchStatus.done
         }
         autoRowHeight
+        estimatedRowHeight={130}
         checkboxSelection
         exportedFileName="Ashamco - Merchant Contacts"
         onChangePagination={(value) => {

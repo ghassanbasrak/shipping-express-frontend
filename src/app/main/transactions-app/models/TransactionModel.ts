@@ -1,13 +1,14 @@
 import _ from "@lodash";
 import { PartialDeep } from "type-fest";
 import ITransaction from "./ITransaction";
+import { depositTransactionTypes } from "../Utils";
 const TransactionModel = (data: PartialDeep<ITransaction> = {}): ITransaction =>
   _.defaultsDeep({}, data, {
     userId: "",
     user: null,
     type: "deposit",
     relatedBalance: "wallet",
-    operationType: "custom",
+    operationType: depositTransactionTypes.adjustment,
     amount: 0,
     notes: "",
     applyTax: !data.id,

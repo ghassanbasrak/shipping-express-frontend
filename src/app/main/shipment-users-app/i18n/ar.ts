@@ -1,4 +1,6 @@
 const locale = {
+  INVALID_SHORT_ADDRESS: "أدخل 4 أحرف إنجليزية ثم 4 أرقام، مثل RAGI2929.",
+  SHORT_ADDRESS_FORMAT: "4 أحرف إنجليزية ثم 4 أرقام، مثل RAGI2929. التحقق هنا للصيغة فقط.",
   SHIPMENT_USERS: "جهات الشحن",
   NO_SHIPMENT_USERS: "لا يوجد مرسلين/مستلمين بعد!",
   SEARCH_SHIPMENT_USERS: "البحث في جهات الشحن",
@@ -29,7 +31,6 @@ const locale = {
   BASIC_INFO: "المعلومات الرئيسية",
   FULL_NAME: "الاسم الكامل",
   PHONE_NUMBER: "رقم الهاتف المحمول",
-  PHONE_NUMBER_1: "رقم الهاتف المحمول الآخر",
   COUNTRY: "الدولة",
   STATE: "المحافظة",
   EMAIL: "البريد الإلكتروني",

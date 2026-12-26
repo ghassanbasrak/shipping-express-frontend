@@ -2,7 +2,6 @@ import { hasOperationPermission as merchantProfilePermission } from "src/app/aut
 import { Link } from "react-router-dom";
 import { Typography } from "@mui/material";
 import { TFunction } from "i18next";
-import moment from "moment";
 import type { User } from "src/app/auth/user";
 import {
   TableDataTypes,
@@ -14,12 +13,36 @@ import {
   toShipmentStatusColor,
   toShipmentPaymentStatusTitle,
   toShipmentPaymentStatusColor,
+  canUpdateMerchantDues,
+  canSettleMerchantDue,
+  canReturnMerchantDue,
 } from "../Utils";
-import MerchantDueActions from "./MerchantDueActions";
+import type { ShipmentOperation } from "../../shipments-app/shared-components/ShipmentOperations";
+export type MerchantDueTableRow = IMerchantDue & {
+  actionAccess: Record<string, boolean>;
+};
+export const toMerchantDueTableRow = (
+  row: IMerchantDue,
+  user: User,
+): MerchantDueTableRow => ({
+  ...row,
+  actionAccess: {
+    tracking:
+      !!row.shipment.trackingUrl &&
+      (user.role !== "user" || row.shipment.status !== "failed"),
+    settle: canSettleMerchantDue(user, row),
+    returned: canReturnMerchantDue(user, row),
+    weight: canUpdateMerchantDues(user),
+    processing:
+      canUpdateMerchantDues(user) &&
+      ["canceled", "failed"].includes(row.shipment.status),
+  },
+});
 export default function merchantDueFields(
   t: TFunction,
   user: User,
-): TableFieldProps<IMerchantDue>[] {
+  onOperation?: (row: IMerchantDue, operation: ShipmentOperation) => void,
+): TableFieldProps<MerchantDueTableRow>[] {
   return [
     {
       id: "shipment.trackingNumber",
@@ -45,18 +68,19 @@ export default function merchantDueFields(
       label: t("COMPANY"),
       type: TableDataTypes.normal,
       valueGetter: (row) => row.shipment.shippingCompany?.name,
-      flex: 1,
-      minWidth: 100,
+      valueFormatter: (row) => row.shipment.shippingCompany?.name,
+      flex: 0.7,
+      minWidth: 70,
       renderCell: ({ row }) => (
-        <div className="flex flex-col gap-8">
+        <div className="flex flex-col items-center gap-8">
           {row.shipment.shippingCompany?.logoUrl && (
             <img
-              className="h-32 max-w-96 object-contain"
+              className="h-32 max-w-64 object-contain"
               src={row.shipment.shippingCompany.logoUrl}
               alt=""
             />
           )}
-          <span>{row.shipment.shippingCompany?.name}</span>
+          {/* <span>{row.shipment.shippingCompany?.name}</span> */}
         </div>
       ),
     },
@@ -142,8 +166,6 @@ export default function merchantDueFields(
       id: "updatedAt",
       label: t("UPDATED_AT"),
       type: TableDataTypes.date,
-      valueFormatter: (row) =>
-        row.updatedAt ? moment(row.updatedAt).format("DD/MM/YYYY HH:mm") : "--",
       withTime: true,
       flex: 0.7,
       minWidth: 70,
@@ -157,7 +179,43 @@ export default function merchantDueFields(
       type: TableDataTypes.actions,
       flex: 1.2,
       minWidth: 120,
-      renderCell: ({ row }) => <MerchantDueActions row={row} />,
+      exportable: false,
+      actions: [
+        {
+          title: t("TRACK"),
+          link: true,
+          linkGetter: (row) => row.shipment.trackingUrl,
+          target: "_blank",
+          conditions: [{ id: "actionAccess.tracking", equalsTo: true }],
+        },
+        ...(["settle", "returned", "weight"] as ShipmentOperation[]).map(
+          (operation) => ({
+            title: t(
+              operation === "settle"
+                ? "SETTLEMENT"
+                : operation === "returned"
+                  ? "CONVERT_TO_RETURNED"
+                  : "DISCOUNT_EXTRA_WEIGHT",
+            ),
+            conditions: [{ id: `actionAccess.${operation}`, equalsTo: true }],
+            onActionClick: (row: MerchantDueTableRow) =>
+              onOperation?.(row, operation),
+          }),
+        ),
+        ...["failed", "canceled"].map((status) => ({
+          title: t(
+            status === "failed"
+              ? "REACTIVATE_SHIPMENT"
+              : "CONVERT_TO_PROCESSING",
+          ),
+          conditions: [
+            { id: "actionAccess.processing", equalsTo: true },
+            { id: "shipment.status", equalsTo: status },
+          ],
+          onActionClick: (row: MerchantDueTableRow) =>
+            onOperation?.(row, "processing"),
+        })),
+      ],
     },
   ];
 }

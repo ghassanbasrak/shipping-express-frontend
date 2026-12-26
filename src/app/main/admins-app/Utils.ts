@@ -20,9 +20,13 @@ export const toAdminRoleFeatures = (type: string): IAdminFeature[] => {
           (feature) =>
             feature !== featureTypes.shippingCompanies &&
             feature !== featureTypes.coupons &&
-            feature !== featureTypes.plans &&
             feature !== featureTypes.admins &&
-            feature !== featureTypes.applications,
+            feature !== featureTypes.applications &&
+            ![
+              featureTypes.warehouses,
+              featureTypes.storageProducts,
+              featureTypes.supplyRequests,
+            ].includes(feature as never),
         )
         .map((feature) => ({
           feature,
@@ -37,6 +41,9 @@ export const toAdminRoleFeatures = (type: string): IAdminFeature[] => {
   return [];
 };
 export const featureTypes = {
+  warehouses: "warehouses",
+  storageProducts: "storage-products",
+  supplyRequests: "supply-requests",
   merchants: "merchants",
   shipments: "shipments",
   merchantDues: "merchant-dues",
@@ -46,18 +53,184 @@ export const featureTypes = {
   payments: "payments",
   withdrawRequests: "withdraw-requests",
   bankTransfers: "bank-transfers",
-  packageRequests: "package-requests",
   cancelShipmentRequests: "cancel-shipment-requests",
   merchantStatistics: "merchant-statistics",
   admins: "admins",
   coupons: "coupons",
   shippingCompanies: "shipping-companies",
-  plans: "plans",
   alerts: "alerts",
   applications: "applications",
 };
+export type AdminPermissionAction = "view" | "create" | "update" | "delete";
+
+export const adminPermissionPresetIds = {
+  operationsManager: "operations-manager",
+  accountant: "accountant",
+  technicalSupport: "technical-support",
+  warehouseKeeper: "warehouse-keeper",
+} as const;
+
+export type AdminPermissionPresetId =
+  (typeof adminPermissionPresetIds)[keyof typeof adminPermissionPresetIds];
+
+export interface IAdminPermissionPreset {
+  id: AdminPermissionPresetId;
+  /** i18n keys (adminsApp namespace). */
+  titleKey: string;
+  descriptionKey: string;
+  grants: readonly {
+    feature: string;
+    actions: readonly AdminPermissionAction[];
+  }[];
+  /** When set the preset cannot be applied and the key explains why. */
+  unavailableReasonKey?: string;
+}
+
+/**
+ * One-click permission presets for the staff permission editor.
+ *
+ * Presets are applied only on an explicit user click (never on load, refetch
+ * or as role defaults), only set the existing per-feature flags, remain
+ * editable afterwards and are saved through the normal role/features PATCH.
+ * Every feature below is in featureTypes (editor) and in the backend PATCH
+ * users `features` enum. "view" is always implied by any other action.
+ *
+ * - operations manager: runs existing shipments (creation stays merchant-only).
+ *   Delete is required for returned status; contacts view/update,
+ *   cancellation requests review (view+update), merchant dues settle
+ *   (view+update, no delete), merchants and coupons read-only.
+ * - accountant: finance reviewer. Wallet/COD ledgers view+create+update
+ *   (adjustments), payments read-only history, withdraw/bank-transfer review
+ *   and merchant dues view+update, statistics view. No delete anywhere.
+ * - technical support: diagnostics. Read-only on shipments, merchants and
+ *   cancellation requests; contacts view+update to fix sender/receiver data.
+ * - warehouse keeper: warehouse lookup, inventory editing and inbound review.
+ *   No pricing plans, subscriptions, staff or financial permissions.
+ */
+export const adminPermissionPresets: readonly IAdminPermissionPreset[] = [
+  {
+    id: adminPermissionPresetIds.operationsManager,
+    titleKey: "PRESET_OPERATIONS_MANAGER",
+    descriptionKey: "PRESET_OPERATIONS_MANAGER_DESCRIPTION",
+    grants: [
+      {
+        feature: featureTypes.shipments,
+        actions: ["view", "update", "delete"],
+      },
+      {
+        feature: featureTypes.shipmentUsers,
+        actions: ["view", "update"],
+      },
+      { feature: featureTypes.merchants, actions: ["view"] },
+      {
+        feature: featureTypes.cancelShipmentRequests,
+        actions: ["view", "update"],
+      },
+      { feature: featureTypes.merchantDues, actions: ["view", "update"] },
+      { feature: featureTypes.coupons, actions: ["view"] },
+      { feature: featureTypes.shippingCompanies, actions: ["view"] },
+    ],
+  },
+  {
+    id: adminPermissionPresetIds.accountant,
+    titleKey: "PRESET_ACCOUNTANT",
+    descriptionKey: "PRESET_ACCOUNTANT_DESCRIPTION",
+    grants: [
+      { feature: featureTypes.shipments, actions: ["view"] },
+      { feature: featureTypes.merchants, actions: ["view"] },
+      { feature: featureTypes.shipmentUsers, actions: ["view"] },
+      { feature: featureTypes.shippingCompanies, actions: ["view"] },
+      {
+        feature: featureTypes.transactions,
+        actions: ["view", "create", "update"],
+      },
+      {
+        feature: featureTypes.codTransactions,
+        actions: ["view", "create", "update"],
+      },
+      { feature: featureTypes.payments, actions: ["view"] },
+      { feature: featureTypes.withdrawRequests, actions: ["view", "update"] },
+      { feature: featureTypes.bankTransfers, actions: ["view", "update"] },
+      { feature: featureTypes.merchantDues, actions: ["view", "update"] },
+      { feature: featureTypes.merchantStatistics, actions: ["view"] },
+    ],
+  },
+  {
+    id: adminPermissionPresetIds.technicalSupport,
+    titleKey: "PRESET_TECHNICAL_SUPPORT",
+    descriptionKey: "PRESET_TECHNICAL_SUPPORT_DESCRIPTION",
+    grants: [
+      { feature: featureTypes.shippingCompanies, actions: ["view"] },
+      { feature: featureTypes.shipments, actions: ["view"] },
+      { feature: featureTypes.shipmentUsers, actions: ["view", "update"] },
+      { feature: featureTypes.merchants, actions: ["view"] },
+      { feature: featureTypes.cancelShipmentRequests, actions: ["view"] },
+    ],
+  },
+  {
+    id: adminPermissionPresetIds.warehouseKeeper,
+    titleKey: "PRESET_WAREHOUSE_KEEPER",
+    descriptionKey: "PRESET_WAREHOUSE_KEEPER_DESCRIPTION",
+    grants: [
+      { feature: featureTypes.warehouses, actions: ["view"] },
+      { feature: featureTypes.storageProducts, actions: ["view", "update"] },
+      { feature: featureTypes.supplyRequests, actions: ["view", "update"] },
+    ],
+  },
+];
+
+const presetFlags = (actions: readonly AdminPermissionAction[]) => ({
+  accessView: actions.length > 0,
+  accessCreate: actions.includes("create"),
+  accessUpdate: actions.includes("update"),
+  accessDelete: actions.includes("delete"),
+});
+
+/**
+ * Pure: returns the feature grants after applying a preset to the form's
+ * current grants. Never mutates its input.
+ * - features in the preset get exactly the preset flags (existing id/_id kept
+ *   so the PATCH updates the same nested rows);
+ * - editor-known features not in the preset are removed (the preset defines
+ *   the role);
+ * - grants for feature IDs the editor does not know (future backend features)
+ *   are preserved untouched;
+ * - unknown or unavailable presets return an unchanged copy.
+ */
+export const applyAdminPermissionPreset = (
+  presetId: string,
+  currentFeatures: readonly IAdminFeature[] = [],
+): IAdminFeature[] => {
+  const copy = currentFeatures.map((row) => ({ ...row }));
+  const preset = adminPermissionPresets.find((item) => item.id === presetId);
+  if (!preset || preset.unavailableReasonKey) return copy;
+  const known = new Set<string>(Object.values(featureTypes));
+  const granted = new Map(preset.grants.map((g) => [g.feature, g.actions]));
+  const used = new Set<string>();
+  const result: IAdminFeature[] = [];
+  for (const row of copy) {
+    if (!known.has(row.feature)) {
+      result.push(row);
+      continue;
+    }
+    const actions = granted.get(row.feature);
+    if (!actions || used.has(row.feature)) continue;
+    used.add(row.feature);
+    result.push({ ...row, ...presetFlags(actions) });
+  }
+  for (const [feature, actions] of granted)
+    if (!used.has(feature)) result.push({ feature, ...presetFlags(actions) });
+  return result;
+};
+
 export const toFeaturesTypeTitle = (feature: string) => {
   switch (feature) {
+    case featureTypes.warehouses:
+      return "WAREHOUSES";
+    case featureTypes.storageProducts:
+      return "STORAGE_PRODUCTS";
+    case featureTypes.supplyRequests:
+      return "SUPPLY_REQUESTS";
     case featureTypes.shipments:
       return "SHIPMENTS";
     case featureTypes.shipmentUsers:
@@ -72,8 +245,6 @@ export const toFeaturesTypeTitle = (feature: string) => {
       return "WITHDRAW_REQUESTS";
     case featureTypes.bankTransfers:
       return "BANK_TRANSFERS";
-    case featureTypes.packageRequests:
-      return "PACKAGE_REQUESTS";
     case featureTypes.cancelShipmentRequests:
       return "CANCEL_SHIPMENT_REQUESTS";
     case featureTypes.admins:
@@ -88,8 +259,6 @@ export const toFeaturesTypeTitle = (feature: string) => {
       return "COUPONS";
     case featureTypes.shippingCompanies:
       return "SHIPPING_COMPANIES";
-    case featureTypes.plans:
-      return "PLANS";
     case featureTypes.alerts:
       return "ALERTS";
     case featureTypes.applications:
@@ -108,13 +277,11 @@ export const toFeaturesTypeComparedPath = (feature: string) => {
     case featureTypes.codTransactions:
       return "cod";
     case featureTypes.payments:
-      return "topup-requests";
+      return "payments";
     case featureTypes.withdrawRequests:
       return "withdraw-requests";
     case featureTypes.bankTransfers:
       return "bank-transfers";
-    case featureTypes.packageRequests:
-      return "package-requests";
     case featureTypes.cancelShipmentRequests:
       return "cancel-shipment-requests";
     case featureTypes.admins:
@@ -129,8 +296,6 @@ export const toFeaturesTypeComparedPath = (feature: string) => {
       return "coupons";
     case featureTypes.shippingCompanies:
       return "shipping-companies";
-    case featureTypes.plans:
-      return "plans";
     case featureTypes.alerts:
       return "alerts";
     case featureTypes.applications:
@@ -150,11 +315,11 @@ export const toAdminRoleTitle = (role: string) => {
 export const toAdminRoleColor = (role: string) => {
   switch (role) {
     case adminRoles.employee:
-      return "bg-blue-500";
+      return "bg-status-info-bg text-status-info-fg";
     case adminRoles.admin:
-      return "bg-green-500";
+      return "bg-status-success-bg text-status-success-fg";
   }
-  return "bg-blue-500";
+  return "bg-status-info-bg text-status-info-fg";
 };
 
 export const adminRelatedLinks = [

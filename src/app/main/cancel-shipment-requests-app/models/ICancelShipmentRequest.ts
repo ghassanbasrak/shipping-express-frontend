@@ -6,6 +6,7 @@ export default interface ICancelShipmentRequest {
   _id?: string;
   type?: string;
   status?: string;
+  description?: string;
   userId?: string;
   user?: User;
   updatedById?: string;

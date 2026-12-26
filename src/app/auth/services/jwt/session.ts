@@ -1,6 +1,7 @@
 import axios, { API_BASE_URL } from "app/configs/apiConfig";
 import { AxiosError, InternalAxiosRequestConfig, isAxiosError } from "axios";
 import config from "./jwtAuthConfig";
+import type { RefreshResponse } from "./authContracts";
 
 type Token = string | { token: string };
 export const tokenString = (token?: Token): string | undefined =>
@@ -90,7 +91,7 @@ export function installAuthInterceptors(onUnauthorized: () => void) {
       }
       if (!refreshing) {
         const task = axios
-          .post(
+          .post<RefreshResponse>(
             config.signInWithRefreshToken,
             { refreshToken: getRefreshToken() },
             { headers: { Authorization: null } },
@@ -99,7 +100,11 @@ export function installAuthInterceptors(onUnauthorized: () => void) {
             const token = tokenString(response.data.accessToken);
             if (!token || requestGeneration !== generation)
               throw new Error("Session changed during token refresh");
-            setSession(token, response.data.refreshToken);
+            // Existing deployments may rotate the refresh token as well.
+            const rotated = response.data as RefreshResponse & {
+              refreshToken?: Token;
+            };
+            setSession(token, rotated.refreshToken);
             return token;
           });
         refreshing = task;

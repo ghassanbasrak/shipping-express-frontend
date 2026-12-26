@@ -1,4 +1,5 @@
 const locale = {
+  SHIPMENT_COUNT_UNAVAILABLE: "Shipment count could not be loaded.",
   EDIT_SHIPPING_COMPANY: "Edit Shipping Company",
   SHIPPING_COMPANIES: "Shipping Companies",
   NO_SHIPPING_COMPANIES: "There are no shipping companies!",
@@ -76,7 +77,6 @@ const locale = {
   CASH_ON_DELIVERY_SERVICE_PRICE: "Cash-on-delivery service price",
   APPEARANCE_CONFIG: "Appearance Configuration",
   SUMMARY: "Summary",
-  PACKAGE_REQUESTS: "Package Requests",
   totalEarnings: "Total Earnings",
   VIEW_SHIPMENTS: "View Shipments",
   VIEW_PACKAGE_REQUESTS: "View Package Requests",

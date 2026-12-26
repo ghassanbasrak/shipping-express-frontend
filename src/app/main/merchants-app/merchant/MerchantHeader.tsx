@@ -5,13 +5,15 @@ import FeatureHeader, {
 } from "app/shared-components/feature-header/FeatureHeader";
 import FuseSvgIcon from "@fuse/core/FuseSvgIcon";
 import { useTheme } from "@mui/material/styles";
-import { Avatar, Typography } from "@mui/material";
+import { Avatar, Button, Typography } from "@mui/material";
 import { LoadingButton } from "@mui/lab";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 export default function MerchantHeader({
   title,
   image,
+  reference,
+  showReference,
   self,
   view,
   canSave,
@@ -20,6 +22,8 @@ export default function MerchantHeader({
 }: {
   title: string;
   image?: string;
+  reference?: string;
+  showReference?: boolean;
   self: boolean;
   view: boolean;
   canSave: boolean;
@@ -28,6 +32,7 @@ export default function MerchantHeader({
 }) {
   const theme = useTheme();
   const { t } = useTranslation("merchantsApp");
+  const { t: tAuth } = useTranslation("ashamcoAuth");
   return (
     <FeatureHeader>
       <div className="flex items-center justify-between gap-8 min-w-0">
@@ -35,7 +40,7 @@ export default function MerchantHeader({
           className="flex items-center self-start gap-4 text-12 font-medium hover:underline"
           component={Link}
           role="button"
-          to={self ? "/profile" : "/merchants"}
+          to={self ? (view ? "/home" : "/profile") : "/merchants"}
           color="inherit"
         >
           <FuseSvgIcon size={20}>
@@ -52,18 +57,43 @@ export default function MerchantHeader({
         <div className="flex-1 min-w-0">
           <FeatureHeaderHeading
             feature="merchants-app"
+            description={self ? t("PROFILE_HEADER_DESCRIPTION") : undefined}
             leading={
-              view && (
+              !view && (
                 <Avatar src={image} alt={title}>
                   {title?.[0]}
                 </Avatar>
               )
             }
           >
-            {title}
+            {view ? t(self ? "MY_ACCOUNT" : "MERCHANT_PROFILE") : title}
           </FeatureHeaderHeading>
+          {showReference && (
+            <div className="mt-12 flex flex-wrap items-center gap-x-8 gap-y-4">
+              <Typography
+                component="span"
+                color="text.secondary"
+                className="text-13"
+              >
+                {t("MERCHANT_REFERENCE")}:
+              </Typography>
+              <Typography
+                component="span"
+                dir={reference ? "ltr" : undefined}
+                className="text-13 font-semibold font-mono break-all select-all"
+                data-testid="merchant-reference"
+              >
+                {reference || t("REFERENCE_NOT_ASSIGNED")}
+              </Typography>
+            </div>
+          )}
         </div>
         <FeatureHeaderActions>
+          {self && view && (
+            <Button variant="outlined" component={Link} to="/verify-contacts">
+              {tAuth("CONTACT_VERIFICATION")}
+            </Button>
+          )}
           {!view && canSave && (
             <>
               <LoadingButton

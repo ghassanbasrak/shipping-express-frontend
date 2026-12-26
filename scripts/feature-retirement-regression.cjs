@@ -29,6 +29,43 @@ check("Retired feature folders are absent", () => {
   for (const feature of retired)
     assert(!fs.existsSync(path.join(root, "src/app/main", feature)));
 });
+check("Zoho and Odoo integrations, displays, model fields and translations are absent from runtime sources", () => {
+  const pattern = /zoho|odoo|زوهو|[اأ]ودو/i;
+  for (const file of files(path.join(root, "src")))
+    assert(!pattern.test(fs.readFileSync(file, "utf8")), file);
+  const manifest = JSON.parse(read("package.json"));
+  for (const name of Object.keys({ ...manifest.dependencies, ...manifest.devDependencies }))
+    assert(!pattern.test(name), name);
+});
+check("Ledger, report and shipment tables exclude retired accounting columns for every role and balance", () => {
+  const ts = require("typescript"), vm = require("node:vm");
+  const exports = {};
+  const source = ts.transpileModule(read("src/app/main/transactions-app/shared-components/TransactionFields.tsx"), {
+    compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, target: ts.ScriptTarget.ES2022 },
+  }).outputText;
+  const imports = {
+    "react/jsx-runtime": require("react/jsx-runtime"),
+    "src/app/auth/permissions": { hasOperationPermission: () => true },
+    "app/shared-components/custom-table/Utils": { TableDataTypes: { normal: "normal", money: "money", date: "date", actions: "actions" } },
+    "../Utils": { transactionTypes: { deposit: "deposit", withdraw: "withdraw" }, transactionStatement: () => "", transactionAmountWithTax: row => row.amount, safeTransactionUrl: url => url },
+    "../../countries-app/Utils": { displayName: value => value },
+  };
+  vm.runInNewContext(source, { exports, require: name => { assert(name in imports, name); return imports[name]; } });
+  for (const role of ["admin", "employee", "user"])
+    for (const balance of ["wallet", "cod", "all"])
+      for (const context of ["ledger", "report", "shipment"]) {
+        const fields = exports.default(key => key, { role }, balance, context);
+        for (const field of fields) {
+          assert(!/zoho|odoo/i.test(field.id));
+          assert.notEqual(field.label, "QOYOD_ID");
+        }
+        assert(fields.some(field => field.id === "reference"));
+        assert(fields.some(field => field.id === "amount"));
+        assert(fields.some(field => field.id === "currentBalance"));
+        if (balance === "wallet" && context === "ledger")
+          assert.equal(fields.find(field => field.id === "actions").actions[0].linkGetter({ invoiceUrl: "https://example.test/invoice.pdf" }), "https://example.test/invoice.pdf");
+      }
+});
 check(
   "Runtime sources have no retired feature imports, routes, namespaces or endpoints",
   () => {
@@ -48,13 +85,13 @@ check(
   },
 );
 check(
-  "Merchant profiles retain verification and account flags without an authorization-request shortcut",
+  "Merchant profiles retain account authorization without retired verification controls",
   () => {
     const info = read(
       "src/app/main/merchants-app/merchant/tabs/UserInfoTab.tsx",
     );
-    assert(info.includes('to="/verify-account"'));
-    assert(info.includes('"isAuthorized"'));
+    assert(!info.includes('/verify-account'));
+    assert(info.includes('merchant.isAuthorized'));
     assert(!info.includes('t("AUTHORIZE")'));
   },
 );
@@ -88,21 +125,14 @@ check(
   },
 );
 check(
-  "Verification onboarding remains available without retired review cache tags",
+  "Merchant-review onboarding stays retired while phone/email code verification is restored",
   () => {
-    assert(
-      read("src/app/main/auth-app/AuthApi.ts").includes("submitVerification"),
-    );
     const api = read("src/app/main/auth-app/AuthApi.ts");
-    assert(api.includes('url: "v1/requests"'));
+    assert(!api.includes("submitVerification"));
     assert(!api.includes("VerificationRequests"));
-    const form = read(
-      "src/app/main/auth-app/verify-account/VerifyAccountPage.tsx",
-    );
-    assert(form.includes('type: "verification"'));
-    assert(form.includes('status: "pending"'));
-    assert(form.includes("uploadMedia"));
-    assert(read("src/app/auth/permissions.ts").includes("verificationStatus"));
+    assert(!fs.existsSync(path.join(root, "src/app/main/auth-app/verify-account")));
+    assert(!read("src/app/auth/permissions.ts").includes("verificationStatus"));
+    assert(fs.existsSync(path.join(root, "src/app/main/auth-app/contact-verification/ContactVerificationPage.tsx")));
   },
 );
 check(

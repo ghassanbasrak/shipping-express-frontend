@@ -1,5 +1,7 @@
+import { getApiErrorMessage } from "src/app/main/utils/apiErrorMessage";
 import { useEffect, useRef, useState } from "react";
-import { FormProvider, useForm } from "react-hook-form";
+import { useForm } from "react-hook-form";
+import { FormProvider } from "app/shared-components/form-validation/FormProvider";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Alert, Button, Tab, Tabs } from "@mui/material";
 import { Link, Navigate, useNavigate, useParams } from "react-router-dom";
@@ -114,8 +116,8 @@ export default function Merchant({ forView = false }: { forView?: boolean }) {
             ? `/merchants/${destinationId}/view`
             : "/merchants",
       );
-    } catch {
-      setError(t("SAVE_ERROR"));
+    } catch (submissionError) {
+      setError(getApiErrorMessage(submissionError, t("SAVE_ERROR")));
     } finally {
       lock.current = false;
     }
@@ -146,7 +148,7 @@ export default function Merchant({ forView = false }: { forView?: boolean }) {
   if (ready !== key) return <FuseLoading />;
   const tabs = forView
     ? [
-        { id: "info", label: "USER_INFO" },
+        { id: "info", label: "PROFILE_OVERVIEW" },
         ...[
           ["shipments", "SHIPMENTS"],
           ["transactions", "BALANCE"],
@@ -174,6 +176,8 @@ export default function Merchant({ forView = false }: { forView?: boolean }) {
                 : merchantName(merchant || methods.getValues())
             }
             image={merchant?.image || merchant?.avatarUrl}
+            reference={merchant?.reference}
+            showReference={!isNew}
             self={self}
             view={forView}
             canSave={canSave}
@@ -194,7 +198,7 @@ export default function Merchant({ forView = false }: { forView?: boolean }) {
               scrollButtons="auto"
               indicatorColor="secondary"
               textColor="secondary"
-              classes={{ root: "w-full h-64 border-b-1" }}
+              classes={{ root: "w-full border-b-1" }}
             >
               {tabs.map((item) => (
                 <Tab key={item.id} value={item.id} label={t(item.label)} />

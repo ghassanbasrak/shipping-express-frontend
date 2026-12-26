@@ -1,10 +1,12 @@
-import { useEffect } from "react";
+import { localizeErrorText } from "src/app/main/utils/apiErrorMessage";
+import { useId, type InputHTMLAttributes } from "react";
 import {
   Alert,
+  Avatar,
   Box,
-  Button,
-  ButtonBase,
   Chip,
+  Radio,
+  RadioGroup,
   Skeleton,
   Typography,
 } from "@mui/material";
@@ -12,211 +14,313 @@ import { alpha } from "@mui/material/styles";
 import { useFormContext } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import FuseSvgIcon from "@fuse/core/FuseSvgIcon";
-import { useAppSelector } from "app/store/hooks";
-import { selectUser } from "src/app/auth/user/store/userSlice";
+import Currency from "src/app/main/utils/currencyFormatter";
 import {
-  useGetShipmentAccountQuery,
-  useGetShipmentCarriersQuery,
-} from "../../ShipmentsApi";
-import { carrierMissesAddress } from "../sectionUtils";
+  carrierUnsuitableReason,
+  type ShipmentCarrierChoice,
+} from "../../Utils";
 import type { ShipmentFormValues } from "../../models/ShipmentSchema";
 
+function CarrierLogo({ choice }: { choice: ShipmentCarrierChoice }) {
+  return (
+    <Avatar
+      src={choice.shippingCompany.logoUrl}
+      alt=""
+      variant="rounded"
+      className="h-56 w-56 shrink-0 rounded-12 border-1 p-8"
+      sx={{
+        bgcolor: "common.white",
+        color: "primary.main",
+        borderColor: "divider",
+        "& img": { objectFit: "contain" },
+      }}
+    >
+      <FuseSvgIcon size={26}>heroicons-outline:truck</FuseSvgIcon>
+    </Avatar>
+  );
+}
+
 export default function CarrierSection({
-  disabled = false,
+  choices,
+  loading,
+  stale,
+  disabled,
+  receiverName,
+  onChoose,
 }: {
+  choices: ShipmentCarrierChoice[];
+  loading: boolean;
+  stale: boolean;
   disabled?: boolean;
+  receiverName: (key: string) => string;
+  onChoose: () => void;
 }) {
   const { t } = useTranslation("shipmentsApp"),
-    user = useAppSelector(selectUser),
-    {
-      watch,
-      setValue,
-      getValues,
-      formState: { errors },
-    } = useFormContext<ShipmentFormValues>(),
-    carriers = useGetShipmentCarriersQuery(),
-    account = useGetShipmentAccountQuery("me"),
-    form = watch(),
-    method = form.method,
-    carrierId = form.shippingCompanyId,
-    company = form.shippingCompany;
-  const active =
-      carriers.currentData?.results.filter((item) => item.isActive) || [],
-    choices = active.filter((item) => item.shippingMethods?.includes(method));
-  useEffect(() => {
-    const selected = active.find((item) => item.id === carrierId);
-    if (selected && !getValues("shippingCompany"))
-      setValue("shippingCompany", structuredClone(selected));
-  }, [carriers.currentData, carrierId, getValues, setValue]);
-  const authorized = account.currentData?.isAuthorized ?? user?.isAuthorized;
-  const selectedMisses =
-    !!company && !!carrierId && carrierMissesAddress(company, form);
+    { watch, setValue } = useFormContext<ShipmentFormValues>(),
+    selectedId = watch("shippingCompanyId"),
+    id = useId();
+  const available = choices
+    .filter((choice) => choice.eligible)
+    .sort((a, b) => a.total - b.total);
+  const unavailable = choices.filter((choice) => !choice.eligible);
+  const locked = Boolean(disabled || stale || loading);
 
-  function choose(item: (typeof choices)[number]) {
-    if (item.id === carrierId) return;
-    // Canonical address IDs stay; the geography fields refresh the carrier names.
-    setValue("shippingCompanyId", item.id, {
+  function choose(companyId: string) {
+    const choice = available.find(
+      (item) => item.shippingCompany.id === companyId,
+    );
+    if (locked || !choice) return;
+    setValue("shippingCompanyId", companyId, { shouldDirty: true });
+    setValue("shippingCompany", structuredClone(choice.shippingCompany), {
       shouldDirty: true,
-      shouldValidate: true,
     });
-    setValue("shippingCompany", structuredClone(item));
-    setValue("isCod", false);
-    setValue("codPrice", 0);
-    setValue("couponCodeId", "");
-    setValue("coupon", null);
+    onChoose();
   }
 
   return (
-    <div className="space-y-16">
-      {carriers.isError && (
-        <Alert
-          severity="error"
-          action={
-            <Button onClick={() => carriers.refetch()}>{t("RETRY")}</Button>
-          }
-        >
-          {t("CARRIERS_LOAD_ERROR")}
-        </Alert>
-      )}
-      {!carrierId && !carriers.isError && (
-        <Alert severity="info" icon={false} sx={{ borderRadius: "12px" }}>
-          {t("CARRIER_AFTER_ADDRESS_HINT")}
-        </Alert>
-      )}
-      {carriers.isLoading && (
-        <div className="grid grid-cols-1 gap-12 sm:grid-cols-2 xl:grid-cols-3">
-          {[0, 1, 2].map((item) => (
+    <div
+      className="space-y-24"
+      data-testid="carrier-comparison-results"
+      aria-busy={loading}
+    >
+      {loading && (
+        <div className="space-y-12" role="status">
+          <Typography className="text-13" color="text.secondary">
+            {t("REVIEWING_ALL_CARRIERS")}
+          </Typography>
+          {[0, 1, 2].map((index) => (
             <Skeleton
-              key={item}
+              key={index}
               variant="rounded"
-              height={92}
-              sx={{ borderRadius: "16px" }}
+              height={112}
+              className="rounded-16"
             />
           ))}
         </div>
       )}
-      {!carriers.isLoading && !carriers.isError && !choices.length && (
-        <Alert severity="warning">{t("NO_CARRIERS_FOR_TYPE")}</Alert>
+      {stale && choices.length > 0 && (
+        <Alert severity="info">{t("QUOTE_CHANGED")}</Alert>
       )}
-      <div
-        role="radiogroup"
-        aria-label={t("SHIPPING_COMPANY")}
-        className="grid grid-cols-1 gap-12 sm:grid-cols-2 xl:grid-cols-3"
-        style={{ maxHeight: 460, overflowY: "auto", padding: 4, margin: -4 }}
-      >
-        {choices.map((item) => {
-          const selected = carrierId === item.id,
-            needsAuthorization = item.isAuthorizationRequired && !authorized,
-            misses = carrierMissesAddress(item, form),
-            blocked = disabled || needsAuthorization || misses;
-          return (
-            <ButtonBase
-              key={item.id}
-              role="radio"
-              aria-checked={selected}
-              disabled={blocked && !selected}
-              data-testid={`carrier-${item.id}`}
-              onClick={() => choose(item)}
-              sx={(theme) => ({
-                position: "relative",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "flex-start",
-                gap: 1.5,
-                textAlign: "start",
-                p: 1.5,
-                minHeight: 92,
-                borderRadius: "16px",
-                border: `2px solid ${selected ? theme.palette.primary.main : theme.palette.divider}`,
-                backgroundColor: selected
-                  ? alpha(theme.palette.primary.main, 0.07)
-                  : theme.palette.background.paper,
-                opacity: blocked && !selected ? 0.6 : 1,
-                transition: "all .2s ease",
-                "&:hover": {
-                  borderColor: theme.palette.primary.light,
-                  boxShadow: `0 8px 20px -12px ${alpha(theme.palette.primary.main, 0.5)}`,
-                },
-              })}
+      {!loading && !choices.length && (
+        <Alert severity="info">{t("NO_COMPARISON_RESULTS")}</Alert>
+      )}
+      {!loading && available.length === 0 && unavailable.length > 0 && (
+        <Alert severity="info">{t("NO_ELIGIBLE_CARRIERS_HINT")}</Alert>
+      )}
+      {available.length > 0 && (
+        <div className="space-y-16" data-testid="suitable-carriers">
+          <div className="flex flex-wrap items-center justify-between gap-8">
+            <Typography component="h3" className="font-semibold text-14">
+              {t("AVAILABLE_CARRIER_COUNT", { count: available.length })}
+            </Typography>
+            <Typography
+              className="flex items-center gap-4 text-12"
+              color="text.secondary"
             >
-              <Box
-                sx={(theme) => ({
-                  width: 56,
-                  height: 56,
-                  flexShrink: 0,
-                  display: "grid",
-                  placeItems: "center",
-                  borderRadius: "12px",
-                  overflow: "hidden",
-                  backgroundColor: theme.palette.common.white,
-                  border: `1px solid ${theme.palette.divider}`,
-                })}
-              >
-                {item.logoUrl ? (
-                  <img
-                    src={item.logoUrl}
-                    alt=""
-                    className="h-40 w-40 object-contain"
+              <FuseSvgIcon size={16}>
+                heroicons-outline:sort-ascending
+              </FuseSvgIcon>
+              {t("CARRIERS_LOWEST_FIRST")}
+            </Typography>
+          </div>
+          <RadioGroup
+            name={`${id}-carrier`}
+            aria-label={t("SUITABLE_CARRIERS")}
+            value={selectedId || ""}
+            onChange={(_, value) => choose(value)}
+            className="gap-12"
+          >
+            {available.map((choice) => {
+              const company = choice.shippingCompany;
+              const selected = selectedId === company.id;
+              const lowest =
+                available.length > 1 && choice.total === available[0].total;
+              const labelId = `${id}-${company.id}-name`;
+              const priceId = `${id}-${company.id}-price`;
+              return (
+                <Box
+                  component="label"
+                  key={company.id}
+                  className="grid w-full grid-cols-[56px_minmax(0,1fr)_24px] items-center gap-x-12 gap-y-16 rounded-16 border-2 p-16 text-start transition-colors sm:grid-cols-[56px_minmax(0,1fr)_auto_24px] sm:gap-x-16 sm:p-20"
+                  sx={(theme) => ({
+                    cursor: locked ? "default" : "pointer",
+                    borderColor: selected ? "primary.main" : "divider",
+                    bgcolor: selected
+                      ? alpha(theme.palette.primary.main, 0.055)
+                      : "background.paper",
+                    opacity: locked ? 0.6 : 1,
+                    "&:hover": locked
+                      ? {}
+                      : {
+                          borderColor: "primary.main",
+                          bgcolor: alpha(
+                            theme.palette.primary.main,
+                            selected ? 0.08 : 0.025,
+                          ),
+                        },
+                    "&:focus-within": {
+                      outline: `3px solid ${alpha(theme.palette.primary.main, 0.25)}`,
+                      outlineOffset: 3,
+                    },
+                  })}
+                >
+                  <CarrierLogo choice={choice} />
+                  <div className="min-w-0 space-y-6">
+                    <Typography
+                      id={labelId}
+                      className="break-words text-16 font-bold"
+                    >
+                      {company.name}
+                    </Typography>
+                    <div className="flex flex-wrap items-center gap-8">
+                      {lowest && (
+                        <Chip
+                          size="small"
+                          label={t("CARRIER_LOWEST_PRICE")}
+                          className="h-24 rounded-6 text-11 font-semibold"
+                          sx={(theme) => ({
+                            bgcolor: alpha(theme.palette.success.main, 0.1),
+                            color:
+                              theme.palette.mode === "dark"
+                                ? "success.light"
+                                : "success.dark",
+                          })}
+                        />
+                      )}
+                      <Typography
+                        className="text-12"
+                        color={selected ? "primary.main" : "text.secondary"}
+                      >
+                        {t(selected ? "CARRIER_SELECTED" : "CARRIER_SELECT")}
+                      </Typography>
+                    </div>
+                  </div>
+                  <Box
+                    className="col-span-3 row-start-2 flex items-center justify-between gap-12 border-t-1 pt-12 sm:col-span-1 sm:col-start-3 sm:row-start-1 sm:flex-col sm:items-end sm:gap-4 sm:border-t-0 sm:pt-0"
+                    sx={{ borderColor: "divider" }}
+                  >
+                    <Typography className="text-12" color="text.secondary">
+                      {t("CARRIER_QUOTE_TOTAL")}
+                    </Typography>
+                    <Typography
+                      id={priceId}
+                      className="whitespace-nowrap text-24 font-bold leading-tight tabular-nums"
+                      color={selected ? "primary.main" : "text.primary"}
+                      data-testid={`carrier-price-${company.id}`}
+                    >
+                      <bdi>{Currency(choice.total)}</bdi>
+                    </Typography>
+                  </Box>
+                  <Radio
+                    value={company.id}
+                    disabled={locked}
+                    className="col-start-3 row-start-1 p-0 sm:col-start-4"
+                    inputProps={
+                      {
+                        "aria-labelledby": `${labelId} ${priceId}`,
+                        "data-testid": `carrier-${company.id}`,
+                      } as InputHTMLAttributes<HTMLInputElement>
+                    }
                   />
-                ) : (
-                  <FuseSvgIcon color="disabled">
-                    heroicons-outline:truck
-                  </FuseSvgIcon>
-                )}
-              </Box>
-              <span className="min-w-0 flex-1 space-y-4">
-                <Typography className="text-14 font-bold leading-tight">
-                  {item.name}
-                </Typography>
-                <span className="flex flex-wrap gap-4">
-                  {method === "local" &&
-                    item.shippingMethods?.includes("cashOnDelivery") && (
-                      <Chip
-                        size="small"
-                        label={t("CASH_ON_DELIVERY")}
-                        sx={{ height: 20, fontSize: 11 }}
-                      />
-                    )}
-                  {item.isEnglish && (
-                    <Chip
-                      size="small"
-                      label="EN"
-                      sx={{ height: 20, fontSize: 11 }}
-                    />
-                  )}
-                </span>
-                {needsAuthorization && (
-                  <Typography color="warning.main" className="block text-11">
-                    {t("SHIPPING_COMPANY_REQUIRED_AUTHORIZATION")}
-                  </Typography>
-                )}
-                {!needsAuthorization && misses && (
-                  <Typography color="warning.main" className="block text-11">
-                    {t("CARRIER_DOES_NOT_COVER_ADDRESS")}
-                  </Typography>
-                )}
-              </span>
-              {selected && (
-                <FuseSvgIcon size={22} color="primary">
-                  heroicons-solid:check-circle
-                </FuseSvgIcon>
-              )}
-            </ButtonBase>
-          );
-        })}
-      </div>
-      {selectedMisses && (
-        <Alert severity="warning">{t("CITY_NOT_AVAILABLE_FOR_CARRIER")}</Alert>
+                </Box>
+              );
+            })}
+          </RadioGroup>
+          <Typography
+            className="flex items-start gap-6 text-12"
+            color="text.secondary"
+          >
+            <FuseSvgIcon size={16} className="shrink-0">
+              heroicons-outline:information-circle
+            </FuseSvgIcon>
+            {t("CARRIER_TOTAL_SCOPE")}
+          </Typography>
+        </div>
       )}
-      {company?.isEnglish && (
-        <Alert severity="info">
-          {t("SHIPPING_COMPANY_SUPPORT_ONLY_ENGLISH_LANGUAGE")}
-        </Alert>
-      )}
-      {errors.shippingCompanyId && (
-        <Alert severity="error">
-          {String(errors.shippingCompanyId.message)}
-        </Alert>
+      {unavailable.length > 0 && (
+        <Box
+          component="details"
+          key={available.length ? "with-offers" : "without-offers"}
+          open={available.length === 0 ? true : undefined}
+          className="group rounded-16 border-1"
+          sx={{ borderColor: "divider" }}
+          data-testid="unsuitable-carriers"
+        >
+          <Box
+            component="summary"
+            className="flex cursor-pointer list-none items-center gap-12 rounded-16 p-16 [&::-webkit-details-marker]:hidden"
+            sx={{
+              bgcolor: "action.hover",
+              "&:focus-visible": {
+                outline: "2px solid",
+                outlineColor: "primary.main",
+                outlineOffset: 2,
+              },
+            }}
+          >
+            <FuseSvgIcon size={20} color="disabled">
+              heroicons-outline:ban
+            </FuseSvgIcon>
+            <div className="min-w-0 flex-1">
+              <Typography className="text-13 font-semibold">
+                {t("UNSUITABLE_CARRIERS")} · {unavailable.length}
+              </Typography>
+              <Typography className="mt-4 text-12" color="text.secondary">
+                {t("CARRIER_UNAVAILABLE_HINT")}
+              </Typography>
+            </div>
+            <FuseSvgIcon
+              size={18}
+              className="shrink-0 transition-transform group-open:rotate-180"
+            >
+              heroicons-outline:chevron-down
+            </FuseSvgIcon>
+          </Box>
+          <div className="space-y-16 p-16">
+            {unavailable.map((choice) => (
+              <div
+                key={choice.shippingCompany.id}
+                className="flex items-start gap-12"
+              >
+                <CarrierLogo choice={choice} />
+                <div className="min-w-0 flex-1">
+                  <Typography className="text-14 font-semibold">
+                    {choice.shippingCompany.name}
+                  </Typography>
+                  <Typography
+                    component="ul"
+                    className="mb-0 mt-6 space-y-4 ps-16 text-12 break-words"
+                    color="text.secondary"
+                  >
+                    {choice.reasons.map((reason, index) => (
+                      <li key={index}>
+                        {receiverName(reason.key)
+                          ? `${receiverName(reason.key)}: `
+                          : ""}
+                        {carrierUnsuitableReason[reason.code]
+                          ? t(carrierUnsuitableReason[reason.code])
+                          : localizeErrorText(
+                              reason.message,
+                              t("CARRIER_RESULT_MISSING"),
+                            )}
+                      </li>
+                    ))}
+                  </Typography>
+                </div>
+                <Radio
+                  disabled
+                  inputProps={
+                    {
+                      "aria-label": choice.shippingCompany.name,
+                      "data-testid": `carrier-${choice.shippingCompany.id}`,
+                    } as InputHTMLAttributes<HTMLInputElement>
+                  }
+                  className="p-0"
+                />
+              </div>
+            ))}
+          </div>
+        </Box>
       )}
     </div>
   );

@@ -145,7 +145,7 @@ const locale = {
   SOMETHING_WENT_WRONG_WHEN_CREATE_TRANSACTION_IMAGE:
     "حدث خطأ عند إنشاء صورة العملية المالية!",
   SOMETHING_WENT_WRONG_WHEN_DOWNLOAD_TRANSACTION_IMAGE:
-    "حدث خطأ عند رفع صورة العملية المالية!",
+    "تعذّر تنزيل الإيصال. يرجى إعادة المحاولة.",
   SOMETHING_WENT_WRONG_WHEN_UPLOAD_TRANSACTION_IMAGE:
     "حدث خطأ عند تحميل صورة العملية المالية!",
   TRANSACTION_IMAGE: "صورة العملية المالية",

@@ -1,3 +1,4 @@
+import { getApiErrorMessage } from "src/app/main/utils/apiErrorMessage";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { z } from "zod";
@@ -102,8 +103,11 @@ export default function WithdrawRequestDecisionDialog({
             ...(approval && type !== "walletCharge" ? data : {}),
           }).unwrap();
           return t(`CONVERTED_TO_${key}_SUCCESSFULLY`);
-        } catch {
-          throw t(`SOMETHING_WENT_WRONG_WHEN_CONVERT_TO_${key}`);
+        } catch (submissionError) {
+          throw getApiErrorMessage(
+            submissionError,
+            t(`SOMETHING_WENT_WRONG_WHEN_CONVERT_TO_${key}`),
+          );
         }
       }}
     />

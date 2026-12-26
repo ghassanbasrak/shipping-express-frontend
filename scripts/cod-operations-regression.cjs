@@ -36,6 +36,10 @@ function load(file, imports = {}, globals = {}) {
       require: (name) => {
         if (name in imports) return imports[name];
         if (name === "zod") return zod;
+        if (name === "src/app/main/utils/dateFormatter")
+          return load("src/app/main/utils/dateFormatter.ts");
+        if (name === "src/app/main/utils/apiErrorMessage")
+          return load("src/app/main/utils/apiErrorMessage.ts", { i18next: require("i18next") });
         if (name === "react/jsx-runtime")
           return require(path.join(target, "node_modules/react/jsx-runtime"));
         throw new Error("Unexpected import " + name);
@@ -51,7 +55,7 @@ function load(file, imports = {}, globals = {}) {
 
 const plain=value=>JSON.parse(JSON.stringify(value));
 const permissions=load('src/app/auth/permissions.ts'),contacts=load('src/app/main/shipment-users-app/Utils.ts');
-const shipment=load('src/app/main/shipments-app/Utils.ts',{'src/app/auth/permissions':permissions,'../shipment-users-app/Utils':contacts,'../countries-app/Utils':{displayName:value=>typeof value==='string'?value:value?.en||value?.ar||''}});
+const shipment=load('src/app/main/shipments-app/Utils.ts',{'src/brand/tokens':load('src/brand/tokens.ts'),'src/app/auth/user':{userRoles:load('src/app/auth/userRoles.tsx').default},'src/app/auth/permissions':permissions,'../shipment-users-app/Utils':contacts,'../countries-app/Utils':{displayName:value=>typeof value==='string'?value:value?.en||value?.ar||''}});
 const cancellation=load('src/app/main/cancel-shipment-requests-app/Utils.ts',{'src/app/auth/permissions':permissions});
 const dues=load('src/app/main/merchant-dues-app/Utils.ts',{'src/app/auth/permissions':permissions,'../shipments-app/Utils':shipment});
 const viewer={id:'viewer',role:'employee',features:[{feature:'cancel-shipment-requests',accessView:true},{feature:'merchant-dues',accessView:true}]};
@@ -94,7 +98,7 @@ async function main(){
  await check('COD export starts at zero and omits all sentinels and empty arrays',async()=>{await request('getMerchantDues',{page:0,pageSize:50000,shippingCompanyIdFilter:'all',userIdFilter:'all',updatedByIdFilter:'all',shipmentStatusFilters:[],shipmentPaymentStatusFilter:[]});assert.deepEqual(plain(captured.at(-1).params),{isCod:true,page:0,pageSize:50000});});
  await check('COD summary keeps only carrier/account/receiver scopes and retains zero totals',async()=>{const result=await request('getMerchantDuesSummary',{shippingCompanyIdFilter:'carrier',userIdFilter:'owner',shipmentReceiverIdFilter:'receiver',searchText:'ignored',dateFromFilter:'ignored',shipmentStatusFilters:['pending']});assert.equal(captured.at(-1).url,'v1/shipments/shipment-cods/summary');assert.deepEqual(plain(captured.at(-1).params),{shippingCompanyId:'carrier',userId:'owner',receiverId:'receiver'});assert.equal(result.canceledDues,0);assert.equal(result.settledDues,0);});
  await check('account fallback queries use the selected stored account ID',async()=>{await request('getMerchantDuesUser','owner');assert.equal(captured.at(-1).url,'v1/users/owner');await request('getCancelShipmentRequestsUser','other');assert.equal(captured.at(-1).url,'v1/users/other');});
- await check('shipment cancellation creation invalidates the migrated request list',async()=>{await request('getCancelShipmentRequests',{page:0,pageSize:10},true);const count=()=>captured.filter(x=>x.url==='v1/requests'&&!x.method).length,before=count();await request('requestShipmentCancellation',{shipmentId:'shipment',userId:'owner'});await new Promise(resolve=>setTimeout(resolve,10));assert.equal(count(),before+1);});
+ await check('shipment cancellation creation invalidates the migrated request list',async()=>{await request('getCancelShipmentRequests',{page:0,pageSize:10},true);const count=()=>captured.filter(x=>x.url==='v1/requests'&&!x.method).length,before=count();await request('requestShipmentCancellation',{shipmentId:'shipment',userId:'owner',description:'Customer requested cancellation'});await new Promise(resolve=>setTimeout(resolve,10));assert.equal(count(),before+1);});
  await check('COD settlement invalidates both the dues list and independent summary',async()=>{await request('getMerchantDues',{page:0,pageSize:10},true);await request('getMerchantDuesSummary',{},true);const list=()=>captured.filter(x=>x.url==='v1/shipments'&&!x.method).length,summary=()=>captured.filter(x=>x.url==='v1/shipments/shipment-cods/summary').length,before=[list(),summary()];await request('settleShipmentCod','cod');await new Promise(resolve=>setTimeout(resolve,10));assert.equal(list(),before[0]+1);assert.equal(summary(),before[1]+1);assert(captured.some(req=>req.url==='v1/shipment-cods/cod'&&req.data?.codStatus==='paid'));});
  await check('approved cancellation refreshes requests, shipment-based COD rows and summary',async()=>{const count=()=>captured.filter(x=>!x.method).length,before=count();await request('setCancelShipmentRequestStatus',{id:'request',shipmentId:'shipment',status:'approved'});await new Promise(resolve=>setTimeout(resolve,10));assert(count()>=before+3);});
  }finally{handles.forEach(handle=>handle.unsubscribe?.());store.dispatch(api.util.resetApiState());}

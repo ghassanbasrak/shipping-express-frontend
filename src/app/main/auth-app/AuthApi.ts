@@ -25,10 +25,7 @@ const authApi = api
           params: { page: 0, pageSize: 500, ...filters },
         }),
       }),
-      submitVerification: build.mutation<unknown, Record<string, unknown>>({
-        query: (data) => ({ url: "v1/requests", method: "POST", data }),
-      }),
     }),
   });
-export const { useGetAuthPlacesQuery, useSubmitVerificationMutation } = authApi;
+export const { useGetAuthPlacesQuery } = authApi;
 export default authApi;

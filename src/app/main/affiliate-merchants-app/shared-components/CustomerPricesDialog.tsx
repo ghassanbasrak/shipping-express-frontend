@@ -1,3 +1,5 @@
+import { getApiErrorMessage } from "src/app/main/utils/apiErrorMessage";
+import CurrencyAdornment from "app/shared-components/currency-adornment/CurrencyAdornment";
 import { useState } from "react";
 import {
   Alert,
@@ -10,7 +12,8 @@ import {
   Typography,
 } from "@mui/material";
 import { LoadingButton } from "@mui/lab";
-import { FormProvider, Controller, useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
+import { FormProvider } from "app/shared-components/form-validation/FormProvider";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslation } from "react-i18next";
 import { useAppSelector } from "app/store/hooks";
@@ -64,8 +67,8 @@ export default function CustomerPricesDialog({
         prices: customerPricesPayload(values),
       }).unwrap();
       onClose();
-    } catch {
-      setError(t("SAVE_ERROR"));
+    } catch (submissionError) {
+      setError(getApiErrorMessage(submissionError, t("SAVE_ERROR")));
     }
   });
   return (
@@ -112,6 +115,7 @@ export default function CustomerPricesDialog({
                         row[key === "local" ? "mainLocalPrice" : "mainCodPrice"]
                       }
                       disabled
+                      InputProps={{ endAdornment: <CurrencyAdornment /> }}
                       fullWidth
                     />
                     <Controller
@@ -126,6 +130,7 @@ export default function CustomerPricesDialog({
                               : "PROFITS_COD_COST",
                           )}
                           type="number"
+                          InputProps={{ endAdornment: <CurrencyAdornment /> }}
                           value={
                             Number.isFinite(field.value) ? field.value : ""
                           }
@@ -154,6 +159,7 @@ export default function CustomerPricesDialog({
                         (methods.watch(`prices.${index}.${key}Profits`) || 0)
                       }
                       disabled
+                      InputProps={{ endAdornment: <CurrencyAdornment /> }}
                       fullWidth
                     />
                   </div>

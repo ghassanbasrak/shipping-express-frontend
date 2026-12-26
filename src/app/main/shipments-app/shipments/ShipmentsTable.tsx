@@ -1,3 +1,4 @@
+import ShipmentDocuments from "../shared-components/ShipmentDocuments";
 import { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import { Navigate, useLocation, useParams } from "react-router-dom";
@@ -11,14 +12,12 @@ import {
   GetShipmentsApiArg,
   useGetShipmentsQuery,
   useLazyGetShipmentsQuery,
-  useLazyGetShipmentLabelQuery,
-  useLazyGetShipmentQuery,
+  useLazyGetShipmentWaybillQuery,
 } from "../ShipmentsApi";
 import {
   canViewShipments,
   canUpdateShipment,
   canSettleShipment,
-  shipmentErrorMessage,
 } from "../Utils";
 import {
   selectShipmentsFilters,
@@ -27,13 +26,17 @@ import {
   setShipmentsPage,
   setShipmentsPageSize,
 } from "../store/shipmentsSlice";
-import shipmentFields from "../shared-components/ShipmentFields";
+import shipmentFields, {
+  toShipmentTableRow,
+  type ShipmentDocumentMode,
+} from "../shared-components/ShipmentFields";
 import {
   ShipmentOperationDialog,
   ShipmentOperation,
 } from "../shared-components/ShipmentOperations";
 import IShipment from "../models/IShipment";
 import {
+  shipmentDocumentErrorMessage,
   downloadShipmentBlob,
   mergeShipmentLabels,
 } from "../shared-components/documents";
@@ -55,6 +58,16 @@ export default function ShipmentsTable({
       rows: IShipment[];
       operation: ShipmentOperation;
     }>();
+  const [document, setDocument] = useState<{
+    row: IShipment;
+    mode: ShipmentDocumentMode;
+  }>();
+  const [refreshAttempts, setRefreshAttempts] = useState(0);
+  const [createdVisible, setCreatedVisible] = useState(false);
+  const creation = location.state as {
+    shipmentCreated?: boolean;
+    createdShipmentIds?: string[];
+  } | null;
   const key = `${shippingCompanyId}/${shippingType}/${user.id}/${user.role}/${location.search}/${fixedUserId || ""}`,
     allowed = canViewShipments(user);
   useEffect(() => {
@@ -65,12 +78,19 @@ export default function ShipmentsTable({
         shippingCompanyIdFilter: shippingCompanyId,
         shippingTypeFilter: shippingType,
         statusFilters: params.getAll("status"),
+        isDelayedFilter: ["true", "false"].includes(params.get("isDelayed"))
+          ? params.get("isDelayed")
+          : "all",
+        dateFromFilter: params.get("dateFrom") || "",
+        dateToFilter: params.get("dateTo") || "",
         isReturnedFilter: params.get("isReturned") || "all",
         updatedByIdFilter:
           user.role === "admin" ? params.get("updatedById") || "" : "",
       }),
     );
     setReady(key);
+    setDocument(undefined);
+    setOperation(undefined);
   }, [dispatch, key]);
   useEffect(
     () => () => {
@@ -102,8 +122,46 @@ export default function ShipmentsTable({
         refetchOnMountOrArgChange: true,
       }),
     [getAll] = useLazyGetShipmentsQuery(),
-    [getLabel] = useLazyGetShipmentLabelQuery(),
-    [getShipment] = useLazyGetShipmentQuery();
+    [getWaybill] = useLazyGetShipmentWaybillQuery();
+  const waitingForCreated =
+    creation?.shipmentCreated &&
+    !createdVisible &&
+    (!creation.createdShipmentIds?.length ||
+      creation.createdShipmentIds.some(
+        (id) => !currentData?.results.some((row) => row.id === id),
+      ));
+  useEffect(() => {
+    if (creation?.createdShipmentIds?.length && !waitingForCreated)
+      setCreatedVisible(true);
+  }, [creation, waitingForCreated]);
+  // Booking may finish before the list read is current. Retry reads only, never the booking.
+  useEffect(() => {
+    if (
+      !waitingForCreated ||
+      !allowed ||
+      ready !== key ||
+      isFetching ||
+      !datesValid ||
+      filters.viewType === "chart" ||
+      refreshAttempts >= 3
+    )
+      return;
+    const timer = setTimeout(() => {
+      setRefreshAttempts((attempts) => attempts + 1);
+      void refetch();
+    }, 2000);
+    return () => clearTimeout(timer);
+  }, [
+    waitingForCreated,
+    allowed,
+    ready,
+    key,
+    isFetching,
+    datesValid,
+    filters.viewType,
+    refreshAttempts,
+    refetch,
+  ]);
   useEffect(() => {
     if (
       currentData &&
@@ -117,32 +175,24 @@ export default function ShipmentsTable({
         ),
       );
   }, [currentData, isFetching, filters.page, filters.pageSize, dispatch]);
-  const fields = shipmentFields(t, user, shippingCompanyId, shippingType);
+  const fields = shipmentFields(t, user, shippingCompanyId, shippingType, {
+    onDocument: (row, mode) => setDocument({ row: structuredClone(row), mode }),
+    onOperation: (row, operation) =>
+      setOperation({ rows: [structuredClone(row)], operation }),
+  });
   async function labels(rows: IShipment[]) {
     setError("");
     try {
-      const urls: string[] = [];
+      const documents: Blob[] = [];
       for (const row of rows.filter((item) => !!item.trackingNumber)) {
-        let url = row.labelUrl;
-        if (!url) {
-          url = (
-            await getLabel({
-              shipmentId: row.id,
-              trackingNumber: row.trackingNumber,
-            }).unwrap()
-          ).labelUrl;
-          if (!url) url = (await getShipment(row.id).unwrap()).labelUrl;
-        }
-        if (!url)
-          throw new Error(`${row.trackingNumber}: ${t("LABEL_NOT_READY")}`);
-        urls.push(url);
+        documents.push(await getWaybill(row.id, false).unwrap());
       }
       downloadShipmentBlob(
-        await mergeShipmentLabels(urls),
+        await mergeShipmentLabels(documents),
         "Ashamco Express Waybills.pdf",
       );
     } catch (e) {
-      setError(shipmentErrorMessage(e, t("DOCUMENT_ERROR")));
+      setError(await shipmentDocumentErrorMessage(e, t("DOCUMENT_ERROR")));
     }
   }
   if (!allowed) return <Navigate to="/home" replace />;
@@ -150,6 +200,14 @@ export default function ShipmentsTable({
     return <ShipmentsSummaryAnalytics userId={scoped.merchantIdFilter} />;
   return (
     <div className="w-full flex flex-col h-full" data-testid="shipments-table">
+      {waitingForCreated && refreshAttempts >= 3 && !isFetching && !isError && (
+        <Alert
+          severity="info"
+          action={<Button onClick={() => refetch()}>{t("RETRY")}</Button>}
+        >
+          {t("NEW_SHIPMENT_LIST_PENDING")}
+        </Alert>
+      )}
       {isError && (
         <Alert
           severity="error"
@@ -166,7 +224,11 @@ export default function ShipmentsTable({
       {!datesValid && <Alert severity="error">{t("INVALID_DATE_RANGE")}</Alert>}
       <CustomTable
         fields={fields}
-        data={ready === key && datesValid ? data?.results || [] : []}
+        data={
+          ready === key && datesValid
+            ? (data?.results || []).map((row) => toShipmentTableRow(row, user))
+            : []
+        }
         total={data?.total || 0}
         page={filters.page}
         pageSize={filters.pageSize}
@@ -241,6 +303,14 @@ export default function ShipmentsTable({
           row.returnedFromShipmentId || row.orderReturned ? "error" : undefined
         }
       />
+      {document && (
+        <ShipmentDocuments
+          key={document.row.id + document.mode}
+          row={document.row}
+          initialMode={document.mode}
+          onClose={() => setDocument(undefined)}
+        />
+      )}
       {operation && (
         <ShipmentOperationDialog
           {...operation}

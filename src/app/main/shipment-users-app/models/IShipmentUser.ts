@@ -33,4 +33,5 @@ export interface IShipmentUserAddress {
   city?: ICity;
   street?: string;
   zipCode?: string;
+  shortCode?: string;
 }

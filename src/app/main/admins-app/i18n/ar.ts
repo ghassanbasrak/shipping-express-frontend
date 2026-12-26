@@ -65,10 +65,9 @@ const locale = {
   SHIPMENT_USERS: "مرسلين ومستلمين الشحنات",
   TRANSACTIONS: "العمليات المالية ورصيد المحفظة",
   COD_TRANSACTIONS: "العمليات المالية ورصيد الدفع عند الإستلام",
-  PAYMENTS: "سجلات شحن الرصيد",
+  PAYMENTS: "الدفعات الإلكترونية",
   WITHDRAW_REQUESTS: "طلبات سحب المستحقات",
   BANK_TRANSFERS: "التحويلات البنكية",
-  PACKAGE_REQUESTS: "طلبات المغلفات",
   CANCEL_SHIPMENT_REQUESTS: "طلبات الغاء الشحنات",
   MERCHANTS: "التجار",
   MERCHANT_STATISTICS: "احصائيات التجار",
@@ -83,9 +82,28 @@ const locale = {
   ADMIN: "مدير",
   EMPLOYEE: "موظف",
   ADMIN_MESSAGE: "لديه كافة الصلاحيات في جميع التطبيقات",
-  EMPLOYEE_MESSAGE:
-    "موظف بصلاحيات التشغيل باستثناء المشرفين والكوبونات وخطط الدفع وشركات الشحن والتطبيقات",
+  EMPLOYEE_MESSAGE: "موظف بصلاحيات تحددها الخيارات والقالب أدناه",
   ADMIN_PERMISSIONS: "صلاحيات المدير/الموظف",
+  PERMISSION_PRESETS: "قوالب صلاحيات سريعة",
+  PERMISSION_PRESETS_HINT:
+    "تطبيق القالب يغير نوع الوصول إلى موظف ويستبدل الصلاحيات أدناه، لأن المدير يملك صلاحيات شاملة. لا يتم حفظ شيء حتى تضغط حفظ، ويمكنك تعديل الخيارات قبل الحفظ.",
+  PRESET_OPERATIONS_MANAGER: "مدير العمليات",
+  PRESET_OPERATIONS_MANAGER_DESCRIPTION:
+    "عرض وتحديث الشحنات وإجراءات الإرجاع، تعديل جهات الشحن، مراجعة الإلغاء وتسوية المستحقات، وعرض التجار والكوبونات والناقلين؛ إنشاء الشحنة متاح للتاجر",
+  PRESET_ACCOUNTANT: "المحاسب",
+  PRESET_ACCOUNTANT_DESCRIPTION:
+    "سجلات المحفظة والدفع عند الاستلام (عرض وإنشاء وتعديل)، المدفوعات (عرض)، طلبات السحب والتحويلات البنكية ومستحقات التجار (مراجعة)، إحصائيات التجار (عرض)، بدون صلاحية حذف",
+  PRESET_TECHNICAL_SUPPORT: "الدعم الفني",
+  PRESET_TECHNICAL_SUPPORT_DESCRIPTION:
+    "الشحنات والتجار وطلبات الإلغاء (عرض فقط)، جهات الشحن (عرض وتعديل)",
+  PRESET_WAREHOUSE_KEEPER: "أمين المستودع",
+  PRESET_WAREHOUSE_KEEPER_DESCRIPTION:
+    "عرض المستودعات، عرض وتعديل المنتجات المخزنة، ومراجعة واستلام طلبات التوريد؛ دون صلاحيات مالية أو إدارة الباقات",
+  WAREHOUSES: "المستودعات",
+  STORAGE_PRODUCTS: "المنتجات المخزنة",
+  SUPPLY_REQUESTS: "طلبات التوريد",
+  PRESET_WAREHOUSE_KEEPER_UNAVAILABLE:
+    "غير متاح: إدارة المستودعات والتخزين مقتصرة على المدير ولا توجد صلاحية قابلة للمنح.",
   NO_FEATURES: "لا يوجد ميزات",
   ACCESS_OPTIONS: "خيارات الوصول",
   CREATE_ACCESS: "هل لدى العضو صلاحية إنشاء هذه الميزة؟",

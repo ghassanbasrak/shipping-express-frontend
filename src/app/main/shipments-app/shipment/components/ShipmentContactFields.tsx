@@ -2,16 +2,18 @@ import { useEffect, useRef, useState } from "react";
 import { Alert, Autocomplete, Button, TextField } from "@mui/material";
 import { Controller, useFormContext } from "react-hook-form";
 import { useTranslation } from "react-i18next";
-import PhoneInput from "mui-phone-input";
+import CustomPhoneNumber from "app/shared-components/custom-phone-number/CustomPhoneNumber";
 import {
   useGetShipmentUsersQuery,
   useGetShipmentUserQuery,
 } from "src/app/main/shipment-users-app/ShipmentUsersApi";
 import {
   savedShipmentContact,
+  mergeSavedShipmentContact,
   defaultCountry,
   defaultCountryCode,
 } from "../../Utils";
+import type IShipmentUser from "src/app/main/shipment-users-app/models/IShipmentUser";
 import ShipmentField from "./ShipmentField";
 import ShipmentGeoField from "./ShipmentGeoField";
 export default function ShipmentContactFields({
@@ -29,7 +31,8 @@ export default function ShipmentContactFields({
     { watch, setValue, getValues, control } = useFormContext(),
     [search, setSearch] = useState(""),
     [chosen, setChosen] = useState<string>(),
-    applied = useRef<string>();
+    applied = useRef<string>(),
+    selectionSnapshot = useRef<Record<string, unknown>>();
   const id = watch(`${path}${prefix}Id`),
     company = watch("shippingCompany"),
     local = watch("method") === "local";
@@ -49,11 +52,21 @@ export default function ShipmentContactFields({
       getValues(`${path}${prefix}Id`) !== chosen
     )
       return;
-    for (const [key, value] of Object.entries(
-      savedShipmentContact(selected.currentData, prefix),
-    ))
-      setValue(`${path}${key}`, value);
-    if (prefix === "sender") setValue("senderNamePrefix", "");
+    const incoming = savedShipmentContact(selected.currentData, prefix);
+    const current = Object.fromEntries(
+      Object.keys(incoming).map((key) => [key, getValues(`${path}${key}`)]),
+    );
+    const updates = mergeSavedShipmentContact(
+      incoming,
+      selectionSnapshot.current || current,
+      current,
+      prefix,
+    );
+    for (const [key, value] of Object.entries(updates))
+      setValue(`${path}${key}`, value, {
+        shouldDirty: true,
+        shouldValidate: true,
+      });
     applied.current = chosen;
   }, [chosen, selected.currentData, path, prefix, getValues, setValue]);
   const options = [
@@ -73,46 +86,17 @@ export default function ShipmentContactFields({
     label: string,
     required = false,
   ) => (
-    <Controller
+    <CustomPhoneNumber
+      key={`${id}:${applied.current || ""}`}
       name={name}
-      control={control}
-      render={({ field, fieldState }) => (
-        <Controller
-          name={code}
-          control={control}
-          render={({ field: country }) => (
-            <div dir="ltr" className="min-w-0">
-              <PhoneInput
-                name={name}
-                value={`${country.value || "+966"}${field.value || ""}`}
-                onChange={(value) => {
-                  country.onChange(
-                    value.countryCode ? `+${value.countryCode}` : "",
-                  );
-                  field.onChange(
-                    `${value.areaCode || ""}${value.phoneNumber || ""}`,
-                  );
-                }}
-                onBlur={field.onBlur}
-                label={label}
-                required={required}
-                disabled={disabled}
-                fullWidth
-                variant="outlined"
-                disableParentheses
-                enableSearch
-                searchVariant="standard"
-                error={!!fieldState.error}
-                helperText={fieldState.error?.message}
-              />
-            </div>
-          )}
-        />
-      )}
+      codeName={code}
+      label={label}
+      required={required}
+      disabled={disabled}
+      className="w-full min-w-0"
     />
   );
-  const showState = !company || company.hasState,
-    isNewSender = prefix === "sender" && id === "new";
+  const showState = true;
   return (
     <div className="w-full min-w-0" data-testid={`${path}${prefix}-contact`}>
       {!calculator && (users.isError || selected.isError) && (
@@ -162,12 +146,26 @@ export default function ShipmentContactFields({
                 setSearch("");
                 setChosen(selectedId);
                 applied.current = undefined;
+                selectionSnapshot.current = undefined;
+                if (selectedId !== "new" && value) {
+                  // Fill from the selected option immediately. The detail query may
+                  // refresh unchanged fields, but cannot overwrite the user's draft.
+                  const initial = savedShipmentContact(
+                    value as IShipmentUser,
+                    prefix,
+                  );
+                  selectionSnapshot.current = initial;
+                  for (const [key, next] of Object.entries(initial))
+                    setValue(`${path}${key}`, next, {
+                      shouldDirty: true,
+                      shouldValidate: true,
+                    });
+                }
                 if (selectedId === "new") {
                   for (const key of [
                     "Name",
                     "Email",
                     "Phone",
-                    "Phone1",
                     "StateId",
                     "StateName",
                     "CityId",
@@ -204,18 +202,11 @@ export default function ShipmentContactFields({
                 />
               )}
             />
-            {isNewSender && (
-              <ShipmentField
-                name="senderNamePrefix"
-                label={t("SENDER_NAME_PREFIX")}
-                disabled={disabled}
-              />
-            )}
             <ShipmentField
               name={`${path}${prefix}Name`}
               label={t("NAME")}
               icon="heroicons-outline:user"
-              className={isNewSender ? undefined : "sm:col-span-2"}
+              className="sm:col-span-2"
               required
               disabled={disabled}
             />
@@ -225,50 +216,38 @@ export default function ShipmentContactFields({
               t("PHONE_NUMBER"),
               true,
             )}
-            {phone(
-              `${path}${prefix}Phone1`,
-              `${path}${prefix}PhoneCountry1`,
-              t("SECOND_PHONE_NUMBER"),
-            )}
             <ShipmentField
               name={`${path}${prefix}Email`}
               label={t("EMAIL")}
               icon="heroicons-outline:mail"
               disabled={disabled}
             />
-            <ShipmentField
-              name={`${path}${prefix}NationalAddress`}
-              label={t("NATIONAL_ADDRESS")}
-              icon="heroicons-outline:identification"
-              required
-              disabled={disabled}
-            />
           </>
         )}
-        <div
+        {/* <div
           className={`grid grid-cols-1 gap-16 sm:col-span-2 ${showState ? "sm:grid-cols-3" : "sm:grid-cols-2"}`}
-        >
+        > */}
+        <ShipmentGeoField
+          prefix={prefix}
+          path={path}
+          kind="country"
+          disabled={disabled}
+        />
+        {showState && (
           <ShipmentGeoField
             prefix={prefix}
             path={path}
-            kind="country"
+            kind="state"
             disabled={disabled}
           />
-          {showState && (
-            <ShipmentGeoField
-              prefix={prefix}
-              path={path}
-              kind="state"
-              disabled={disabled}
-            />
-          )}
-          <ShipmentGeoField
-            prefix={prefix}
-            path={path}
-            kind="city"
-            disabled={disabled}
-          />
-        </div>
+        )}
+        <ShipmentGeoField
+          prefix={prefix}
+          path={path}
+          kind="city"
+          disabled={disabled}
+        />
+        {/* </div> */}
         <ShipmentField
           name={`${path}${prefix}Street`}
           label={t("STREET")}
@@ -280,6 +259,14 @@ export default function ShipmentContactFields({
           name={`${path}${prefix}ZipCode`}
           label={t("ZIP_CODE")}
           required={!local}
+          disabled={disabled}
+        />
+        <ShipmentField
+          name={`${path}${prefix}NationalAddress`}
+          label={t("NATIONAL_ADDRESS")}
+          helper={t("SHORT_ADDRESS_FORMAT")}
+          icon="heroicons-outline:identification"
+          required
           disabled={disabled}
         />
       </div>

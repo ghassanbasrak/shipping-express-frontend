@@ -1,4 +1,18 @@
 const locale = {
+  MERCHANT_REFERENCE: "الرقم المرجعي للتاجر",
+  REFERENCE_NOT_ASSIGNED: "لم يُعيّن بعد",
+  AFFILIATE_SPACE: "مساحتك للتسويق بالعمولة",
+  AFFILIATE_OVERVIEW_HINT: "تابع عملاءك وأرباحك وطلبات السحب من مكان واحد.",
+  REFERRAL_DESCRIPTION:
+    "شارك هذا الرابط مع عملائك. التسجيل من خلاله يربط العميل بحسابك.",
+  CUSTOMERS_DESCRIPTION:
+    "عملاؤك المسجلون عبر رابط الإحالة وأسعار الشحن الخاصة بهم.",
+  PROFITS_DESCRIPTION: "تتبّع الأرباح المعلّقة والمتاحة وحركات السحب.",
+  ACCOUNT_CREATED_LABEL: "تاريخ الانضمام",
+  VIEW_WITHDRAWALS: "طلبات سحب الأرباح",
+  RESET_FILTERS: "إعادة ضبط الفلاتر",
+  CUSTOMER_CONTACT: "بيانات العميل",
+
   VERIFY_ACCOUNT: "توثيق الحساب",
   IS_REGISTERED: "مسجل",
   IS_BLOCKED: "محظور",
@@ -158,9 +172,6 @@ const locale = {
     "حدث خطأ عند تفعيل باقة مخصصة للتاجر!",
   PAYMENT_PLAN_ADDED_SUCCESSFULLY: "تم تفعيل الباقة المخصصة للتاجر",
   CANCEL: "إلغاء",
-  CREATE_ZOHO_ACCOUNT: "إنشاء حساب زوهو",
-  SOMETHING_WENT_WRONG_WHEN_CREATE_ZOHO_ACCOUNT: "حدث خطأ عند إنشاء حساب زوهو!",
-  ZOHO_ACCOUNT_CREATED_SUCCESSFULLY: "تم إنشاء حساب زوهو بنجاح",
   SOMETHING_WENT_WRONG_WHEN_GET_SHIPMENT_USERS:
     "حدث خطأ عند جلب مستخدمي الشحنات!",
   VERIFICATION_STATUS: "التحقق من الهوية",
@@ -213,7 +224,6 @@ const locale = {
   RETRY: "إعادة المحاولة",
   BACK: "رجوع",
   DIAL_CODE: "رمز الاتصال",
-  RESET_FILTERS: "إعادة تعيين الفلاتر",
   INVALID_DATE_RANGE: "أدخل نطاق تاريخ صالحاً.",
   LOAD_ERROR: "تعذر تحميل السجلات.",
   LOOKUP_ERROR: "تعذر تحميل الخيارات",
@@ -226,7 +236,6 @@ const locale = {
   MY_ACCOUNT: "حسابي",
   YES: "نعم",
   NO: "لا",
-  ZOHO_ID: "حساب زوهو",
   EMAIL_VERIFIED: "البريد موثق",
   PHONE_VERIFIED: "الهاتف موثق",
   IS_AFFILIATE: "مسوّق",
@@ -247,6 +256,7 @@ const locale = {
   COPY: "نسخ",
   PROFITS_BALANCE: "رصيد الأرباح",
   PEDNING_PROFITS: "الأرباح المعلقة",
+  NET_COMMISSION: "صافي العمولة",
   CUSTOMER_TOTAL_SHIPMENTS: "إجمالي الشحنات",
   CUSTOMER_DELIVERED_SHIPMENTS: "الشحنات المستلمة",
   CUSTOMER_PENDING_SHIPMENTS: "الشحنات المعلقة",

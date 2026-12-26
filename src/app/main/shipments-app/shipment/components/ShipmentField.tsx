@@ -1,3 +1,4 @@
+import { getCurrentCurrency } from "../../../utils/currencyFormatter";
 import { Controller, useFormContext } from "react-hook-form";
 import {
   Box,
@@ -22,6 +23,7 @@ export default function ShipmentField({
   helper,
   className,
   children,
+  onCheckedChange,
 }: {
   name: string;
   label: string;
@@ -34,8 +36,14 @@ export default function ShipmentField({
   helper?: string;
   className?: string;
   children?: React.ReactNode;
+  onCheckedChange?: (checked: boolean) => void;
 }) {
   const { control } = useFormContext();
+  unit =
+    unit ||
+    (/(?:price|amount|cost|fee|total)$/i.test(name)
+      ? getCurrentCurrency()
+      : undefined);
   return (
     <Controller
       name={name}
@@ -48,7 +56,7 @@ export default function ShipmentField({
                 border: `1px solid ${fieldState.error ? theme.palette.error.main : field.value ? theme.palette.primary.main : theme.palette.divider}`,
                 borderRadius: "12px",
                 px: 1.5,
-                py: 0.25,
+                py: 0.5,
                 backgroundColor: field.value
                   ? alpha(theme.palette.primary.main, 0.06)
                   : "transparent",
@@ -63,7 +71,10 @@ export default function ShipmentField({
                     name={name}
                     checked={!!field.value}
                     disabled={disabled}
-                    onChange={(_, checked) => field.onChange(checked)}
+                    onChange={(_, checked) => {
+                      field.onChange(checked);
+                      onCheckedChange?.(checked);
+                    }}
                   />
                 }
               />

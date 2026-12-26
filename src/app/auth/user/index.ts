@@ -8,6 +8,8 @@ export type FeaturePermission = {
 };
 export type User = {
   id: string;
+  /** Unique merchant reference assigned by the backend at registration. */
+  reference?: string;
   role?: string;
   firebaseId?: string;
   avatarUrl?: string;
@@ -23,6 +25,7 @@ export type User = {
   isAffiliate?: boolean;
   emailVerified?: boolean;
   phoneVerified?: boolean;
+  /** Retired merchant approval fields; never used to grant account access. */
   verificationStatus?: string;
   verificationExpiresAt?: string;
   fcmToken?: string;

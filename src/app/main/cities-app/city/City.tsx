@@ -1,7 +1,8 @@
 import { useGetStateQuery } from "../../states-app/StatesApi";
 import { useEffect, useRef, useState } from "react";
 import { useLocation, useParams, Link } from "react-router-dom";
-import { FormProvider, useForm } from "react-hook-form";
+import { useForm } from "react-hook-form";
+import { FormProvider } from "app/shared-components/form-validation/FormProvider";
 import { Alert, Button, Tab, Tabs } from "@mui/material";
 import { motion } from "framer-motion";
 import FusePageCarded from "@fuse/core/FusePageCarded";

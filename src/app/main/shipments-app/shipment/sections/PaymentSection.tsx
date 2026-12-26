@@ -7,6 +7,7 @@ import FuseSvgIcon from "@fuse/core/FuseSvgIcon";
 import { useLazyGetShipmentCouponsQuery } from "../../ShipmentsApi";
 import type { ShipmentFormValues } from "../../models/ShipmentSchema";
 import ShipmentField from "../components/ShipmentField";
+import { shipmentWarehouseProductsTotal } from "../../Utils";
 
 export default function PaymentSection({
   disabled = false,
@@ -16,7 +17,7 @@ export default function PaymentSection({
   returned?: boolean;
 }) {
   const { t } = useTranslation("shipmentsApp"),
-    { watch, setValue } = useFormContext<ShipmentFormValues>(),
+    { watch, setValue, getValues } = useFormContext<ShipmentFormValues>(),
     form = watch(),
     [getCoupon, { isFetching }] = useLazyGetShipmentCouponsQuery(),
     [error, setError] = useState<string>();
@@ -30,11 +31,6 @@ export default function PaymentSection({
       if (!coupon) throw new Error(t("INVALID_COUPON"));
       if (coupon.expiresAt && new Date(coupon.expiresAt) <= new Date())
         throw new Error(t("EXPIRED_COUPON"));
-      if (
-        coupon.shippingCompanyId &&
-        coupon.shippingCompanyId !== form.shippingCompanyId
-      )
-        throw new Error(t("COUPON_NOT_AVILABLE_SHIPPING_COMPANY"));
       if (coupon.startTime && new Date(coupon.startTime) >= new Date())
         throw new Error(t("NOT_YET_COUPON"));
       setValue("couponCodeId", coupon.id);
@@ -43,9 +39,7 @@ export default function PaymentSection({
       setError(error instanceof Error ? error.message : t("INVALID_COUPON"));
     }
   }
-  const supportsCod =
-    form.method === "local" &&
-    form.shippingCompany?.shippingMethods?.includes("cashOnDelivery");
+  const supportsCod = form.method === "local";
   return (
     <div className="grid grid-cols-1 gap-24 sm:grid-cols-2">
       {!returned && (
@@ -59,11 +53,27 @@ export default function PaymentSection({
                 name="isCod"
                 type="checkbox"
                 label={t("CASH_ON_DELIVERY")}
-                helper={t("CASH_ON_DELIVERY_HINT")}
+                // helper={t("CASH_ON_DELIVERY_HINT")}
                 disabled={disabled}
+                onCheckedChange={(checked) => {
+                  if (
+                    !checked ||
+                    getValues("fulfillmentSource") !== "warehouse"
+                  )
+                    return;
+                  const total = shipmentWarehouseProductsTotal(
+                    getValues("warehouseItems"),
+                  );
+                  if (total !== undefined)
+                    setValue("codPrice", total, {
+                      shouldDirty: true,
+                      shouldValidate: true,
+                    });
+                }}
               />
               {form.isCod && (
                 <ShipmentField
+                  className="!mt-16"
                   name="codPrice"
                   type="number"
                   icon="heroicons-outline:cash"
@@ -94,9 +104,10 @@ export default function PaymentSection({
           />
           {form.coupon ? (
             <Button
+              variant="outlined"
               disabled={disabled}
               color="error"
-              sx={{ height: 56, borderRadius: "12px", flexShrink: 0 }}
+              sx={{ minHeight: 53, borderRadius: "12px", flexShrink: 0 }}
               onClick={() => {
                 setValue("couponCode", "");
                 setValue("couponCodeId", "");
@@ -109,10 +120,11 @@ export default function PaymentSection({
             </Button>
           ) : (
             <LoadingButton
+              color="primary"
               variant="contained"
               disabled={disabled || !form.couponCode}
               loading={isFetching}
-              sx={{ height: 56, borderRadius: "12px", flexShrink: 0 }}
+              sx={{ minHeight: 53, borderRadius: "12px", flexShrink: 0 }}
               onClick={check}
               data-testid="check-shipment-coupon"
             >

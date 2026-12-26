@@ -20,9 +20,10 @@ export default function ShipmentSettlementBalance({
         {t("BALANCE_ERROR")}
       </Alert>
     );
-  if (!account.currentData) return <Typography>{t("LOADING")}</Typography>;
+  if (account.isFetching || !account.currentData)
+    return <Typography>{t("LOADING")}</Typography>;
   const merchant = account.currentData,
-    balance = merchant.balance ?? 0;
+    balance = merchant.codBalance ?? 0;
   return (
     <Paper variant="outlined" className="p-16 space-y-8">
       <Typography className="font-semibold">

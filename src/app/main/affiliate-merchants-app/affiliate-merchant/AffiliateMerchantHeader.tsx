@@ -55,6 +55,23 @@ export default function AffiliateMerchantHeader({
               {affiliate.email}
             </Typography>
           </div>
+          <div className="mt-12 flex flex-wrap items-center gap-x-8 gap-y-4 sm:ps-[72px]">
+            <Typography
+              component="span"
+              color="text.secondary"
+              className="text-13"
+            >
+              {t("MERCHANT_REFERENCE")}:
+            </Typography>
+            <Typography
+              component="span"
+              dir={affiliate.reference ? "ltr" : undefined}
+              className="text-13 font-semibold font-mono break-all select-all"
+              data-testid="merchant-reference"
+            >
+              {affiliate.reference || t("REFERENCE_NOT_ASSIGNED")}
+            </Typography>
+          </div>
         </div>
       </FeatureHeaderRow>
     </FeatureHeader>

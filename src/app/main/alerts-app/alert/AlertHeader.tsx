@@ -1,3 +1,4 @@
+import { getApiErrorMessage } from "src/app/main/utils/apiErrorMessage";
 import FeatureHeader, {
   FeatureHeaderRow,
   FeatureHeaderHeading,
@@ -57,13 +58,16 @@ export default function AlertHeader() {
         }),
       );
       navigate("/alerts");
-    } catch {
+    } catch (submissionError) {
       dispatch(
         showMessage({
-          message: t(
-            id
-              ? "SOMETHING_WENT_WRONG_WHEN_UPDATE_ALERT"
-              : "SOMETHING_WENT_WRONG_WHEN_CREATE_ALERT",
+          message: getApiErrorMessage(
+            submissionError,
+            t(
+              id
+                ? "SOMETHING_WENT_WRONG_WHEN_UPDATE_ALERT"
+                : "SOMETHING_WENT_WRONG_WHEN_CREATE_ALERT",
+            ),
           ),
           variant: "error",
         }),
@@ -88,10 +92,13 @@ export default function AlertHeader() {
                   }),
                 );
                 navigate("/alerts");
-              } catch {
+              } catch (submissionError) {
                 dispatch(
                   showMessage({
-                    message: t("SOMETHING_WENT_WRONG_WHEN_REMOVE_ALERT"),
+                    message: getApiErrorMessage(
+                      submissionError,
+                      t("SOMETHING_WENT_WRONG_WHEN_REMOVE_ALERT"),
+                    ),
                     variant: "error",
                   }),
                 );

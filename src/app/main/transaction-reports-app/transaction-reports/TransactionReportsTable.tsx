@@ -1,3 +1,4 @@
+import { getApiErrorMessage } from "src/app/main/utils/apiErrorMessage";
 import { useEffect, useRef, useState } from "react";
 import { useSelector } from "react-redux";
 import { Navigate, useParams } from "react-router-dom";
@@ -38,7 +39,7 @@ export default function TransactionReportsTable() {
     allowed = availableTransactionBalances(user),
     [ready, setReady] = useState<string>();
   const [downloading, setDownloading] = useState<string>(),
-    [exportError, setExportError] = useState(false),
+    [exportError, setExportError] = useState(""),
     busy = useRef(false),
     key = `${userId}/${user.id}/${user.role}`;
   useEffect(() => {
@@ -49,7 +50,7 @@ export default function TransactionReportsTable() {
       }),
     );
     setReady(key);
-    setExportError(false);
+    setExportError("");
   }, [dispatch, key, allowed.join(",")]);
   useEffect(
     () => () => {
@@ -104,7 +105,7 @@ export default function TransactionReportsTable() {
       owner = user.role === "user" ? user.id : snapshot.userIdFilter;
     busy.current = true;
     setDownloading(reportType);
-    setExportError(false);
+    setExportError("");
     try {
       const value = await getFile({ ...snapshot, reportType }, false).unwrap();
       const url = safeTransactionUrl(value?.url);
@@ -113,8 +114,8 @@ export default function TransactionReportsTable() {
         url,
         `Ashamco-transactions-${owner}.${reportType}`,
       );
-    } catch {
-      setExportError(true);
+    } catch (failure) {
+      setExportError(getApiErrorMessage(failure, t("REPORT_DOWNLOAD_ERROR")));
     } finally {
       busy.current = false;
       setDownloading(undefined);
@@ -145,9 +146,7 @@ export default function TransactionReportsTable() {
           {t("LOAD_ERROR")}
         </Alert>
       )}
-      {exportError && (
-        <Alert severity="error">{t("REPORT_DOWNLOAD_ERROR")}</Alert>
-      )}
+      {exportError && <Alert severity="error">{exportError}</Alert>}
       {visible && (
         <div className="flex flex-wrap gap-8 p-16">
           {(["pdf", "xlsx"] as const).map((type) => (

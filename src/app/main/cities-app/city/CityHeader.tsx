@@ -1,3 +1,4 @@
+import { getApiErrorMessage } from "src/app/main/utils/apiErrorMessage";
 import FeatureHeader, {
   FeatureHeaderRow,
   FeatureHeaderHeading,
@@ -96,12 +97,15 @@ function CityHeader({ original }: { original?: ICity }) {
       }
       message(t("CITY_SAVED_SUCCESSFULLY"), "success");
       navigate(citiesPath(shippingCompanyId, stateId));
-    } catch {
+    } catch (submissionError) {
       message(
-        t(
-          id
-            ? "SOMETHING_WENT_WRONG_WHEN_SAVE_CITY"
-            : "SOMETHING_WENT_WRONG_WHEN_ADD_CITY",
+        getApiErrorMessage(
+          submissionError,
+          t(
+            id
+              ? "SOMETHING_WENT_WRONG_WHEN_SAVE_CITY"
+              : "SOMETHING_WENT_WRONG_WHEN_ADD_CITY",
+          ),
         ),
         "error",
       );
@@ -142,8 +146,14 @@ function CityHeader({ original }: { original?: ICity }) {
                   cleanupFailed ? "warning" : "success",
                 );
                 navigate(citiesPath(shippingCompanyId, stateId));
-              } catch {
-                message(t("SOMETHING_WENT_WRONG_WHEN_REMOVE_CITY"), "error");
+              } catch (submissionError) {
+                message(
+                  getApiErrorMessage(
+                    submissionError,
+                    t("SOMETHING_WENT_WRONG_WHEN_REMOVE_CITY"),
+                  ),
+                  "error",
+                );
               } finally {
                 setLoadingRemove(false);
               }

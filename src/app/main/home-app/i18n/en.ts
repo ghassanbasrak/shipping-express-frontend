@@ -69,9 +69,7 @@ const locale = {
   NEXT_STEPS: "Keep your business moving",
   NEXT_STEPS_HINT: "Useful services for your daily shipping work",
   MY_ACCOUNT: "My account",
-  MY_ACCOUNT_HINT: "View your details, documents and pricing",
-  PACKAGING_REQUESTS: "Packaging supplies",
-  PACKAGING_HINT: "Request supplies for your next deliveries",
+  MY_ACCOUNT_HINT: "View your details and pricing",
   STAFF_WORKSPACE: "Team workspace",
   STAFF_INTRO:
     "Your daily work, organized around the access assigned to your account.",
@@ -89,6 +87,17 @@ const locale = {
   STAFF_COD: "Review cash on delivery activity",
   WITHDRAWALS: "Withdrawal requests",
   STAFF_REQUESTS: "Review withdrawal requests",
-  STAFF_PACKAGING: "Review packaging requests",
+  MY_INVENTORY: "My inventory",
+  INVENTORY_SCOPE:
+    "Currently available stock across your subscribed warehouses",
+  IN_STOCK_PRODUCTS: "Products in stock",
+  IN_STOCK_PRODUCTS_SCOPE: "Inventory lines with a positive available quantity",
+  AVAILABLE_UNITS: "Units available to ship",
+  OPEN_INVENTORY: "View my stored products",
+  OPEN_SUPPLY_REQUESTS: "View supply requests",
+  INVENTORY_EMPTY:
+    "No stock is currently available. Follow your supply requests to add inventory.",
+  INVENTORY_UNAVAILABLE:
+    "Inventory quantities could not be confirmed. Refresh or review the product list.",
 };
 export default locale;

@@ -1,3 +1,4 @@
+import { getApiErrorMessage } from "src/app/main/utils/apiErrorMessage";
 import FeatureHeader, {
   FeatureHeaderRow,
   FeatureHeaderHeading,
@@ -96,12 +97,15 @@ function CountryHeader({ original }: { original?: ICountry }) {
       }
       message(t("COUNTRY_SAVED_SUCCESSFULLY"), "success");
       navigate(countriesPath(shippingCompanyId));
-    } catch {
+    } catch (submissionError) {
       message(
-        t(
-          id
-            ? "SOMETHING_WENT_WRONG_WHEN_SAVE_COUNTRY"
-            : "SOMETHING_WENT_WRONG_WHEN_ADD_COUNTRY",
+        getApiErrorMessage(
+          submissionError,
+          t(
+            id
+              ? "SOMETHING_WENT_WRONG_WHEN_SAVE_COUNTRY"
+              : "SOMETHING_WENT_WRONG_WHEN_ADD_COUNTRY",
+          ),
         ),
         "error",
       );
@@ -142,8 +146,14 @@ function CountryHeader({ original }: { original?: ICountry }) {
                   cleanupFailed ? "warning" : "success",
                 );
                 navigate(countriesPath(shippingCompanyId));
-              } catch {
-                message(t("SOMETHING_WENT_WRONG_WHEN_REMOVE_COUNTRY"), "error");
+              } catch (submissionError) {
+                message(
+                  getApiErrorMessage(
+                    submissionError,
+                    t("SOMETHING_WENT_WRONG_WHEN_REMOVE_COUNTRY"),
+                  ),
+                  "error",
+                );
               } finally {
                 setLoadingRemove(false);
               }

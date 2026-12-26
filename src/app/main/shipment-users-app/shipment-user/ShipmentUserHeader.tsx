@@ -1,9 +1,11 @@
+import { getApiErrorMessage } from "src/app/main/utils/apiErrorMessage";
 import FeatureHeader, {
   FeatureHeaderRow,
   FeatureHeaderHeading,
   FeatureHeaderActions,
 } from "app/shared-components/feature-header/FeatureHeader";
-import { IconButton, Typography } from "@mui/material";
+import { Alert, IconButton, Typography } from "@mui/material";
+import { useEffect, useState } from "react";
 import { LoadingButton } from "@mui/lab";
 
 import { Link, useNavigate, useParams } from "react-router-dom";
@@ -38,6 +40,8 @@ export default function ShipmentUserHeader() {
     useFormContext<ShipmentUserFormValues>();
   const { id, type, fullName } = watch(),
     title = toShipmentUserTypeTitle(type);
+  const [saveError, setSaveError] = useState("");
+  useEffect(() => setSaveError(""), [id, routeType]);
   const [createShipmentUser, creating] = useCreateShipmentUserMutation(),
     [updateShipmentUser, updating] = useUpdateShipmentUserMutation(),
     [removeShipmentUser, removing] = useRemoveShipmentUserMutation();
@@ -49,6 +53,7 @@ export default function ShipmentUserHeader() {
     busy = creating.isLoading || updating.isLoading || removing.isLoading;
   const handleSaveShipmentUser = handleSubmit(async (values) => {
     if (!canEdit) return;
+    setSaveError("");
     try {
       const input = toShipmentUserSaveValues(values);
       await (
@@ -61,11 +66,18 @@ export default function ShipmentUserHeader() {
         }),
       );
       navigate(shipmentUsersPath(routeType));
-    } catch {
+    } catch (submissionError) {
+      setSaveError(
+        getApiErrorMessage(
+          submissionError,
+          t(`SOMETHING_WENT_WRONG_WHEN_${id ? "SAVE" : "ADD"}_${title}`),
+        ),
+      );
       dispatch(
         showMessage({
-          message: t(
-            `SOMETHING_WENT_WRONG_WHEN_${id ? "SAVE" : "ADD"}_${title}`,
+          message: getApiErrorMessage(
+            submissionError,
+            t(`SOMETHING_WENT_WRONG_WHEN_${id ? "SAVE" : "ADD"}_${title}`),
           ),
           variant: "error",
         }),
@@ -91,10 +103,13 @@ export default function ShipmentUserHeader() {
                   }),
                 );
                 navigate(shipmentUsersPath(routeType));
-              } catch {
+              } catch (submissionError) {
                 dispatch(
                   showMessage({
-                    message: t(`SOMETHING_WENT_WRONG_WHEN_REMOVE_${title}`),
+                    message: getApiErrorMessage(
+                      submissionError,
+                      t(`SOMETHING_WENT_WRONG_WHEN_REMOVE_${title}`),
+                    ),
                     variant: "error",
                   }),
                 );
@@ -167,6 +182,7 @@ export default function ShipmentUserHeader() {
           )}
         </FeatureHeaderActions>
       </FeatureHeaderRow>
+      {saveError && <Alert severity="error">{saveError}</Alert>}
     </FeatureHeader>
   );
 }

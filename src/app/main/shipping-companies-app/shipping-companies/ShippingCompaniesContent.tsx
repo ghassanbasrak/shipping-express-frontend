@@ -1,3 +1,4 @@
+import { getApiErrorMessage } from "src/app/main/utils/apiErrorMessage";
 import { useEffect, useState } from "react";
 import { Alert, Button } from "@mui/material";
 import { Navigate } from "react-router-dom";
@@ -76,11 +77,14 @@ function ShippingCompaniesContent() {
                     variant: "success",
                   }),
                 );
-              } catch {
+              } catch (submissionError) {
                 dispatch(
                   showMessage({
-                    message: t(
-                      `SOMETHING_WENT_WRONG_WHEN_${active ? "ACTIVATE" : "DEACTIVATE"}_SHIPPING_COMPANY`,
+                    message: getApiErrorMessage(
+                      submissionError,
+                      t(
+                        `SOMETHING_WENT_WRONG_WHEN_${active ? "ACTIVATE" : "DEACTIVATE"}_SHIPPING_COMPANY`,
+                      ),
                     ),
                     variant: "error",
                   }),

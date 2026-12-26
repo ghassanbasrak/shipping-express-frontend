@@ -3,7 +3,7 @@ import ReactApexChart from "react-apexcharts";
 import Paper from "@mui/material/Paper";
 import Chip from "@mui/material/Chip";
 import Typography from "@mui/material/Typography";
-import moment from "moment";
+import formatDate from "src/app/main/utils/dateFormatter";
 import { motion } from "framer-motion";
 import { LinearAnalyticProps } from "./Utils";
 import { useTranslation } from "react-i18next";
@@ -88,11 +88,11 @@ function LinearAnalytic({
           const date = new Date();
           date.setDate(
             today.getDate() -
-              (series.length - 1 - i) * (30 / (series.length - 1))
+              (series.length - 1 - i) * (30 / (series.length - 1)),
           );
-          return moment(date).format("DD MMM");
+          return formatDate(date);
         }),
-        moment(today).format("DD MMM"),
+        formatDate(today),
       ],
     },
   };
@@ -118,7 +118,7 @@ function LinearAnalytic({
       </div>
       <Paper
         className={clsx(
-          "flex flex-col flex-auto shadow rounded-lg overflow-hidden mt-52 pt-160"
+          "flex flex-col flex-auto shadow rounded-lg overflow-hidden mt-52 pt-160",
         )}
       >
         <div className="flex items-start justify-between m-24 mb-0">
@@ -137,7 +137,7 @@ function LinearAnalytic({
           <Typography
             className={clsx(
               "text-6xl font-semibold tracking-tighter leading-tight",
-              textColor
+              textColor,
             )}
           >
             {series

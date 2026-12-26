@@ -1,3 +1,4 @@
+import { tokens } from "src/brand/tokens";
 import FusePageSimple from "@fuse/core/FusePageSimple";
 import FeatureHeader, {
   FeatureHeaderHeading,
@@ -39,6 +40,7 @@ import i18next from "i18next";
 import useJwtAuth from "src/app/auth/services/jwt/useJwtAuth";
 import { isDemoMode, resetDemoData } from "src/app/demo/demoMode";
 import { overviewNumber, overviewPercent } from "./Utils";
+import { APP_TIME_ZONE, appDateLocale } from "src/app/main/utils/dateFormatter";
 import en from "./i18n/en";
 import ar from "./i18n/ar";
 import "./overview.css";
@@ -84,7 +86,7 @@ export function OverviewShell({ children }: { children: ReactNode }) {
               "--ov-ink": theme.palette.text.primary,
               "--ov-muted": theme.palette.text.secondary,
               "--ov-border": theme.palette.divider,
-              "--ov-bg": theme.palette.mode === "dark" ? "#111b2d" : "#f4f7fb",
+              "--ov-bg": theme.palette.background.default,
             } as React.CSSProperties
           }
         >
@@ -205,7 +207,9 @@ export function QueryFeedback({ query }: { query: OverviewQuery }) {
       ) : query.fulfilledTimeStamp ? (
         <span className="ov-updated">
           {t("UPDATED")}{" "}
-          {new Intl.DateTimeFormat(i18n.language, {
+          {new Intl.DateTimeFormat(appDateLocale(i18n.language), {
+            timeZone: APP_TIME_ZONE,
+            hourCycle: "h23",
             hour: "2-digit",
             minute: "2-digit",
           }).format(query.fulfilledTimeStamp)}
@@ -265,7 +269,7 @@ export function MetricCard({
   scope,
   query,
   change,
-  accent = "#0f9d8c",
+  accent = tokens.color.chart[1],
   note,
   testId,
 }: {
@@ -374,8 +378,21 @@ export function QuickAction({
     </Link>
   );
 }
-export function OverviewEmpty({ children }: { children: ReactNode }) {
-  return <div className="ov-empty">{children}</div>;
+export function OverviewEmpty({
+  children,
+  tone,
+}: {
+  children: ReactNode;
+  tone?: "warning";
+}) {
+  return (
+    <div
+      className={`ov-empty${tone ? ` ov-empty-${tone}` : ""}`}
+      role={tone === "warning" ? "alert" : undefined}
+    >
+      {children}
+    </div>
+  );
 }
 
 export function OverviewSelect({

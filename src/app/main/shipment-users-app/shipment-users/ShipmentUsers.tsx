@@ -1,3 +1,4 @@
+import { getApiErrorMessage } from "src/app/main/utils/apiErrorMessage";
 import { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import { useNavigate, useParams } from "react-router-dom";
@@ -85,10 +86,13 @@ export default function ShipmentUsers({
                 );
                 if (shipmentUserId === row.id)
                   navigate(shipmentUsersPath(type));
-              } catch {
+              } catch (submissionError) {
                 dispatch(
                   showMessage({
-                    message: t(`SOMETHING_WENT_WRONG_WHEN_REMOVE_${title}`),
+                    message: getApiErrorMessage(
+                      submissionError,
+                      t(`SOMETHING_WENT_WRONG_WHEN_REMOVE_${title}`),
+                    ),
                     variant: "error",
                   }),
                 );

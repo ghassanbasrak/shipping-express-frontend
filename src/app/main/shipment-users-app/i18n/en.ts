@@ -1,4 +1,6 @@
 const locale = {
+  INVALID_SHORT_ADDRESS: "Enter four English letters followed by four digits, e.g. RAGI2929.",
+  SHORT_ADDRESS_FORMAT: "Four English letters then four digits, e.g. RAGI2929. Format check only.",
   SHIPMENT_USERS: "Senders/Receivers",
   NO_SHIPMENT_USERS: "There are no senders/receivers!",
   SEARCH_SHIPMENT_USERS: "Search Senders/Receivers",
@@ -35,7 +37,6 @@ const locale = {
   BASIC_INFO: "Basic Info",
   FULL_NAME: "Full name",
   PHONE_NUMBER: "Phone number",
-  PHONE_NUMBER_1: "Phone number 1",
   COUNTRY: "Country",
   STATE: "State",
   EMAIL: "Email",

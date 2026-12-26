@@ -3,9 +3,18 @@ import { FuseNavItemType } from "@fuse/core/FuseNavigation/types/FuseNavItemType
 import ar from "./navigation-i18n/ar";
 import en from "./navigation-i18n/en";
 import authRoles from "src/app/auth/authRoles";
+import { hasOperationPermission } from "src/app/auth/permissions";
 
 i18next.addResourceBundle("en", "navigation", en);
 i18next.addResourceBundle("ar", "navigation", ar);
+
+const canSeeStorageAdmin = (user: import("../auth/user").User) =>
+  user?.role === "admin";
+const canSeeStorageFeature =
+  (feature: string) => (user: import("../auth/user").User) =>
+    user?.role === "admin" ||
+    (user?.role === "employee" &&
+      hasOperationPermission(feature, "view", user));
 
 const navigationConfig: FuseNavItemType[] = [
   {
@@ -40,6 +49,25 @@ const navigationConfig: FuseNavItemType[] = [
     type: "group",
     children: [
       {
+        id: "create-shipment",
+        title: "Create Shipment",
+        translate: "CREATE_SHIPMENT",
+        type: "item",
+        icon: "heroicons-outline:plus-circle",
+        url: "/shipments/all/all/new",
+        auth: authRoles.onlyUser,
+        end: true,
+        sx: {
+          // minHeight: 4,
+          mb: 0.5,
+          border: "1px solid rgba(255,255,255,.35)",
+          background: "linear-gradient(110deg, #9471bc, #68458f)",
+          boxShadow: "0 5px 16px rgba(0,0,0,.14)",
+          "& > .fuse-list-item-icon": { color: "#fff" },
+          "&:hover": { background: "#805ba6" },
+        },
+      },
+      {
         id: "shipments",
         title: "Shipments",
         translate: "SHIPMENTS",
@@ -47,6 +75,7 @@ const navigationConfig: FuseNavItemType[] = [
         icon: "heroicons-outline:truck",
         url: "/shipments/all/all",
         auth: authRoles.user,
+        end: true,
       },
       {
         id: "shipping-price-calculator",
@@ -55,7 +84,8 @@ const navigationConfig: FuseNavItemType[] = [
         type: "item",
         icon: "heroicons-outline:calculator",
         url: "/shipping-price-calculator",
-        auth: authRoles.user,
+        auth: authRoles.onlyUser,
+        end: true,
       },
       {
         id: "shipment-users",
@@ -64,7 +94,8 @@ const navigationConfig: FuseNavItemType[] = [
         type: "item",
         icon: "heroicons-outline:identification",
         url: "/shipment-users/all",
-        auth: authRoles.user,
+        auth: authRoles.onlyUser,
+        end: true,
       },
       {
         id: "cancel-shipment-requests",
@@ -74,6 +105,7 @@ const navigationConfig: FuseNavItemType[] = [
         icon: "heroicons-outline:x-circle",
         url: "/cancel-shipment-requests/all",
         auth: authRoles.user,
+        end: true,
       },
     ],
   },
@@ -84,13 +116,14 @@ const navigationConfig: FuseNavItemType[] = [
     type: "group",
     children: [
       {
-        id: "topup-requests",
-        title: "Top-up Requests",
-        translate: "TOPUP_REQUESTS",
+        id: "payments",
+        title: "Payments",
+        translate: "PAYMENTS",
         type: "item",
         icon: "heroicons-outline:credit-card",
-        url: "/topup-requests/all",
+        url: "/payments/all",
         auth: authRoles.user,
+        end: true,
       },
       {
         id: "bank-transfers",
@@ -100,6 +133,7 @@ const navigationConfig: FuseNavItemType[] = [
         icon: "heroicons-outline:library",
         url: "/bank-transfers/all",
         auth: authRoles.user,
+        end: true,
       },
       {
         id: "withdraw-requests",
@@ -109,6 +143,7 @@ const navigationConfig: FuseNavItemType[] = [
         icon: "heroicons-outline:cash",
         url: "/withdraw-requests/all",
         auth: authRoles.user,
+        end: true,
       },
       {
         id: "affiliate-withdraw-requests",
@@ -118,6 +153,7 @@ const navigationConfig: FuseNavItemType[] = [
         icon: "heroicons-outline:cash",
         url: "/affiliate-withdraw-requests/all",
         auth: authRoles.user,
+        end: true,
       },
       {
         id: "merchant-dues",
@@ -127,6 +163,7 @@ const navigationConfig: FuseNavItemType[] = [
         icon: "heroicons-outline:currency-dollar",
         url: "/merchant-dues/all/all",
         auth: authRoles.user,
+        end: true,
       },
       {
         id: "nav-transactions",
@@ -143,6 +180,7 @@ const navigationConfig: FuseNavItemType[] = [
             icon: "heroicons-outline:cash",
             url: "/transactions/all/wallet",
             auth: authRoles.user,
+            end: true,
           },
           {
             id: "transactions-cod",
@@ -152,6 +190,7 @@ const navigationConfig: FuseNavItemType[] = [
             icon: "heroicons-outline:currency-dollar",
             url: "/transactions/all/cod",
             auth: authRoles.user,
+            end: true,
           },
           {
             id: "transaction-reports",
@@ -161,6 +200,7 @@ const navigationConfig: FuseNavItemType[] = [
             icon: "heroicons-outline:document-report",
             url: "/transaction-reports/all",
             auth: authRoles.user,
+            end: true,
           },
         ],
       },
@@ -168,7 +208,7 @@ const navigationConfig: FuseNavItemType[] = [
   },
   {
     id: "group-accounts",
-    title: "Accounts & Approvals",
+    title: "Accounts",
     translate: "GROUP_ACCOUNTS",
     type: "group",
     children: [
@@ -180,6 +220,7 @@ const navigationConfig: FuseNavItemType[] = [
         icon: "heroicons-outline:users",
         url: "/merchants",
         auth: authRoles.staff,
+        end: true,
       },
       {
         id: "affiliate-merchants",
@@ -189,6 +230,7 @@ const navigationConfig: FuseNavItemType[] = [
         icon: "heroicons-outline:user-group",
         url: "/affiliate-merchants",
         auth: authRoles.staff,
+        end: true,
       },
       {
         id: "profile",
@@ -226,6 +268,16 @@ const navigationConfig: FuseNavItemType[] = [
         auth: authRoles.staff,
       },
       {
+        id: "shipment-reports",
+        title: "Carrier shipment reports",
+        translate: "SHIPMENT_REPORTS",
+        type: "item",
+        icon: "heroicons-outline:chart-pie",
+        url: "/shipment-reports",
+        auth: authRoles.admin,
+        end: true,
+      },
+      {
         id: "coupons",
         title: "Coupons",
         translate: "COUPONS",
@@ -233,6 +285,7 @@ const navigationConfig: FuseNavItemType[] = [
         icon: "heroicons-outline:ticket",
         url: "/coupons/all/all",
         auth: authRoles.staff,
+        end: true,
       },
       // {
       //   id: "alerts",
@@ -259,15 +312,7 @@ const navigationConfig: FuseNavItemType[] = [
         icon: "heroicons-outline:truck",
         url: "/shipping-companies",
         auth: authRoles.staff,
-      },
-      {
-        id: "plans",
-        title: "Payment Plans",
-        translate: "PAYMENT_PLANS",
-        type: "item",
-        icon: "heroicons-outline:credit-card",
-        url: "/plans",
-        auth: authRoles.staff,
+        end: true,
       },
       {
         id: "nav-locations",
@@ -284,6 +329,7 @@ const navigationConfig: FuseNavItemType[] = [
             icon: "heroicons-outline:globe-alt",
             url: "/countries/all",
             auth: authRoles.admin,
+            end: true,
           },
           {
             id: "states",
@@ -293,6 +339,7 @@ const navigationConfig: FuseNavItemType[] = [
             icon: "heroicons-outline:map",
             url: "/states/all/all",
             auth: authRoles.admin,
+            end: true,
           },
           {
             id: "cities",
@@ -302,8 +349,72 @@ const navigationConfig: FuseNavItemType[] = [
             icon: "heroicons-outline:office-building",
             url: "/cities/all/all",
             auth: authRoles.admin,
+            end: true,
           },
         ],
+      },
+    ],
+  },
+  {
+    id: "group-storage",
+    title: "Storage",
+    translate: "GROUP_STORAGE",
+    type: "group",
+    children: [
+      {
+        id: "storage-subscriptions-admin",
+        title: "Storage subscriptions",
+        translate: "STORAGE_SUBSCRIPTIONS",
+        type: "item",
+        icon: "heroicons-outline:collection",
+        url: "/storage/subscriptions",
+        auth: ["admin"],
+        hasPermissionGetter: canSeeStorageAdmin,
+        end: true,
+      },
+      {
+        id: "storage-products-admin",
+        title: "Stored products",
+        translate: "STORAGE_PRODUCTS",
+        type: "item",
+        icon: "heroicons-outline:cube",
+        url: "/storage/products",
+        auth: ["admin", "employee"],
+        hasPermissionGetter: canSeeStorageFeature("storage-products"),
+        end: true,
+      },
+      {
+        id: "storage-warehouses",
+        title: "Warehouses",
+        translate: "STORAGE_WAREHOUSES",
+        type: "item",
+        icon: "heroicons-outline:office-building",
+        url: "/storage/warehouses",
+        auth: ["admin", "employee"],
+        hasPermissionGetter: canSeeStorageFeature("warehouses"),
+        end: true,
+      },
+      {
+        id: "storage-plans",
+        title: "Storage plans",
+        translate: "STORAGE_PLANS",
+        type: "item",
+        icon: "heroicons-outline:collection",
+        url: "/storage/plans",
+        auth: ["admin"],
+        hasPermissionGetter: canSeeStorageAdmin,
+        end: true,
+      },
+      {
+        id: "storage-supplies-admin",
+        title: "Supply requests",
+        translate: "STORAGE_SUPPLIES",
+        type: "item",
+        icon: "heroicons-outline:inbox-in",
+        url: "/storage/supply-requests",
+        auth: ["admin", "employee"],
+        hasPermissionGetter: canSeeStorageFeature("supply-requests"),
+        end: true,
       },
     ],
   },
@@ -321,6 +432,7 @@ const navigationConfig: FuseNavItemType[] = [
         icon: "heroicons-outline:user-group",
         url: "/admins",
         auth: authRoles.staff,
+        end: true,
       },
       // {
       //   id: "applications",
@@ -332,6 +444,16 @@ const navigationConfig: FuseNavItemType[] = [
       //   auth: authRoles.staff,
       // },
       {
+        id: "kyc-requests",
+        title: "Merchant Verification",
+        translate: "KYC_REQUESTS",
+        type: "item",
+        icon: "heroicons-outline:shield-check",
+        url: "/kyc-requests/all",
+        auth: authRoles.admin,
+        end: true,
+      },
+      {
         id: "logs",
         title: "Logs",
         translate: "LOGS",
@@ -339,6 +461,7 @@ const navigationConfig: FuseNavItemType[] = [
         icon: "heroicons-outline:document-text",
         url: "/logs",
         auth: authRoles.admin,
+        end: true,
       },
     ],
   },

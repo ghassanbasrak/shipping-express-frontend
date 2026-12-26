@@ -1,0 +1,32 @@
+import { lazy } from "react";
+import i18next from "i18next";
+import { FuseRouteConfigType } from "@fuse/utils/FuseUtils";
+import en from "./i18n/en";
+import ar from "./i18n/ar";
+const StorageList = lazy(() => import("./lists/StorageList"));
+const Warehouse = lazy(() => import("./warehouse/Warehouse"));
+const StorageProduct = lazy(() => import("./product/StorageProduct"));
+const StoragePlan = lazy(() => import("./plan/StoragePlan"));
+const SupplyRequest = lazy(() => import("./supply/SupplyRequest"));
+i18next.addResourceBundle("en", "storageApp", en);
+i18next.addResourceBundle("ar", "storageApp", ar);
+const StorageAppConfig: FuseRouteConfigType = {
+  auth: ["admin", "employee", "user"],
+  routes: [
+    { path: "storage/warehouses", element: <StorageList kind="warehouses" /> },
+    { path: "storage/warehouses/:warehouseId/*", element: <Warehouse /> },
+    { path: "storage/plans", element: <StorageList kind="plans" /> },
+    { path: "storage/plans/:planId/*", element: <StoragePlan /> },
+    { path: "storage/products", element: <StorageList kind="products" /> },
+    { path: "storage/products/:productId/*", element: <StorageProduct /> },
+    {
+      path: "storage/supply-requests",
+      element: <StorageList kind="supplies" />,
+    },
+    {
+      path: "storage/supply-requests/:supplyRequestId/*",
+      element: <SupplyRequest />,
+    },
+  ],
+};
+export default StorageAppConfig;

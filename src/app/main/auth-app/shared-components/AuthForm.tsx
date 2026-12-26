@@ -1,11 +1,14 @@
+import { getApiErrorMessage } from "src/app/main/utils/apiErrorMessage";
+import { privacyPolicyUrl } from "app/configs/publicLinks";
+import { isValidSaudiMobile } from "src/app/main/utils/validations";
 import { ReactNode, useEffect, useState } from "react";
 import {
-  FormProvider,
   Controller,
   FieldValues,
   useForm,
   useFormContext,
 } from "react-hook-form";
+import { FormProvider } from "app/shared-components/form-validation/FormProvider";
 import { z, ZodTypeAny } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
@@ -15,7 +18,11 @@ import {
   FormControlLabel,
   MenuItem,
   TextField,
+  IconButton,
+  InputAdornment,
 } from "@mui/material";
+import VisibilityOutlined from "@mui/icons-material/VisibilityOutlined";
+import VisibilityOffOutlined from "@mui/icons-material/VisibilityOffOutlined";
 import { LoadingButton } from "@mui/lab";
 import { useTranslation } from "react-i18next";
 import { useGetAuthPlacesQuery } from "../AuthApi";
@@ -28,6 +35,7 @@ export function AuthForm({
   children,
   submit,
   disabled = false,
+  errorMessage,
 }: {
   schema: ZodTypeAny;
   defaults: FieldValues;
@@ -35,6 +43,7 @@ export function AuthForm({
   children: ReactNode;
   submit: string;
   disabled?: boolean;
+  errorMessage?: (error: unknown) => string;
 }) {
   const methods = useForm({
     defaultValues: defaults,
@@ -52,8 +61,11 @@ export function AuthForm({
           setError("");
           try {
             await onSubmit(values);
-          } catch {
-            setError(t("ERROR"));
+          } catch (failure) {
+            setError(
+              errorMessage?.(failure) ||
+                getApiErrorMessage(failure, t("ERROR")),
+            );
           }
         })}
       >
@@ -69,7 +81,22 @@ export function AuthForm({
           variant="contained"
           fullWidth
           loading={methods.formState.isSubmitting}
-          disabled={disabled}
+          disabled={disabled || methods.formState.isSubmitting}
+          sx={{
+            minHeight: 52,
+            borderRadius: 2,
+            fontWeight: 700,
+            fontSize: 15,
+            textTransform: "none",
+            boxShadow: "none",
+            bgcolor: "primary.main",
+            color: "primary.contrastText",
+            "&:hover": {
+              bgcolor: "primary.dark",
+              boxShadow: "0 8px 20px rgba(58, 31, 93, .22)",
+            },
+            "@media (prefers-reduced-motion: reduce)": { transition: "none" },
+          }}
         >
           {submit}
         </LoadingButton>
@@ -79,19 +106,26 @@ export function AuthForm({
 }
 
 export function AuthField({
+  id,
   name,
   label,
   type = "text",
   disabled = false,
   options,
+  autoComplete,
 }: {
+  id?: string;
   name: string;
   label: string;
   type?: string;
   disabled?: boolean;
   options?: { value: string; label: string }[];
+  autoComplete?: string;
 }) {
   const { control } = useFormContext();
+  const { t } = useTranslation("ashamcoAuth");
+  const [visible, setVisible] = useState(false);
+  const isPassword = type === "password";
   return (
     <Controller
       name={name}
@@ -99,15 +133,55 @@ export function AuthField({
       render={({ field, fieldState }) => (
         <TextField
           {...field}
+          id={id || `auth-${name.replace(/\./g, "-")}`}
           value={field.value ?? ""}
           label={label}
-          type={type}
+          type={isPassword && visible ? "text" : type}
+          autoComplete={autoComplete}
           disabled={disabled}
           fullWidth
           select={Boolean(options)}
           error={Boolean(fieldState.error)}
           helperText={fieldState.error?.message}
           inputProps={type === "tel" ? { dir: "ltr" } : {}}
+          InputProps={
+            isPassword
+              ? {
+                  endAdornment: (
+                    <InputAdornment position="end">
+                      <IconButton
+                        edge="end"
+                        type="button"
+                        aria-label={t(
+                          visible ? "HIDE_PASSWORD" : "SHOW_PASSWORD",
+                        )}
+                        aria-pressed={visible}
+                        onClick={() => setVisible((value) => !value)}
+                      >
+                        {visible ? (
+                          <VisibilityOffOutlined />
+                        ) : (
+                          <VisibilityOutlined />
+                        )}
+                      </IconButton>
+                    </InputAdornment>
+                  ),
+                }
+              : undefined
+          }
+          sx={{
+            minWidth: 0,
+            "& .MuiOutlinedInput-root": {
+              minHeight: 52,
+              borderRadius: 2,
+              bgcolor: "background.paper",
+              "&.Mui-focused": {
+                boxShadow: (theme) =>
+                  `0 0 0 3px ${theme.palette.primary.main}22`,
+              },
+            },
+            "& .MuiFormHelperText-root": { mx: 0.5 },
+          }}
         >
           {options?.map((option) => (
             <MenuItem key={option.value} value={option.value}>
@@ -141,9 +215,10 @@ export function TermsField() {
             <Alert severity="error">{fieldState.error.message}</Alert>
           )}
           <a
-            href="https://ashamcoex.com/privacy-policy"
+            href={privacyPolicyUrl}
             target="_blank"
             rel="noreferrer"
+            className="text-sm text-primary-700 underline underline-offset-4"
           >
             {t("TERMS_LINK")}
           </a>
@@ -294,6 +369,7 @@ export function useOtpChallenge() {
     },
     clear: () => {
       setMessageId("");
+      setSeconds(0);
     },
   };
 }
@@ -313,9 +389,23 @@ export function validation(t: (key: string) => string) {
       .string()
       .transform(digits)
       .pipe(z.string().regex(/^[1-9]\d{4,14}$/, t("INVALID_PHONE"))),
+    validatePhone: (
+      values: { phone?: string; phoneCountry?: string },
+      ctx: z.RefinementCtx,
+    ) => {
+      if (
+        values.phone &&
+        !isValidSaudiMobile(values.phone, values.phoneCountry || "+966")
+      )
+        ctx.addIssue({
+          code: "custom",
+          path: ["phone"],
+          message: t("INVALID_PHONE"),
+        });
+    },
     code: z
       .string()
       .transform(digits)
-      .pipe(z.string().regex(/^\d{4}$/, t("INVALID_CODE"))),
+      .pipe(z.string().regex(/^\d{4,6}$/, t("INVALID_CODE"))),
   };
 }

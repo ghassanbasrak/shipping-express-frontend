@@ -680,7 +680,7 @@ async function main() {
     "international stages",
   );
   assert.equal(
-    last("/v1/shipments/admin/shipments/process-flow").query.types,
+    last("/v1/shipments/admin/shipments/process-flow").query.type,
     "international",
   );
   assert.equal(

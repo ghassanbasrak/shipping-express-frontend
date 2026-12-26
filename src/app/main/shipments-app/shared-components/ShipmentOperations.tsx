@@ -1,3 +1,5 @@
+import CurrencyAdornment from "app/shared-components/currency-adornment/CurrencyAdornment";
+import { ExpandMoreOutlined } from "@mui/icons-material";
 import { useRef, useState } from "react";
 import {
   Alert,
@@ -34,6 +36,7 @@ import {
   shipmentPath,
 } from "../Utils";
 import ShipmentSettlementBalance from "./ShipmentSettlementBalance";
+import { requiredStringValidation } from "../../utils/validations";
 export type ShipmentOperation =
   | "settle"
   | "delivered"
@@ -64,6 +67,8 @@ export function ShipmentOperationDialog({
   const [busy, setBusy] = useState(false),
     lock = useRef(false),
     [error, setError] = useState(""),
+    [cancelReason, setCancelReason] = useState(""),
+    [reasonError, setReasonError] = useState(""),
     [invoice, setInvoice] = useState(rows[0]?.closeInvoiceNumber || ""),
     [weight, setWeight] = useState(""),
     [fee, setFee] = useState(""),
@@ -120,6 +125,16 @@ export function ShipmentOperationDialog({
   async function save() {
     if (lock.current) return;
     setError("");
+    if (operation === "cancel") {
+      const reason = requiredStringValidation({
+        error: t("CANCELLATION_REASON_REQUIRED"),
+      }).safeParse(cancelReason.trim());
+      if (reason.success === false) {
+        setReasonError(reason.error.issues[0].message);
+        return;
+      }
+      setReasonError("");
+    }
     if (
       operation === "weight" &&
       (!(Number(weight) > 0) ||
@@ -143,7 +158,11 @@ export function ShipmentOperationDialog({
         try {
           if (operation === "settle") await settle(row.shipmentCod.id).unwrap();
           else if (operation === "cancel")
-            await cancel({ shipmentId: row.id, userId: row.userId }).unwrap();
+            await cancel({
+              shipmentId: row.id,
+              userId: row.userId,
+              description: cancelReason.trim(),
+            }).unwrap();
           else if (operation === "invoice")
             await attach({
               id: row.id,
@@ -190,6 +209,33 @@ export function ShipmentOperationDialog({
             {error}
           </Alert>
         )}
+        {operation === "cancel" && (
+          <TextField
+            autoFocus
+            fullWidth
+            required
+            multiline
+            minRows={3}
+            label={t("CANCELLATION_REASON")}
+            placeholder={t("CANCELLATION_REASON_PLACEHOLDER")}
+            value={cancelReason}
+            disabled={busy}
+            error={!!reasonError}
+            helperText={
+              reasonError ||
+              t(
+                eligible.length > 1
+                  ? "CANCELLATION_REASON_BULK_HINT"
+                  : "CANCELLATION_REASON_HINT",
+              )
+            }
+            onChange={(event) => {
+              setCancelReason(event.target.value);
+              setReasonError("");
+            }}
+            inputProps={{ "data-testid": "shipment-cancellation-reason" }}
+          />
+        )}
         {operation === "settle" &&
           [
             ...new Set(
@@ -229,6 +275,8 @@ export function ShipmentOperationDialog({
             />
             {local && (
               <LoadingButton
+                variant="outlined"
+                color="primary"
                 loading={busy}
                 disabled={!(Number(weight) > 0)}
                 onClick={reviewWeight}
@@ -240,6 +288,7 @@ export function ShipmentOperationDialog({
               fullWidth
               type="number"
               label={t("EXTRA_WEIGHT_PRICE")}
+              InputProps={{ endAdornment: <CurrencyAdornment /> }}
               value={fee}
               disabled={busy || local}
               onChange={(e) => setFee(e.target.value)}
@@ -248,10 +297,17 @@ export function ShipmentOperationDialog({
         )}
       </DialogContent>
       <DialogActions>
-        <Button disabled={busy} onClick={onClose}>
+        <Button
+          color="primary"
+          variant="outlined"
+          disabled={busy}
+          onClick={onClose}
+        >
           {t("CLOSE")}
         </Button>
         <LoadingButton
+          color="primary"
+          variant="contained"
           loading={busy}
           disabled={!eligible.length}
           onClick={save}
@@ -263,7 +319,15 @@ export function ShipmentOperationDialog({
     </Dialog>
   );
 }
-export default function ShipmentOperations({ row }: { row: IShipment }) {
+export default function ShipmentOperations({
+  row,
+  buttonVariant = "text",
+  display = "menu",
+}: {
+  row: IShipment;
+  buttonVariant?: "text" | "outlined";
+  display?: "menu" | "buttons";
+}) {
   const user = useAppSelector(selectUser),
     { t } = useTranslation("shipmentsApp"),
     { shippingCompanyId = "all", shippingType = "all" } = useParams(),
@@ -283,9 +347,53 @@ export default function ShipmentOperations({ row }: { row: IShipment }) {
   const returned = canGenerateReturnedShipment(user, row);
   return (
     <>
-      {(items.length > 0 || returned) && (
+      {display === "buttons" && (
+        <>
+          {items.map((item) => (
+            <Button
+              key={item}
+              data-shipment-operation={item}
+              variant={item === "settle" ? "contained" : "outlined"}
+              color={
+                item === "settle" || item === "delivered"
+                  ? "success"
+                  : item === "cancel"
+                    ? "error"
+                    : item === "returned" || item === "weight"
+                      ? "warning"
+                      : "primary"
+              }
+              className="min-h-44 rounded-8 px-12 text-13 shadow-none"
+              onClick={() => setOperation(item)}
+            >
+              {t(`OPERATION_${item.toUpperCase()}`)}
+            </Button>
+          ))}
+          {returned && (
+            <Button
+              component={Link}
+              color="secondary"
+              variant="outlined"
+              className="min-h-44 rounded-8 px-12 text-13"
+              to={`${shipmentPath(shippingCompanyId, shippingType, "new")}?returnFrom=${row.id}`}
+            >
+              {t("GENERATE_RETURN_SHIPMENT")}
+            </Button>
+          )}
+        </>
+      )}
+      {display === "menu" && (items.length > 0 || returned) && (
         <Button
           size="small"
+          variant={buttonVariant}
+          className={
+            buttonVariant === "outlined"
+              ? "min-h-44 rounded-12 px-16 text-13"
+              : undefined
+          }
+          endIcon={
+            buttonVariant === "outlined" ? <ExpandMoreOutlined /> : undefined
+          }
           aria-label={t("SHIPMENT_ACTIONS")}
           onClick={(e) => setAnchor(e.currentTarget)}
         >

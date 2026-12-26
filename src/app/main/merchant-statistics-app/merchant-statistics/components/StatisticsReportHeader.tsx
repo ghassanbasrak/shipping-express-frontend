@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import type { User } from "src/app/auth/user";
 import type { GetMerchantStatisticsApiArg } from "../../MerchantStatisticsApi";
 import { statisticsUserLabel } from "../../Utils";
+import formatDate from "../../../utils/dateFormatter";
 export default function StatisticsReportHeader({
   namespace,
   request,
@@ -12,15 +13,8 @@ export default function StatisticsReportHeader({
   request: GetMerchantStatisticsApiArg;
   user?: User;
 }) {
-  const { t, i18n } = useTranslation(namespace);
-  const date = (value?: string) =>
-    value
-      ? new Date(value).toLocaleDateString(i18n.language, {
-          year: "numeric",
-          month: "2-digit",
-          day: "2-digit",
-        })
-      : t("ALL_DATES");
+  const { t } = useTranslation(namespace);
+  const date = (value?: string) => (value ? formatDate(value) : t("ALL_DATES"));
   return (
     <div className="space-y-8 border-b pb-16 mb-16 break-words">
       <Typography variant="h5">Ashamco Express</Typography>

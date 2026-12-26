@@ -1,6 +1,6 @@
 import { TFunction } from "i18next";
 import Currency from "src/app/main/utils/currencyFormatter";
-import moment from "moment";
+import formatDate from "src/app/main/utils/dateFormatter";
 import {
   GridCallbackDetails,
   GridColumnVisibilityModel,
@@ -88,9 +88,10 @@ export const customTableValueFormatter = <T>(
               : field.type === TableDataTypes.order
                 ? `${data.findIndex((i) => i.id === row.id) + 1}`
                 : field.type === TableDataTypes.date
-                  ? value
-                    ? moment(value).format("DD/MM/YYYY")
-                    : field.placeholder ?? "--"
+                  ? formatDate(value, {
+                      withTime: field.withTime,
+                      placeholder: field.placeholder ?? "--",
+                    })
                   : field.type === TableDataTypes.actions
                     ? ""
                     : field.chip
@@ -184,6 +185,7 @@ export const getTableTranslations = (t: TFunction, noDataMessage?: string) => {
         }`;
       },
       labelRowsPerPage: t("ROWS_PER_PAGE"),
+      getItemAriaLabel: (type: string) => t(`PAGINATION_${type.toUpperCase()}`),
     },
   };
 };

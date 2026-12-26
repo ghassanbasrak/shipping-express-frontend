@@ -72,10 +72,9 @@ const locale = {
   SHIPMENT_USERS: "Shipment Senders/Receivers",
   TRANSACTIONS: "Transactions & Balance",
   COD_TRANSACTIONS: "COD Transactions & Balance",
-  PAYMENTS: "Topup Balance Requests",
+  PAYMENTS: "Payments",
   WITHDRAW_REQUESTS: "Withdraw Requests",
   BANK_TRANSFERS: "Bank Transfers",
-  PACKAGE_REQUESTS: "Package Requests",
   CANCEL_SHIPMENT_REQUESTS: "Cancel Shipment Requests",
   MERCHANTS: "Merchants",
   MERCHANT_STATISTICS: "Merchant Statistics",
@@ -90,9 +89,28 @@ const locale = {
   ADMIN: "Admin",
   EMPLOYEE: "Employee",
   ADMIN_MESSAGE: "Has all permissions in all features",
-  EMPLOYEE_MESSAGE:
-    "Employee with access to operational features except Admins, Coupons, Plans, Shipping Companies, and Applications",
+  EMPLOYEE_MESSAGE: "Employee with the permissions selected below",
   ADMIN_PERMISSIONS: "Admin/Employee Permissions",
+  PERMISSION_PRESETS: "Quick permission presets",
+  PERMISSION_PRESETS_HINT:
+    "Applying a preset changes the role to Employee and replaces the permissions below, because administrators have unrestricted access. Nothing is saved until you press Save; you can edit the options first.",
+  PRESET_OPERATIONS_MANAGER: "Operations manager",
+  PRESET_OPERATIONS_MANAGER_DESCRIPTION:
+    "View/update shipments and return actions, update contacts, review cancellations and settle dues; view merchants, coupons and carriers. Shipment creation remains merchant-only",
+  PRESET_ACCOUNTANT: "Accountant",
+  PRESET_ACCOUNTANT_DESCRIPTION:
+    "Wallet and COD ledgers (view, create, update), payments (view), withdrawals, bank transfers and merchant dues (review), merchant statistics (view); no delete access",
+  PRESET_TECHNICAL_SUPPORT: "Technical support",
+  PRESET_TECHNICAL_SUPPORT_DESCRIPTION:
+    "Shipments, merchants and cancellation requests (view only), shipment contacts (view, update)",
+  PRESET_WAREHOUSE_KEEPER: "Warehouse keeper",
+  PRESET_WAREHOUSE_KEEPER_DESCRIPTION:
+    "View warehouses, view/edit inventory, review and receive supply requests; no finance or plan management",
+  WAREHOUSES: "Warehouses",
+  STORAGE_PRODUCTS: "Stored products",
+  SUPPLY_REQUESTS: "Supply requests",
+  PRESET_WAREHOUSE_KEEPER_UNAVAILABLE:
+    "Unavailable: warehouse and storage administration is limited to administrators and has no grantable permission.",
   NO_FEATURES: "No Features",
   ACCESS_OPTIONS: "Access Options",
   CREATE_ACCESS: "Does the member have access to create this feature?",

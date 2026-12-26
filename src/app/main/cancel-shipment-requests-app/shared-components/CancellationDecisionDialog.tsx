@@ -6,6 +6,7 @@ import {
   DialogTitle,
   DialogContent,
   DialogActions,
+  Typography,
 } from "@mui/material";
 import { LoadingButton } from "@mui/lab";
 import { useTranslation } from "react-i18next";
@@ -18,12 +19,14 @@ export default function CancellationDecisionDialog({
   id,
   status,
   shipmentId,
+  description,
   next,
   onClose,
 }: {
   id: string;
   status: string;
   shipmentId?: string;
+  description?: string;
   next: "approved" | "rejected";
   onClose: () => void;
 }) {
@@ -61,6 +64,17 @@ export default function CancellationDecisionDialog({
         )}
       </DialogTitle>
       <DialogContent className="space-y-16">
+        <div className="rounded-12 border p-16 space-y-8">
+          <Typography className="font-semibold">
+            {t("CANCELLATION_REASON")}
+          </Typography>
+          <Typography
+            className="whitespace-pre-wrap break-words"
+            color="text.secondary"
+          >
+            {description || t("NO_CANCELLATION_REASON")}
+          </Typography>
+        </div>
         <Alert severity="warning">
           {t(
             next === "approved"

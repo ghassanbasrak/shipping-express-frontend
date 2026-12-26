@@ -1,0 +1,176 @@
+/* Ashamco Express design tokens v1.1.0 (2026-11-15). Generated from src/brand/tokens.json - do not edit by hand (npm run brand:generate).
+   Fonts are loaded by the <link> in index.html (not imported here). */
+
+:root {
+  color-scheme: light;
+  /* brand */
+  --brand-purple: #3A1F5D;
+  --brand-mint: #5EE0B5;
+  --brand-white: #FFFFFF;
+  /* scales */
+  --purple-25: #FBFAFD;
+  --purple-50: #F4F1F8;
+  --purple-100: #EAE3F2;
+  --purple-200: #D7C8E9;
+  --purple-300: #BEA8DC;
+  --purple-400: #9D75D1;
+  --purple-500: #7D47C2;
+  --purple-600: #6436A1;
+  --purple-700: #3A1F5D;
+  --purple-800: #2E194A;
+  --purple-900: #211236;
+  --purple-950: #150B22;
+  --mint-50: #E8FBF4;
+  --mint-100: #DCF8EF;
+  --mint-200: #BBF2E0;
+  --mint-300: #8EE9CB;
+  --mint-400: #5EE0B5;
+  --mint-500: #4ABE98;
+  --mint-600: #3AA482;
+  --mint-700: #2A896B;
+  --mint-800: #1A6E54;
+  --mint-900: #0E5A43;
+  --ink: #150B22;
+  --gray: #6E5F81;
+  --border: #EAE3F2;
+  /* semantic (light) */
+  --ax-primary: #3A1F5D;
+  --ax-on-primary: #FFFFFF;
+  --ax-accent: #5EE0B5;
+  --ax-on-accent: #3A1F5D;
+  --ax-background: #FBFAFD;
+  --ax-surface: #FFFFFF;
+  --ax-surface-alt: #F4F1F8;
+  --ax-text: #150B22;
+  --ax-text-muted: #6E5F81;
+  --ax-border: #EAE3F2;
+  --ax-border-strong: #D7C8E9;
+  --ax-link: #3A1F5D;
+  --ax-focus-ring: #9D75D1;
+  --ax-success: #14593F;
+  --ax-warning: #8A570D;
+  --ax-error: #C0392B;
+  --ax-info: #2F6FD6;
+  /* status tones: soft pills (tinted background, dark text) */
+  --ax-tone-success-bg: #DFF5EC;
+  --ax-tone-success-fg: #14593F;
+  --ax-tone-warning-bg: #FBEFD5;
+  --ax-tone-warning-fg: #6B430A;
+  --ax-tone-error-bg: #FBE7E4;
+  --ax-tone-error-fg: #8E2A20;
+  --ax-tone-info-bg: #E3ECFB;
+  --ax-tone-info-fg: #1F4F9E;
+  --ax-tone-neutral-bg: #EAE3F2;
+  --ax-tone-neutral-fg: #3A1F5D;
+  --ax-tone-muted-bg: #EFEBF3;
+  --ax-tone-muted-fg: #4A4057;
+  /* type */
+  --font-sans: 'IBM Plex Sans', 'IBM Plex Sans Arabic', Tahoma, Arial, sans-serif;
+  --font-long: 'Noto Sans', 'Noto Naskh Arabic', 'Traditional Arabic', 'Times New Roman', serif;
+  --text-display: 32px;
+  --leading-display: 40px;
+  --weight-display: 700;
+  --text-h1: 28px;
+  --leading-h1: 36px;
+  --weight-h1: 700;
+  --text-h2: 22px;
+  --leading-h2: 30px;
+  --weight-h2: 600;
+  --text-h3: 18px;
+  --leading-h3: 26px;
+  --weight-h3: 600;
+  --text-bodyLg: 16px;
+  --leading-bodyLg: 26px;
+  --weight-bodyLg: 400;
+  --text-body: 14px;
+  --leading-body: 22px;
+  --weight-body: 400;
+  --text-label: 14px;
+  --leading-label: 20px;
+  --weight-label: 500;
+  --text-caption: 12px;
+  --leading-caption: 18px;
+  --weight-caption: 500;
+  --text-overline: 11px;
+  --leading-overline: 16px;
+  --weight-overline: 500;
+  /* space, radius, shadow, motion */
+  --space-0: 0px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-card: 16px;
+  --radius-xl: 20px;
+  --radius-icon: 9px;
+  --radius-pill: 999px;
+  --shadow-sm: 0 1px 2px rgba(21,11,34,.08);
+  --shadow-md: 0 6px 18px rgba(58,31,93,.10);
+  --shadow-lg: 0 18px 40px rgba(21,11,34,.18);
+  --touch-target: 48px;
+  --motion-fast: 120ms;
+  --motion-base: 200ms;
+  --motion-slow: 320ms;
+  --easing: cubic-bezier(.2,.0,.0,1);
+}
+
+/* dark mode: add data-theme="dark" on <html> */
+[data-theme="dark"] {
+  color-scheme: dark;
+  --ax-primary: #D7C8E9;
+  --ax-on-primary: #150B22;
+  --ax-accent: #5EE0B5;
+  --ax-on-accent: #150B22;
+  --ax-background: #120F15;
+  --ax-surface: #1C1820;
+  --ax-surface-alt: #26212C;
+  --ax-text: #F4F1F8;
+  --ax-text-muted: #B6ADC2;
+  --ax-border: #352E3E;
+  --ax-border-strong: #4A4057;
+  --ax-link: #BEA8DC;
+  --ax-focus-ring: #9D75D1;
+  --ax-success: #4CC793;
+  --ax-warning: #E2B04F;
+  --ax-error: #F06B72;
+  --ax-info: #7AA8F5;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --ax-primary: #D7C8E9;
+    --ax-on-primary: #150B22;
+    --ax-accent: #5EE0B5;
+    --ax-on-accent: #150B22;
+    --ax-background: #120F15;
+    --ax-surface: #1C1820;
+    --ax-surface-alt: #26212C;
+    --ax-text: #F4F1F8;
+    --ax-text-muted: #B6ADC2;
+    --ax-border: #352E3E;
+    --ax-border-strong: #4A4057;
+    --ax-link: #BEA8DC;
+    --ax-focus-ring: #9D75D1;
+    --ax-success: #4CC793;
+    --ax-warning: #E2B04F;
+    --ax-error: #F06B72;
+    --ax-info: #7AA8F5;
+  }
+}
+
+/* base */
+html { font-family: var(--font-sans); color: var(--ax-text); background: var(--ax-background); }
+body { font-size: var(--text-body); line-height: var(--leading-body); }
+.font-long, .long-text, .letter { font-family: var(--font-long); line-height: 1.9; }
+.num, input[type=number], .tabular, .amount { font-variant-numeric: tabular-nums lining-nums; }
+:focus-visible { outline: 3px solid var(--ax-focus-ring); outline-offset: 2px; }
+::selection { background: var(--purple-100); color: var(--purple-900); }

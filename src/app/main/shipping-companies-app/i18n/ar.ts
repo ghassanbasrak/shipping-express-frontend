@@ -1,4 +1,5 @@
 const locale = {
+  SHIPMENT_COUNT_UNAVAILABLE: "تعذّر تحميل عدد الشحنات.",
   SHIPPING_COMPANIES: "شركات الشحن",
   NO_SHIPPING_COMPANIES: "لا يوجد شركات شحن بعد!",
   SEARCH_SHIPPING_COMPANIES: "البحث في شركات الشحن",
@@ -66,7 +67,6 @@ const locale = {
   CASH_ON_DELIVERY_SERVICE_PRICE: "سعر خدمة الدفع عند الإستلام",
   APPEARANCE_CONFIG: "إعدادات المظهر",
   SUMMARY: "ملخّص",
-  PACKAGE_REQUESTS: "طلبات المغلّفات",
   totalEarnings: "الأرباح الإجمالية",
   VIEW_SHIPMENTS: "عرض الشحنات",
   VIEW_PACKAGE_REQUESTS: "عرض طلبات المغلّفات",
